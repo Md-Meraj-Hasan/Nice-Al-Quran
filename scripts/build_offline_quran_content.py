@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Build a fully offline Quran content database from the official QuranEnc API.
+
+This runs in GitHub Actions at build time only. The Android app never calls the API.
+All source strings and footnotes are stored unchanged.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sqlite3
+import sys
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "app" / "src" / "main" / "assets" / "quran-content" / "quran-content.sqlite"
+API = "https://quranenc.com/api/v1"
+EXPECTED = {
+    "hi": ("hindi_omari", "1.1.5", "Hindi Translation — Azizul Haq Al-Omari"),
+    "ur": ("urdu_junagarhi", "1.1.3", "Urdu Translation — Muhammad Junagarhi"),
+    "en": ("english_rwwad", "1.0.21", "English Translation — Rowwad Translation Center"),
+}
+AYAH_COUNTS = [
+    7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+    112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,
+    54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,
+    14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,
+    29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,
+    11,8,3,9,5,4,7,3,6,3,5,4,5,6
+]
+assert len(AYAH_COUNTS) == 114 and sum(AYAH_COUNTS) == 6236
+
+def get_json(url: str):
+    last = None
+    for attempt in range(6):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Nice-Al-Quran-offline-builder/1.0", "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=40) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"HTTP {response.status}: {url}")
+                return json.loads(response.read().decode("utf-8"))
+        except Exception as exc:
+            last = exc
+            if attempt == 5:
+                break
+            time.sleep(min(2 ** attempt, 16))
+    raise RuntimeError(f"Could not fetch {url}: {last}")
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def main():
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    temp = OUT.with_suffix(".tmp")
+    if temp.exists():
+        temp.unlink()
+
+    db = sqlite3.connect(temp)
+    try:
+        db.executescript("""
+            PRAGMA journal_mode=DELETE;
+            PRAGMA synchronous=FULL;
+            CREATE TABLE ayah_content (
+                sura INTEGER NOT NULL,
+                aya INTEGER NOT NULL,
+                arabic_uthmani TEXT NOT NULL,
+                language TEXT NOT NULL,
+                translation_key TEXT NOT NULL,
+                translation_version TEXT NOT NULL,
+                translation TEXT NOT NULL,
+                footnotes TEXT NOT NULL,
+                PRIMARY KEY (language, sura, aya)
+            );
+            CREATE TABLE source_metadata (
+                language TEXT PRIMARY KEY,
+                source TEXT NOT NULL,
+                translation_key TEXT NOT NULL,
+                version TEXT NOT NULL,
+                last_update_utc TEXT NOT NULL,
+                title TEXT NOT NULL,
+                source_url TEXT NOT NULL
+            );
+        """)
+        expected_arabic = {}
+        inserted = 0
+        for lang, (key, pinned_version, title) in EXPECTED.items():
+            listing = get_json(f"{API}/translations/list/{lang}?localization=en")
+            matches = [x for x in listing.get("translations", []) if x.get("key") == key]
+            if len(matches) != 1:
+                raise RuntimeError(f"Expected exactly one official listing for {key}; got {len(matches)}")
+            item = matches[0]
+            actual_version = str(item.get("version", ""))
+            if actual_version != pinned_version:
+                raise RuntimeError(
+                    f"{key} source version changed: expected {pinned_version}, got {actual_version}. "
+                    "Review the new edition and update the pinned version deliberately."
+                )
+            last_update = datetime.fromtimestamp(int(item["last_update"]), tz=timezone.utc).isoformat()
+            db.execute(
+                "INSERT INTO source_metadata VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (lang, "QuranEnc.com", key, actual_version, last_update,
+                 item.get("title") or title, f"https://quranenc.com/en/browse/{key}")
+            )
+
+            language_rows = 0
+            for sura, count in enumerate(AYAH_COUNTS, start=1):
+                payload = get_json(f"{API}/translation/sura/{key}/{sura}")
+                rows = payload.get("result")
+                if not isinstance(rows, list) or len(rows) != count:
+                    raise RuntimeError(f"{key} Surah {sura}: expected {count} ayat, received {len(rows) if isinstance(rows, list) else 'no result'}")
+                seen = set()
+                for row in rows:
+                    s, a = int(row["sura"]), int(row["aya"])
+                    if s != sura or a < 1 or a > count or a in seen:
+                        raise RuntimeError(f"{key}: invalid/duplicate ayah key {s}:{a}")
+                    seen.add(a)
+                    arabic = row.get("arabic_text")
+                    translation = row.get("translation")
+                    if not arabic or not translation:
+                        raise RuntimeError(f"{key}: empty Arabic or translation at {s}:{a}")
+                    previous = expected_arabic.get((s, a))
+                    if previous is not None and previous != arabic:
+                        raise RuntimeError(f"Arabic text differs between language feeds at {s}:{a}")
+                    expected_arabic[(s, a)] = arabic
+                    db.execute(
+                        "INSERT INTO ayah_content VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        (s, a, arabic, lang, key, actual_version, translation, row.get("footnotes") or "")
+                    )
+                    language_rows += 1
+                if seen != set(range(1, count + 1)):
+                    raise RuntimeError(f"{key}: missing ayat in Surah {sura}")
+                time.sleep(0.08)
+            if language_rows != 6236:
+                raise RuntimeError(f"{key}: expected 6236 rows, got {language_rows}")
+            inserted += language_rows
+            print(f"Validated {key} {actual_version}: {language_rows} ayat")
+
+        if len(expected_arabic) != 6236:
+            raise RuntimeError(f"Arabic Uthmani set incomplete: {len(expected_arabic)}")
+        db.execute("CREATE INDEX idx_ayah_sura ON ayah_content(sura, aya)")
+        db.execute("CREATE INDEX idx_ayah_language ON ayah_content(language, sura, aya)")
+        db.execute("PRAGMA user_version=1")
+        db.commit()
+        integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+        if integrity != "ok":
+            raise RuntimeError(f"SQLite integrity_check failed: {integrity}")
+        counts = db.execute("SELECT language, COUNT(*) FROM ayah_content GROUP BY language ORDER BY language").fetchall()
+        if counts != [("en", 6236), ("hi", 6236), ("ur", 6236)]:
+            raise RuntimeError(f"Final language row counts incorrect: {counts}")
+    finally:
+        db.close()
+
+    os.replace(temp, OUT)
+    print(f"Created {OUT} ({OUT.stat().st_size} bytes), SHA-256 {sha256(OUT)}")
+    print(f"Total translation rows: {inserted}; unique Uthmani ayat: 6236")
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        print(f"CONTENT IMPORT FAILED: {error}", file=sys.stderr)
+        raise
