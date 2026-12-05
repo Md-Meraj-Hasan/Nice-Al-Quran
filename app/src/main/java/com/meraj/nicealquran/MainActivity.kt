@@ -6,7 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row\nimport androidx.compose.foundation.layout.Spacer\nimport androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -138,7 +140,9 @@ private fun QuranHome() {
     var mode by remember { mutableStateOf(ReadingMode.SURAH) }
     var translationVisible by remember { mutableStateOf(true) }
     var language by remember { mutableStateOf(TranslationLanguage.HINDI) }
-    var showPicker by remember { mutableStateOf(false) }\n    var showAyahPicker by remember { mutableStateOf(false) }\n    var selectedAyah by remember { mutableStateOf<Int?>(null) }
+    var showPicker by remember { mutableStateOf(false) }
+    var showAyahPicker by remember { mutableStateOf(false) }
+    var selectedAyah by remember { mutableStateOf<Int?>(null) }
     var selectedSurah by remember { mutableStateOf<Surah?>(null) }
     var selectedPara by remember { mutableStateOf<Para?>(null) }
 
@@ -171,7 +175,10 @@ private fun QuranHome() {
                     })
                 }
                 selectedSurah?.let { Text("Selected Surah: ${it.number}. ${it.name}", fontWeight = FontWeight.SemiBold) }
-                selectedPara?.let { Text("Selected Para: ${it.number} • Starts at ${it.start}", fontWeight = FontWeight.SemiBold) }\n                if (selectedSurah != null && selectedAyah != null) {\n                    Text("Selected Ayah: ${selectedSurah!!.number}:${selectedAyah}", fontWeight = FontWeight.SemiBold)\n                }
+                selectedPara?.let { Text("Selected Para: ${it.number} • Starts at ${it.start}", fontWeight = FontWeight.SemiBold) }
+                if (selectedSurah != null && selectedAyah != null) {
+                    Text("Selected Ayah: ${selectedSurah!!.number}:${selectedAyah}", fontWeight = FontWeight.SemiBold)
+                }
             }
         }
         Card(modifier = Modifier.fillMaxWidth()) {
