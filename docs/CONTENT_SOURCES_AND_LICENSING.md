@@ -1,10 +1,8 @@
 # Qur'an content sources and licensing gate
 
-This document records what may be bundled in Nice Al-Qur'an. The app must not ship a text edition until its exact source, version, redistribution permission, attribution and integrity have been checked.
+This document records what may be bundled in Nice Al-Qur'an. The app's Arabic edition is Uthmani only. Do not ship a text edition until its exact source, version, redistribution permission, attribution and integrity have been checked.
 
-## Confirmed source terms
-
-### Tanzil Uthmani text
+## Arabic text: Tanzil Uthmani
 
 - Source: Tanzil Project, https://tanzil.net/
 - Official text licence: Creative Commons Attribution 3.0 as stated by Tanzil.
@@ -33,22 +31,9 @@ Implementation rule: preserve the source text byte-for-byte wherever possible. D
 
 The API may be used by a development-time import process only. The shipped reader must load translations from packaged local assets/database and must not call the API or require sync. Before import, record the exact translation key, translator/publisher, version, last-updated timestamp, source URL and transcript metadata. Verify all 6,236 ayah mappings and ensure the text is stored unchanged.
 
-## IndoPak script — release blocker
-
-Tanzil documents Uthmani and Simple/Imla'ei script types; Simple is not the same edition as IndoPak and must never be labelled IndoPak.
-
-A licensing review of a public implementation reports that the commonly circulated IndoPak dataset (QUL resource 55 / Ayman Siddiqui) carries a “Sadaqa-e-Jaria, do not redistribute” notice without an open redistribution licence. Quran.com terms also restrict copying/distributing content without prior written consent. Therefore this repository must not copy IndoPak text from Quran.com, Tarteel, QUL mirrors, or third-party packages into the APK unless written redistribution permission for this exact dataset is obtained.
-
-References:
-- Tanzil text types: https://tanzil.net/docs/Quran_Text_Types
-- Quran.com terms: https://quran.com/terms-and-conditions
-- QUL/IndoPak licensing discussion (third-party project record; not a licence grant): https://github.com/UmmahLibrary/ummah-library/blob/main/docs/adr/0035-indopak-script.md
-
-The requested offline IndoPak edition remains a product requirement, but is not cleared for bundling. Do not substitute Simple/Imla'ei and call it IndoPak. Obtain written permission or a separately licensed, independently verified IndoPak dataset before enabling that edition in a release.
-
 ## Integrity checks required before release
 
-- Exactly 114 Surahs and 6,236 ayahs for each complete Arabic edition.
+- Exactly 114 Surahs and 6,236 ayahs for the complete Arabic edition.
 - Per-Surah ayah counts must match the canonical sequence.
 - Every translation must map one-to-one to the correct Surah/Ayah keys with no missing or duplicate entries.
 - Preserve original text, diacritics, pause marks and footnotes as required by each publisher.
@@ -57,4 +42,4 @@ The requested offline IndoPak edition remains a product requirement, but is not 
 
 ## Release decision
 
-Until the IndoPak redistribution permission and the exact translation editions are verified, do not claim the full requested text package is complete and do not publish a production release.
+The Uthmani text and each Hindi, Urdu and English translation must pass source, licence, attribution, version and integrity checks before production release. The app must not claim the complete text package is ready until those checks pass.
