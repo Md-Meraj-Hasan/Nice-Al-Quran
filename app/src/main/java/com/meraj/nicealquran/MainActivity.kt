@@ -18,6 +18,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -37,8 +39,24 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) { QuranHome() }
+            var isDark by remember { mutableStateOf(false) }
+            val green = androidx.compose.ui.graphics.Color(0xFF064B35)
+            val gold = androidx.compose.ui.graphics.Color(0xFFD6AD55)
+            MaterialTheme(
+                colorScheme = if (isDark) darkColorScheme(
+                    primary = gold, onPrimary = androidx.compose.ui.graphics.Color(0xFF10271D),
+                    secondary = androidx.compose.ui.graphics.Color(0xFFB7D7C5),
+                    background = androidx.compose.ui.graphics.Color(0xFF071B14),
+                    surface = androidx.compose.ui.graphics.Color(0xFF10291F),
+                    onSurface = androidx.compose.ui.graphics.Color(0xFFF4EBD8)
+                ) else lightColorScheme(
+                    primary = green, onPrimary = androidx.compose.ui.graphics.Color.White,
+                    secondary = gold, background = androidx.compose.ui.graphics.Color(0xFFF7F0DF),
+                    surface = androidx.compose.ui.graphics.Color(0xFFFFFAEF),
+                    onSurface = androidx.compose.ui.graphics.Color(0xFF1E2A22)
+                )
+            ) {
+                Surface(modifier = Modifier.fillMaxSize()) { QuranHome(isDark) { isDark = it } }
             }
         }
     }
@@ -136,7 +154,7 @@ private val paras = listOf(
 )
 
 @Composable
-private fun QuranHome() {
+private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var mode by remember { mutableStateOf(ReadingMode.SURAH) }
     var translationVisible by remember { mutableStateOf(true) }
     var descriptionVisible by remember { mutableStateOf(true) }
@@ -152,9 +170,13 @@ private fun QuranHome() {
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Nice Al-Qur'an", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        Text("Read • Listen • Understand", style = MaterialTheme.typography.bodyMedium)
-        Text("A calm, organized reading experience", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.secondary)
+                Text("Nice Al-Qur'an", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("READ  •  LISTEN  •  REFLECT", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         Text("01  •  READING SECTIONS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -192,6 +214,13 @@ private fun QuranHome() {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Reading preferences", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text(if (isDark) "Night reading" else "Day reading", fontWeight = FontWeight.SemiBold)
+                        Text("Switch between dark green and warm cream themes.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(checked = isDark, onCheckedChange = onDarkModeChange)
+                }
                 Text("Arabic script: Uthmani")
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
