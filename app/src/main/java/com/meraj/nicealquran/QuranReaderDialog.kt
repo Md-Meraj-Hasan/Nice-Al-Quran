@@ -32,6 +32,7 @@ internal fun QuranReaderDialog(
     selectedAyah: Int?,
     language: String,
     translationVisible: Boolean,
+    descriptionVisible: Boolean,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -90,7 +91,7 @@ internal fun QuranReaderDialog(
                             )
                             if (translationVisible) {
                                 Text(item.translation, style = MaterialTheme.typography.bodyLarge)
-                                if (item.footnotes.isNotBlank()) {
+                                if (descriptionVisible && item.footnotes.isNotBlank()) {
                                     Text(item.footnotes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
