@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Row\nimport androidx.compose.foundation.layout.Spacer\nimport androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -111,6 +111,15 @@ private val surahs = listOf(
     Surah(113,"الفلق","Al-Falaq","The Daybreak"), Surah(114,"الناس","An-Nas","Mankind")
 )
 
+private val ayahCounts = listOf(
+    7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+    112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,
+    54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,
+    14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,
+    29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,
+    11,8,3,9,5,4,7,3,6,3,5,4,5,6
+)
+
 private val paras = listOf(
     Para(1,"Al-Fatihah 1:1"), Para(2,"Al-Baqarah 2:142"), Para(3,"Al-Baqarah 2:253"),
     Para(4,"Aal-e-Imran 3:93"), Para(5,"An-Nisa 4:24"), Para(6,"An-Nisa 4:148"),
@@ -129,7 +138,7 @@ private fun QuranHome() {
     var mode by remember { mutableStateOf(ReadingMode.SURAH) }
     var translationVisible by remember { mutableStateOf(true) }
     var language by remember { mutableStateOf(TranslationLanguage.HINDI) }
-    var showPicker by remember { mutableStateOf(false) }
+    var showPicker by remember { mutableStateOf(false) }\n    var showAyahPicker by remember { mutableStateOf(false) }\n    var selectedAyah by remember { mutableStateOf<Int?>(null) }
     var selectedSurah by remember { mutableStateOf<Surah?>(null) }
     var selectedPara by remember { mutableStateOf<Para?>(null) }
 
@@ -162,7 +171,7 @@ private fun QuranHome() {
                     })
                 }
                 selectedSurah?.let { Text("Selected Surah: ${it.number}. ${it.name}", fontWeight = FontWeight.SemiBold) }
-                selectedPara?.let { Text("Selected Para: ${it.number} • Starts at ${it.start}", fontWeight = FontWeight.SemiBold) }
+                selectedPara?.let { Text("Selected Para: ${it.number} • Starts at ${it.start}", fontWeight = FontWeight.SemiBold) }\n                if (selectedSurah != null && selectedAyah != null) {\n                    Text("Selected Ayah: ${selectedSurah!!.number}:${selectedAyah}", fontWeight = FontWeight.SemiBold)\n                }
             }
         }
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -221,7 +230,9 @@ private fun QuranHome() {
                                 Modifier.fillMaxWidth().clickable {
                                     selectedSurah = surah
                                     selectedPara = null
+                                    selectedAyah = null
                                     showPicker = false
+                                    if (mode == ReadingMode.AYAH) showAyahPicker = true
                                 }.padding(vertical = 9.dp, horizontal = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
