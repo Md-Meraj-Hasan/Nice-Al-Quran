@@ -98,6 +98,20 @@ internal fun QuranReaderDialog(
                     }
                 }
                 Text(
+                    "Arabic text: Uthmanic Hafs • King Fahd Glorious Quran Printing Complex (KFGQPC) / QuranEnc.com",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    when (language) {
+                        "hi" -> "Hindi translation: Azizul Haq Al-Omari • Version 1.1.5 • QuranEnc.com"
+                        "ur" -> "Urdu translation: Muhammad Junagarhi • Version 1.1.3 • QuranEnc.com"
+                        else -> "English translation: Rowwad Translation Center • Version 1.0.21 • QuranEnc.com"
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
                     "Vertical scrolling only • Offline reading",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
