@@ -139,6 +139,7 @@ private val paras = listOf(
 private fun QuranHome() {
     var mode by remember { mutableStateOf(ReadingMode.SURAH) }
     var translationVisible by remember { mutableStateOf(true) }
+    var descriptionVisible by remember { mutableStateOf(true) }
     var language by remember { mutableStateOf(TranslationLanguage.HINDI) }
     var showPicker by remember { mutableStateOf(false) }
     var showAyahPicker by remember { mutableStateOf(false) }
@@ -199,6 +200,13 @@ private fun QuranHome() {
                     }
                     Switch(checked = translationVisible, onCheckedChange = { translationVisible = it })
                 }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Show description / footnotes", fontWeight = FontWeight.SemiBold)
+                        Text("Hide explanations while keeping the translation visible.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(checked = descriptionVisible, onCheckedChange = { descriptionVisible = it })
+                }
                 if (translationVisible) {
                     Text("Translation language")
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -234,6 +242,7 @@ private fun QuranHome() {
             selectedAyah = selectedAyah,
             language = selectedLanguageCode,
             translationVisible = translationVisible,
+            descriptionVisible = descriptionVisible,
             onDismiss = { showReader = false }
         )
     }
