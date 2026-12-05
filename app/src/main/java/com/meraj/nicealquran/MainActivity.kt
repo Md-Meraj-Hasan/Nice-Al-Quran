@@ -191,7 +191,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             "Home" -> {
                 Text("ASSALAMU ALAIKUM", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Continue your Quran journey", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Card(modifier = Modifier.fillMaxWidth().clickable { activeSection = "Read" }) {
+                Card(modifier = Modifier.fillMaxWidth().clickable { activeSection = "Surah" }) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("Start reading", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -202,13 +202,13 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 }
                 Text("YOUR QURAN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Card(Modifier.weight(1f).clickable { mode = ReadingMode.SURAH; activeSection = "Read"; showPicker = true }) {
+                    Card(Modifier.weight(1f).clickable { mode = ReadingMode.SURAH; activeSection = "Surah" }) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text("114", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                             Text("Surahs", fontWeight = FontWeight.SemiBold)
                         }
                     }
-                    Card(Modifier.weight(1f).clickable { mode = ReadingMode.PARA; activeSection = "Read"; showPicker = true }) {
+                    Card(Modifier.weight(1f).clickable { mode = ReadingMode.PARA; activeSection = "Para" }) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text("30", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                             Text("Paras", fontWeight = FontWeight.SemiBold)
