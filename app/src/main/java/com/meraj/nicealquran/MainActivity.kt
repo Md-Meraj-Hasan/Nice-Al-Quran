@@ -282,4 +282,29 @@ private fun QuranHome() {
             confirmButton = { TextButton(onClick = { showPicker = false }) { Text("Close") } }
         )
     }
+
+    if (showAyahPicker && selectedSurah != null) {
+        val surah = selectedSurah!!
+        val count = ayahCounts[surah.number - 1]
+        AlertDialog(
+            onDismissRequest = { showAyahPicker = false },
+            title = { Text("Select Ayah • ${surah.name}") },
+            text = {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    (1..count).forEach { ayahNumber ->
+                        Text(
+                            "Ayah $ayahNumber",
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                selectedAyah = ayahNumber
+                                showAyahPicker = false
+                                showReader = true
+                            }.padding(vertical = 12.dp, horizontal = 8.dp),
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showAyahPicker = false }) { Text("Close") } }
+        )
+    }
 }
