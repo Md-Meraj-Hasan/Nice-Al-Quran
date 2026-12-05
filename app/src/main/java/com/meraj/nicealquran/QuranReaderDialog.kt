@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
@@ -52,7 +54,7 @@ internal fun QuranReaderDialog(
     var loadError by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var showTranslation by remember { mutableStateOf(translationVisible) }
-    var showDescription by remember { mutableStateOf(descriptionVisible) }
+    var selectedDescription by remember { mutableStateOf<QuranAyah?>(null) }
     var arabicSize by remember { mutableFloatStateOf(30f) }
     var translationSize by remember { mutableFloatStateOf(18f) }
     var showTextSettings by remember { mutableStateOf(false) }
@@ -104,12 +106,6 @@ internal fun QuranReaderDialog(
                         Text("Show translation", style = MaterialTheme.typography.bodyMedium)
                         Switch(checked = showTranslation, onCheckedChange = { showTranslation = it })
                     }
-                    if (showTranslation) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Show description", style = MaterialTheme.typography.bodyMedium)
-                            Switch(checked = showDescription, onCheckedChange = { showDescription = it })
-                        }
-                    }
                     if (showTextSettings) {
                         Text("Arabic text size  •  ${arabicSize.toInt()} sp", style = MaterialTheme.typography.labelMedium)
                         Slider(value = arabicSize, onValueChange = { arabicSize = it }, valueRange = 22f..44f)
@@ -149,13 +145,19 @@ internal fun QuranReaderDialog(
                                         fontSize = translationSize.sp,
                                         lineHeight = (translationSize * 1.45f).sp
                                     )
-                                    if (showDescription && item.footnotes.isNotBlank()) {
-                                        Text(
-                                            item.footnotes,
+                                    if (item.footnotes.isNotBlank()) {
+                                        Row(
                                             modifier = Modifier.fillMaxWidth(),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
+                                            horizontalArrangement = Arrangement.End,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            IconButton(
+                                                onClick = { selectedDescription = item },
+                                                modifier = Modifier.height(36.dp)
+                                            ) {
+                                                Text("ⓘ", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -178,5 +180,22 @@ internal fun QuranReaderDialog(
                 }
             }
         }
+    }
+
+    selectedDescription?.let { item ->
+        AlertDialog(
+            onDismissRequest = { selectedDescription = null },
+            title = { Text("Description • Ayah ${item.ayah}") },
+            text = {
+                Text(
+                    item.footnotes,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 29.sp),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { selectedDescription = null }) { Text("Close") }
+            }
+        )
     }
 }
