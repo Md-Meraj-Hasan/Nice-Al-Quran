@@ -43,9 +43,6 @@ class MainActivity : ComponentActivity() {
 private enum class ReadingMode(val label: String) {
     SURAH("Surah-wise"), AYAH("Ayah-wise"), PARA("Para-wise")
 }
-private enum class ArabicScript(val label: String) {
-    UTHMANI("Uthmani"), INDO_PAK("IndoPak")
-}
 private enum class TranslationLanguage(val label: String) {
     HINDI("Hindi"), URDU("Urdu"), ENGLISH("English")
 }
@@ -53,7 +50,6 @@ private enum class TranslationLanguage(val label: String) {
 @Composable
 private fun QuranHome() {
     var mode by remember { mutableStateOf(ReadingMode.SURAH) }
-    var script by remember { mutableStateOf(ArabicScript.UTHMANI) }
     var translationVisible by remember { mutableStateOf(true) }
     var language by remember { mutableStateOf(TranslationLanguage.HINDI) }
 
@@ -92,13 +88,7 @@ private fun QuranHome() {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Reading preferences", style = MaterialTheme.typography.titleLarge)
-                Text("Arabic script")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ArabicScript.entries.forEach { item ->
-                        if (script == item) Button(onClick = { script = item }) { Text(item.label) }
-                        else OutlinedButton(onClick = { script = item }) { Text(item.label) }
-                    }
-                }
+                Text("Arabic script: Uthmani")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
