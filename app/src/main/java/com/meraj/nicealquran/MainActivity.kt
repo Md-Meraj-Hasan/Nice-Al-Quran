@@ -18,6 +18,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.OutlinedButton
@@ -167,10 +169,11 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var showReader by remember { mutableStateOf(false) }
     var activeSection by remember { mutableStateOf("Home") }
 
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
+    Column(modifier = Modifier.fillMaxSize()) {
+      Column(
+        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+      ) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
@@ -181,16 +184,6 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("Nice Al-Qur'an", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text("THE HOLY QURAN • READ & REFLECT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-            }
-        }
-
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Home", "Read", "Audio", "Settings").forEach { section ->
-                if (activeSection == section) {
-                    Button(onClick = { activeSection = section }, modifier = Modifier.weight(1f)) { Text(section) }
-                } else {
-                    OutlinedButton(onClick = { activeSection = section }, modifier = Modifier.weight(1f)) { Text(section) }
-                }
             }
         }
 
@@ -222,47 +215,114 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         }
                     }
                 }
-                Card(Modifier.fillMaxWidth().clickable { activeSection = "Settings" }) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Reading preferences", fontWeight = FontWeight.Bold)
-                            Text("Translation, display and day/night mode", style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Card(Modifier.weight(1f).clickable { activeSection = "Favourites" }) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("♡", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                            Text("Favourites", fontWeight = FontWeight.SemiBold)
                         }
-                        Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
                     }
-                }
-                Card(Modifier.fillMaxWidth().clickable { activeSection = "Audio" }) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text("Tilawat & audio", fontWeight = FontWeight.Bold)
-                        Text("Optional recitation downloads • Listen offline", style = MaterialTheme.typography.bodySmall)
+                    Card(Modifier.weight(1f).clickable { activeSection = "More" }) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("☷", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                            Text("More tools", fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
             }
-            "Read" -> {
-                Text("READ THE QURAN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text("Choose your reading section", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                listOf(
-                    Triple("Surah-wise reading", "Browse all 114 Surahs", ReadingMode.SURAH),
-                    Triple("Ayah-wise reading", "Open a specific Ayah", ReadingMode.AYAH),
-                    Triple("Para-wise reading", "Browse all 30 Paras (Juz)", ReadingMode.PARA)
-                ).forEach { entry ->
+            "Surah" -> {
+                Text("QURAN • 114 SURAHS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Surah", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                surahs.forEach { surah ->
                     Card(Modifier.fillMaxWidth().clickable {
-                        mode = entry.third
-                        showPicker = true
+                        selectedSurah = surah
+                        selectedPara = null
+                        selectedAyah = null
+                        showReader = true
                     }) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text("${surah.number}. ${surah.name}", fontWeight = FontWeight.SemiBold)
+                                Text(surah.meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text(surah.arabic, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
+            "Para" -> {
+                Text("QURAN • 30 PARAS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Para (Juz)", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                paras.forEach { para ->
+                    Card(Modifier.fillMaxWidth().clickable {
+                        selectedPara = para
+                        selectedSurah = null
+                        selectedAyah = null
+                        showReader = true
+                    }) {
+                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Para ${para.number}", fontWeight = FontWeight.SemiBold)
+                                Text("Starts at ${para.start}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
+            "Favourites" -> {
+                Text("YOUR SAVED AYAT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Favourites", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("♡", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+                        Text("Your favourite Ayat will appear here", fontWeight = FontWeight.SemiBold)
+                        Text("The favourites screen is in place; bookmark saving and the saved-Ayat list still need to be connected to persistent storage.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            "More" -> {
+                Text("MENU & TOOLS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("More", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                listOf(
+                    Triple("Settings", "All reading, translation, display and audio preferences", "Settings"),
+                    Triple("Tilawat & Audio", "Recitation and offline audio", "Audio"),
+                    Triple("Reading tools", "Search, bookmarks and reading utilities", "Tools"),
+                    Triple("Downloads", "Manage downloaded recitations", "Downloads")
+                ).forEach { item ->
+                    Card(Modifier.fillMaxWidth().clickable { activeSection = item.third }) {
                         Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(entry.first, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                Text(entry.second, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(item.first, fontWeight = FontWeight.Bold)
+                                Text(item.second, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text("›", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
-                selectedSurah?.let { Text("Selected: ${it.number}. ${it.name}") }
-                selectedPara?.let { Text("Selected: Para ${it.number} • ${it.start}") }
-                if (selectedSurah != null || selectedPara != null) {
-                    Button(onClick = { showReader = true }, modifier = Modifier.fillMaxWidth()) { Text("Continue reading") }
+            }
+            "Tools" -> {
+                Text("READING TOOLS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Tools", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Search and bookmark tools", fontWeight = FontWeight.SemiBold)
+                        Text("These tools are listed in the menu, but their search and persistent bookmark functions are not implemented yet.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            "Downloads" -> {
+                Text("OFFLINE AUDIO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Downloads", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("No recitations downloaded", fontWeight = FontWeight.SemiBold)
+                        Text("The download manager and local audio playback still need to be connected.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
             "Audio" -> {
@@ -329,6 +389,17 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             }
         }
         Text("Nice Al-Qur'an  •  Uthmani script", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+      }
+      NavigationBar {
+        listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
+          NavigationBarItem(
+            selected = activeSection == section || (section == "More" && activeSection in listOf("Settings", "Audio", "Tools", "Downloads")),
+            onClick = { activeSection = section },
+            icon = { Text(when(section) { "Home" -> "⌂"; "Surah" -> "۞"; "Para" -> "▤"; "Favourites" -> "♡"; else -> "☰" }) },
+            label = { Text(section) }
+          )
+        }
+      }
     }
 
     if (showReader) {
