@@ -145,6 +145,7 @@ private fun QuranHome() {
     var selectedAyah by remember { mutableStateOf<Int?>(null) }
     var selectedSurah by remember { mutableStateOf<Surah?>(null) }
     var selectedPara by remember { mutableStateOf<Para?>(null) }
+    var showReader by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -152,9 +153,11 @@ private fun QuranHome() {
     ) {
         Text("Nice Al-Qur'an", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text("Read • Listen • Understand", style = MaterialTheme.typography.bodyMedium)
+        Text("A calm, organized reading experience", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("01  •  READING SECTIONS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Start reading", style = MaterialTheme.typography.titleLarge)
+                Text("Start reading", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text("Choose how you want to navigate the Qur'an.")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ReadingMode.entries.forEach { item ->
@@ -179,11 +182,15 @@ private fun QuranHome() {
                 if (selectedSurah != null && selectedAyah != null) {
                     Text("Selected Ayah: ${selectedSurah!!.number}:${selectedAyah}", fontWeight = FontWeight.SemiBold)
                 }
+                if (selectedSurah != null || selectedPara != null) {
+                    OutlinedButton(onClick = { showReader = true }, modifier = Modifier.fillMaxWidth()) { Text("Open reading view") }
+                }
             }
         }
+        Text("02  •  READING PREFERENCES", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Reading preferences", style = MaterialTheme.typography.titleLarge)
+                Text("Reading preferences", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text("Arabic script: Uthmani")
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
@@ -203,14 +210,31 @@ private fun QuranHome() {
                 }
             }
         }
+        Text("03  •  OFFLINE & AUDIO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Offline by design", style = MaterialTheme.typography.titleLarge)
+                Text("Offline by design", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text("Arabic Qur'an text and translations will be bundled in the app. No sync or content download will be needed for reading.")
                 Text("Recitation audio is optional: download a Qari's voice when you want it, then play the saved audio locally.")
             }
         }
         Text("Content verification is required before a public release.", style = MaterialTheme.typography.labelSmall)
+    }
+
+    if (showReader) {
+        AlertDialog(
+            onDismissRequest = { showReader = false },
+            title = { Text(selectedSurah?.name ?: selectedPara?.let { "Para ${it.number}" } ?: "Quran Reader") },
+            text = {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(selectedSurah?.arabic ?: selectedPara?.start.orEmpty(), style = MaterialTheme.typography.headlineSmall)
+                    Text("Arabic script: Uthmani", fontWeight = FontWeight.SemiBold)
+                    Text("The verified Uthmani Quran text and licensed translations are being prepared for offline inclusion. No sample or unverified Quran text is shown here.")
+                    Text("Reading area: vertical scrolling only. Horizontal scrolling is disabled.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                }
+            },
+            confirmButton = { TextButton(onClick = { showReader = false }) { Text("Close reader") } }
+        )
     }
 
     if (showPicker) {
