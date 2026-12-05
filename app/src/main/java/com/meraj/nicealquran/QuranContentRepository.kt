@@ -1,0 +1,96 @@
+package com.meraj.nicealquran
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import java.io.File
+
+internal data class QuranAyah(
+    val surah: Int,
+    val ayah: Int,
+    val arabic: String,
+    val translation: String,
+    val footnotes: String
+)
+
+/** Reads the build-time generated QuranEnc dataset from the APK; never uses network access. */
+internal class QuranContentRepository(context: Context) {
+    private val databaseFile: File = File(context.filesDir, "quran-content.sqlite").also { target ->
+        if (!target.exists() || target.length() == 0L) {
+            target.parentFile?.mkdirs()
+            context.assets.open("quran-content/quran-content.sqlite").use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+    }
+
+    fun loadSurah(surah: Int, language: String, ayah: Int? = null): List<QuranAyah> {
+        val db = SQLiteDatabase.openDatabase(databaseFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        try {
+            val sql = if (ayah == null) {
+                "SELECT sura, aya, arabic_uthmani, translation, footnotes FROM ayah_content WHERE language=? AND sura=? ORDER BY aya"
+            } else {
+                "SELECT sura, aya, arabic_uthmani, translation, footnotes FROM ayah_content WHERE language=? AND sura=? AND aya=? ORDER BY aya"
+            }
+            val args = if (ayah == null) arrayOf(language, surah.toString())
+                else arrayOf(language, surah.toString(), ayah.toString())
+            db.rawQuery(sql, args).use { cursor ->
+                val result = ArrayList<QuranAyah>(cursor.count)
+                while (cursor.moveToNext()) {
+                    result += QuranAyah(
+                        surah = cursor.getInt(0),
+                        ayah = cursor.getInt(1),
+                        arabic = cursor.getString(2),
+                        translation = cursor.getString(3),
+                        footnotes = cursor.getString(4)
+                    )
+                }
+                return result
+            }
+        } finally {
+            db.close()
+        }
+    }
+
+    fun loadPara(para: Int, language: String): List<QuranAyah> {
+        require(para in 1..30)
+        val starts = arrayOf(
+            1 to 1, 2 to 142, 2 to 253, 3 to 93, 4 to 24, 4 to 148,
+            5 to 82, 6 to 111, 7 to 88, 8 to 41, 9 to 93, 11 to 6,
+            12 to 53, 15 to 1, 17 to 1, 18 to 75, 21 to 1, 23 to 1,
+            25 to 21, 27 to 56, 29 to 46, 33 to 31, 36 to 28, 39 to 32,
+            41 to 47, 46 to 1, 51 to 31, 58 to 1, 67 to 1, 78 to 1
+        )
+        val start = starts[para - 1]
+        val end = if (para == 30) 115 to 1 else starts[para]
+        val db = SQLiteDatabase.openDatabase(databaseFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        try {
+            val sql = """
+                SELECT sura, aya, arabic_uthmani, translation, footnotes
+                FROM ayah_content
+                WHERE language=?
+                  AND (sura > ? OR (sura = ? AND aya >= ?))
+                  AND (sura < ? OR (sura = ? AND aya < ?))
+                ORDER BY sura, aya
+            """.trimIndent()
+            val args = arrayOf(
+                language, start.first.toString(), start.first.toString(), start.second.toString(),
+                end.first.toString(), end.first.toString(), end.second.toString()
+            )
+            db.rawQuery(sql, args).use { cursor ->
+                val result = ArrayList<QuranAyah>(cursor.count)
+                while (cursor.moveToNext()) {
+                    result += QuranAyah(
+                        surah = cursor.getInt(0),
+                        ayah = cursor.getInt(1),
+                        arabic = cursor.getString(2),
+                        translation = cursor.getString(3),
+                        footnotes = cursor.getString(4)
+                    )
+                }
+                return result
+            }
+        } finally {
+            db.close()
+        }
+    }
+}
