@@ -1,53 +1,46 @@
 # Offline Qur'an content package — source manifest
 
-This directory is the reserved location for the verified offline text package. **No Qur'an ayah text or translation payload is included yet.** The reader must remain clearly marked as unavailable until all three datasets and the Arabic source are imported and pass the validation gate below.
+**Status: source editions identified; payload files not yet imported.** This directory is reserved for the verified offline datasets. The app must not show placeholder/sample strings as Quran content.
 
-## Selected sources (checked 2026-12-05)
+## Arabic text — Uthmani only
+- Preferred source: Tanzil Project, Uthmani edition, https://tanzil.net/
+- Official download and licence: https://tanzil.net/docs/download and https://tanzil.net/docs/Text_License
+- Licence: CC BY 3.0; verbatim copying/distribution is permitted, but the text must not be changed.
+- Include the full Tanzil copyright/licence notice and a visible attribution/link to https://tanzil.net/.
+- Do not bundle IndoPak or Imla'ei script.
+- Import the official Tanzil Uthmani file only after obtaining it from its official download route and verifying the original checksum.
 
-### Arabic — Uthmani only
-- Source: Tanzil Project, Uthmani text, Version 1.1.
-- Source page: https://tanzil.net/docs/download
-- Licence: Creative Commons Attribution 3.0.
-- Rule: copy verbatim only; changing the text is prohibited.
-- Preserve the full Tanzil copyright/licence notice in the app and link to https://tanzil.net/.
-- No IndoPak or Imla'ei edition is to be bundled.
+## Translation editions — QuranEnc.com
+QuranEnc's current index lists these editions and provides downloadable SQLite/CSV/XML resources. Translation content may be republished only under QuranEnc's usage conditions below.
 
-### Hindi
-- Source: QuranEnc.com.
-- Translation: Hindi translation by Azizul Haq Omari (हिंदी अनुवाद - अज़ीज़ुल हक़ उमरी).
-- Version: 1.1.5; source listing date: 2025-08-05.
-- Language: hi.
-- Official source listing: https://quranenc.com/hi/home
-- Translation contents must remain unchanged. Attribute the translator/publisher and QuranEnc.com, retain transcript/footnote information, and display the version.
+| Language | Official edition | Version / listing date | Translation key |
+|---|---|---|---|
+| Hindi | Hindi Translation — Azizul Haq Al-Omari | 1.1.5 / 2025-08-05 | hindi_omari |
+| Urdu | Urdu Translation — Muhammad Junagarhi (Muhammad Ibrahim Junagarhi) | 1.1.3 / 2025-08-13 | urdu_junagarhi |
+| English | English Translation — Rowwad Translation Center | 1.0.21 / 2026-11-09 | english_rwwad |
 
-### Urdu
-- Source: QuranEnc.com.
-- Translation: Urdu translation by Muhammad Ibrahim Junagadhi (محمد ابراہیم جونگڑھی).
-- Version: 1.1.3; source listing date: 2025-08-13.
-- Language: ur.
-- Official source listing: https://quranenc.com/ur/home
-- Translation contents must remain unchanged. Attribute the translator/publisher and QuranEnc.com, retain transcript/footnote information, and display the version.
+Official listings:
+- Hindi: https://quranenc.com/en/browse/hindi_omari
+- Urdu: https://quranenc.com/en/browse/urdu_junagarhi
+- English: https://quranenc.com/en/browse/english_rwwad
+- Current index: https://quranenc.com/en/home/index
+- API/download specification: https://quranenc.com/en/home/api
 
-### English
-- Source: QuranEnc.com.
-- Translation: English Translation — Translation Pioneers Center (Rwwad Translation Center).
-- Version: 1.0.21; source listing date: 2026-11-09.
-- Language: en.
-- Official source listing: https://quranenc.com/en/home
-- Translation contents must remain unchanged. Attribute the publisher and QuranEnc.com, retain transcript/footnote information, and display the version.
+## QuranEnc republishing conditions
+- No modification, addition, or deletion of translation content.
+- Clearly identify translator/publisher and QuranEnc.com as source.
+- State the translation version.
+- Retain transcript/footnote information included in the source.
+- Notify QuranEnc of notes/corrections.
+- Keep translations updated to the latest issued version.
+- No inappropriate advertising alongside meanings.
+Terms: https://quranenc.com/en/home/about/usage
 
-## Required import and release checks
-
-1. Acquire the official downloadable files directly from the sources above; record retrieval timestamp, original download URL, file size and SHA-256.
-2. Keep the Arabic Uthmani text byte-for-byte unchanged and include the exact source copyright block.
-3. Confirm 114 surahs and 6,236 ayat. Check each surah against the canonical ayah-count sequence.
-4. For each translation, verify every (surah, ayah) key exists exactly once, with no gaps or duplicates. Do not edit translation strings or discard footnotes.
-5. Keep source/publisher, translator, version, update date, licence/usage terms and transcript metadata in the shipped assets.
-6. Package data into the APK (for example, a compressed SQLite asset); the reader must never fetch text or translations at runtime.
-7. Test the reader in airplane mode and verify Surah-wise, Ayah-wise, Para-wise, translation hide/show, all three languages, and vertical-only scrolling.
-8. Do not mark the content package complete or enable a fake/sample reader before all checks pass.
-
-## Usage conditions
-QuranEnc's terms require no modification/addition/deletion of translation content, clear publisher and QuranEnc attribution, version identification, retention of transcript information, reporting corrections to the source, keeping translations current, and no inappropriate advertising alongside the meanings. See https://quranenc.com/en/home/about/usage and https://quranenc.com/en/home/api.
-
-Tanzil's Uthmani text terms require verbatim distribution, no text changes, clear attribution, a link to Tanzil, and preservation of the copyright/licence notice. See https://tanzil.net/docs/Text_License.
+## Import and release gate
+1. Download official datasets from the source; record original URL, retrieval time, file size and SHA-256.
+2. Preserve source text/translation strings and footnotes exactly. Keep attribution/version metadata with each asset.
+3. Confirm Arabic has exactly 114 surahs and 6,236 ayahs; compare per-surah counts against the canonical sequence.
+4. Confirm every translation has exactly one row for each expected (surah, ayah) key, with no missing or duplicate keys.
+5. Bundle datasets in the APK (e.g. compressed SQLite asset). No runtime network calls for Quran text or translations.
+6. Run airplane-mode tests for Surah-wise, Ayah-wise, Para-wise, Hindi/Urdu/English, translation hide/show and vertical-only reading.
+7. Do not mark the reader complete until every check passes.
