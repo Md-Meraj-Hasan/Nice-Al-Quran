@@ -3,15 +3,16 @@ package com.meraj.nicealquran
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,12 +48,90 @@ private enum class ReadingMode(val label: String) {
 private enum class TranslationLanguage(val label: String) {
     HINDI("Hindi"), URDU("Urdu"), ENGLISH("English")
 }
+private data class Surah(val number: Int, val arabic: String, val name: String, val meaning: String)
+private data class Para(val number: Int, val start: String)
+
+private val surahs = listOf(
+    Surah(1,"الفاتحة","Al-Fatihah","The Opening"), Surah(2,"البقرة","Al-Baqarah","The Cow"),
+    Surah(3,"آل عمران","Aal-e-Imran","Family of Imran"), Surah(4,"النساء","An-Nisa","The Women"),
+    Surah(5,"المائدة","Al-Ma'idah","The Table"), Surah(6,"الأنعام","Al-An'am","The Cattle"),
+    Surah(7,"الأعراف","Al-A'raf","The Heights"), Surah(8,"الأنفال","Al-Anfal","The Spoils of War"),
+    Surah(9,"التوبة","At-Tawbah","The Repentance"), Surah(10,"يونس","Yunus","Jonah"),
+    Surah(11,"هود","Hud","Hud"), Surah(12,"يوسف","Yusuf","Joseph"),
+    Surah(13,"الرعد","Ar-Ra'd","The Thunder"), Surah(14,"إبراهيم","Ibrahim","Abraham"),
+    Surah(15,"الحجر","Al-Hijr","The Rocky Tract"), Surah(16,"النحل","An-Nahl","The Bee"),
+    Surah(17,"الإسراء","Al-Isra","The Night Journey"), Surah(18,"الكهف","Al-Kahf","The Cave"),
+    Surah(19,"مريم","Maryam","Mary"), Surah(20,"طه","Ta-Ha","Ta-Ha"),
+    Surah(21,"الأنبياء","Al-Anbiya","The Prophets"), Surah(22,"الحج","Al-Hajj","The Pilgrimage"),
+    Surah(23,"المؤمنون","Al-Mu'minun","The Believers"), Surah(24,"النور","An-Nur","The Light"),
+    Surah(25,"الفرقان","Al-Furqan","The Criterion"), Surah(26,"الشعراء","Ash-Shu'ara","The Poets"),
+    Surah(27,"النمل","An-Naml","The Ant"), Surah(28,"القصص","Al-Qasas","The Stories"),
+    Surah(29,"العنكبوت","Al-Ankabut","The Spider"), Surah(30,"الروم","Ar-Rum","The Romans"),
+    Surah(31,"لقمان","Luqman","Luqman"), Surah(32,"السجدة","As-Sajdah","The Prostration"),
+    Surah(33,"الأحزاب","Al-Ahzab","The Confederates"), Surah(34,"سبأ","Saba","Sheba"),
+    Surah(35,"فاطر","Fatir","The Originator"), Surah(36,"يس","Ya-Sin","Ya-Sin"),
+    Surah(37,"الصافات","As-Saffat","Those Who Set the Ranks"), Surah(38,"ص","Sad","Sad"),
+    Surah(39,"الزمر","Az-Zumar","The Groups"), Surah(40,"غافر","Ghafir","The Forgiver"),
+    Surah(41,"فصلت","Fussilat","Explained in Detail"), Surah(42,"الشورى","Ash-Shura","The Consultation"),
+    Surah(43,"الزخرف","Az-Zukhruf","The Gold"), Surah(44,"الدخان","Ad-Dukhan","The Smoke"),
+    Surah(45,"الجاثية","Al-Jathiyah","The Kneeling"), Surah(46,"الأحقاف","Al-Ahqaf","The Dunes"),
+    Surah(47,"محمد","Muhammad","Muhammad"), Surah(48,"الفتح","Al-Fath","The Victory"),
+    Surah(49,"الحجرات","Al-Hujurat","The Rooms"), Surah(50,"ق","Qaf","Qaf"),
+    Surah(51,"الذاريات","Adh-Dhariyat","The Winnowing Winds"), Surah(52,"الطور","At-Tur","The Mount"),
+    Surah(53,"النجم","An-Najm","The Star"), Surah(54,"القمر","Al-Qamar","The Moon"),
+    Surah(55,"الرحمن","Ar-Rahman","The Most Merciful"), Surah(56,"الواقعة","Al-Waqi'ah","The Inevitable"),
+    Surah(57,"الحديد","Al-Hadid","The Iron"), Surah(58,"المجادلة","Al-Mujadilah","The Pleading Woman"),
+    Surah(59,"الحشر","Al-Hashr","The Exile"), Surah(60,"الممتحنة","Al-Mumtahanah","The Examined One"),
+    Surah(61,"الصف","As-Saff","The Ranks"), Surah(62,"الجمعة","Al-Jumu'ah","Friday"),
+    Surah(63,"المنافقون","Al-Munafiqun","The Hypocrites"), Surah(64,"التغابن","At-Taghabun","The Mutual Loss"),
+    Surah(65,"الطلاق","At-Talaq","The Divorce"), Surah(66,"التحريم","At-Tahrim","The Prohibition"),
+    Surah(67,"الملك","Al-Mulk","The Sovereignty"), Surah(68,"القلم","Al-Qalam","The Pen"),
+    Surah(69,"الحاقة","Al-Haqqah","The Reality"), Surah(70,"المعارج","Al-Ma'arij","The Ascending Stairways"),
+    Surah(71,"نوح","Nuh","Noah"), Surah(72,"الجن","Al-Jinn","The Jinn"),
+    Surah(73,"المزمل","Al-Muzzammil","The Enshrouded One"), Surah(74,"المدثر","Al-Muddaththir","The Cloaked One"),
+    Surah(75,"القيامة","Al-Qiyamah","The Resurrection"), Surah(76,"الإنسان","Al-Insan","The Human"),
+    Surah(77,"المرسلات","Al-Mursalat","Those Sent Forth"), Surah(78,"النبأ","An-Naba","The Tidings"),
+    Surah(79,"النازعات","An-Nazi'at","Those Who Pull Out"), Surah(80,"عبس","Abasa","He Frowned"),
+    Surah(81,"التكوير","At-Takwir","The Folding Up"), Surah(82,"الانفطار","Al-Infitar","The Cleaving"),
+    Surah(83,"المطففين","Al-Mutaffifin","The Defrauders"), Surah(84,"الانشقاق","Al-Inshiqaq","The Splitting Open"),
+    Surah(85,"البروج","Al-Buruj","The Constellations"), Surah(86,"الطارق","At-Tariq","The Nightcomer"),
+    Surah(87,"الأعلى","Al-A'la","The Most High"), Surah(88,"الغاشية","Al-Ghashiyah","The Overwhelming"),
+    Surah(89,"الفجر","Al-Fajr","The Dawn"), Surah(90,"البلد","Al-Balad","The City"),
+    Surah(91,"الشمس","Ash-Shams","The Sun"), Surah(92,"الليل","Al-Layl","The Night"),
+    Surah(93,"الضحى","Ad-Duha","The Morning Brightness"), Surah(94,"الشرح","Ash-Sharh","The Relief"),
+    Surah(95,"التين","At-Tin","The Fig"), Surah(96,"العلق","Al-Alaq","The Clinging Clot"),
+    Surah(97,"القدر","Al-Qadr","The Power"), Surah(98,"البينة","Al-Bayyinah","The Clear Proof"),
+    Surah(99,"الزلزلة","Az-Zalzalah","The Earthquake"), Surah(100,"العاديات","Al-Adiyat","The Chargers"),
+    Surah(101,"القارعة","Al-Qari'ah","The Calamity"), Surah(102,"التكاثر","At-Takathur","The Rivalry"),
+    Surah(103,"العصر","Al-Asr","The Time"), Surah(104,"الهمزة","Al-Humazah","The Slanderer"),
+    Surah(105,"الفيل","Al-Fil","The Elephant"), Surah(106,"قريش","Quraysh","Quraysh"),
+    Surah(107,"الماعون","Al-Ma'un","The Small Kindnesses"), Surah(108,"الكوثر","Al-Kawthar","The Abundance"),
+    Surah(109,"الكافرون","Al-Kafirun","The Disbelievers"), Surah(110,"النصر","An-Nasr","The Help"),
+    Surah(111,"المسد","Al-Masad","The Palm Fibre"), Surah(112,"الإخلاص","Al-Ikhlas","The Sincerity"),
+    Surah(113,"الفلق","Al-Falaq","The Daybreak"), Surah(114,"الناس","An-Nas","Mankind")
+)
+
+private val paras = listOf(
+    Para(1,"Al-Fatihah 1:1"), Para(2,"Al-Baqarah 2:142"), Para(3,"Al-Baqarah 2:253"),
+    Para(4,"Aal-e-Imran 3:93"), Para(5,"An-Nisa 4:24"), Para(6,"An-Nisa 4:148"),
+    Para(7,"Al-Ma'idah 5:82"), Para(8,"Al-An'am 6:111"), Para(9,"Al-A'raf 7:88"),
+    Para(10,"Al-Anfal 8:41"), Para(11,"At-Tawbah 9:93"), Para(12,"Hud 11:6"),
+    Para(13,"Yusuf 12:53"), Para(14,"Al-Hijr 15:1"), Para(15,"Al-Isra 17:1"),
+    Para(16,"Al-Kahf 18:75"), Para(17,"Al-Anbiya 21:1"), Para(18,"Al-Mu'minun 23:1"),
+    Para(19,"Al-Furqan 25:21"), Para(20,"An-Naml 27:56"), Para(21,"Al-Ankabut 29:46"),
+    Para(22,"Al-Ahzab 33:31"), Para(23,"Ya-Sin 36:28"), Para(24,"Az-Zumar 39:32"),
+    Para(25,"Fussilat 41:47"), Para(26,"Al-Ahqaf 46:1"), Para(27,"Adh-Dhariyat 51:31"),
+    Para(28,"Al-Mujadilah 58:1"), Para(29,"Al-Mulk 67:1"), Para(30,"An-Naba 78:1")
+)
 
 @Composable
 private fun QuranHome() {
     var mode by remember { mutableStateOf(ReadingMode.SURAH) }
     var translationVisible by remember { mutableStateOf(true) }
     var language by remember { mutableStateOf(TranslationLanguage.HINDI) }
+    var showPicker by remember { mutableStateOf(false) }
+    var selectedSurah by remember { mutableStateOf<Surah?>(null) }
+    var selectedPara by remember { mutableStateOf<Para?>(null) }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -59,7 +139,6 @@ private fun QuranHome() {
     ) {
         Text("Nice Al-Qur'an", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text("Read • Listen • Understand", style = MaterialTheme.typography.bodyMedium)
-
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Start reading", style = MaterialTheme.typography.titleLarge)
@@ -71,29 +150,26 @@ private fun QuranHome() {
                     }
                 }
                 Text(when (mode) {
-                    ReadingMode.SURAH -> "Choose from all 114 Surahs."
-                    ReadingMode.AYAH -> "Choose a Surah and an exact Ayah number."
-                    ReadingMode.PARA -> "Choose from all 30 Paras (Juz)."
+                    ReadingMode.SURAH -> "Browse all 114 Surahs."
+                    ReadingMode.AYAH -> "Choose a Surah to continue to Ayah selection."
+                    ReadingMode.PARA -> "Browse all 30 Paras (Juz)."
                 })
-                OutlinedButton(onClick = { }) {
+                Button(onClick = { showPicker = true }) {
                     Text(when (mode) {
-                        ReadingMode.SURAH -> "Select Surah"
-                        ReadingMode.AYAH -> "Select Surah and Ayah"
-                        ReadingMode.PARA -> "Select Para"
+                        ReadingMode.SURAH -> "Open Surah list"
+                        ReadingMode.AYAH -> "Choose Surah"
+                        ReadingMode.PARA -> "Open Para list"
                     })
                 }
+                selectedSurah?.let { Text("Selected Surah: ${it.number}. ${it.name}", fontWeight = FontWeight.SemiBold) }
+                selectedPara?.let { Text("Selected Para: ${it.number} • Starts at ${it.start}", fontWeight = FontWeight.SemiBold) }
             }
         }
-
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Reading preferences", style = MaterialTheme.typography.titleLarge)
                 Text("Arabic script: Uthmani")
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
                         Text("Show translation", fontWeight = FontWeight.SemiBold)
                         Text("Hide it to read Arabic only.", style = MaterialTheme.typography.bodySmall)
@@ -111,7 +187,6 @@ private fun QuranHome() {
                 }
             }
         }
-
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Offline by design", style = MaterialTheme.typography.titleLarge)
@@ -119,7 +194,49 @@ private fun QuranHome() {
                 Text("Recitation audio is optional: download a Qari's voice when you want it, then play the saved audio locally.")
             }
         }
-        Spacer(Modifier.padding(bottom = 8.dp))
         Text("Content verification is required before a public release.", style = MaterialTheme.typography.labelSmall)
+    }
+
+    if (showPicker) {
+        val isPara = mode == ReadingMode.PARA
+        AlertDialog(
+            onDismissRequest = { showPicker = false },
+            title = { Text(if (isPara) "Select Para (Juz)" else "Select Surah") },
+            text = {
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                    if (isPara) {
+                        paras.forEach { para ->
+                            Column(Modifier.fillMaxWidth().clickable {
+                                selectedPara = para
+                                selectedSurah = null
+                                showPicker = false
+                            }.padding(vertical = 10.dp, horizontal = 4.dp)) {
+                                Text("Para ${para.number}", fontWeight = FontWeight.SemiBold)
+                                Text("Starts at ${para.start}", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    } else {
+                        surahs.forEach { surah ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable {
+                                    selectedSurah = surah
+                                    selectedPara = null
+                                    showPicker = false
+                                }.padding(vertical = 9.dp, horizontal = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("${surah.number}. ${surah.name}", fontWeight = FontWeight.SemiBold)
+                                    Text(surah.meaning, style = MaterialTheme.typography.bodySmall)
+                                }
+                                Text(surah.arabic, style = MaterialTheme.typography.titleLarge)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showPicker = false }) { Text("Close") } }
+        )
     }
 }
