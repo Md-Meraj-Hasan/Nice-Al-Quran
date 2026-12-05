@@ -222,18 +222,19 @@ private fun QuranHome() {
     }
 
     if (showReader) {
-        AlertDialog(
-            onDismissRequest = { showReader = false },
-            title = { Text(selectedSurah?.name ?: selectedPara?.let { "Para ${it.number}" } ?: "Quran Reader") },
-            text = {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(selectedSurah?.arabic ?: selectedPara?.start.orEmpty(), style = MaterialTheme.typography.headlineSmall)
-                    Text("Arabic script: Uthmani", fontWeight = FontWeight.SemiBold)
-                    Text("The verified Uthmani Quran text and licensed translations are being prepared for offline inclusion. No sample or unverified Quran text is shown here.")
-                    Text("Reading area: vertical scrolling only. Horizontal scrolling is disabled.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                }
-            },
-            confirmButton = { TextButton(onClick = { showReader = false }) { Text("Close reader") } }
+        val selectedLanguageCode = when (language) {
+            TranslationLanguage.HINDI -> "hi"
+            TranslationLanguage.URDU -> "ur"
+            TranslationLanguage.ENGLISH -> "en"
+        }
+        QuranReaderDialog(
+            title = selectedSurah?.name ?: selectedPara?.let { "Para ${it.number}" } ?: "Quran Reader",
+            surahNumber = selectedSurah?.number,
+            paraNumber = selectedPara?.number,
+            selectedAyah = selectedAyah,
+            language = selectedLanguageCode,
+            translationVisible = translationVisible,
+            onDismiss = { showReader = false }
         )
     }
 
