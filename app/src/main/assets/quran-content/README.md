@@ -1,17 +1,18 @@
 # Offline Qur'an content package — source manifest
 
-**Status: source editions identified; payload files not yet imported.** This directory is reserved for the verified offline datasets. The app must not show placeholder/sample strings as Quran content.
+**Status: automated import and integrity checks are now part of the APK build.** The resulting SQLite asset is generated in CI from the official QuranEnc API. The Android app reads only this packaged database; it does not call QuranEnc at runtime.
 
-## Arabic text — Uthmani only
-- Preferred source: Tanzil Project, Uthmani edition, https://tanzil.net/
-- Official download and licence: https://tanzil.net/docs/download and https://tanzil.net/docs/Text_License
-- Licence: CC BY 3.0; verbatim copying/distribution is permitted, but the text must not be changed.
-- Include the full Tanzil copyright/licence notice and a visible attribution/link to https://tanzil.net/.
+## Arabic text — Uthmani Hafs
+- Source: QuranEnc.com official Surah translation API, `arabic_text` field, cross-checked across all three selected translation feeds.
+- QuranEnc API documentation describes its recommended Uthmanic Hafs text package as `Hafs_20.zip`, matching the Uthmanic Hafs v20 font from the King Fahd Glorious Quran Printing Complex (KFGQPC), with a 6,236-row `Quran_text.csv`.
+- API documentation: https://quranenc.com/en/home/api
+- The importer preserves each Arabic string unchanged and rejects differences between language feeds.
+- Visible attribution in the app should identify QuranEnc.com and the King Fahd Glorious Quran Printing Complex (KFGQPC).
 - Do not bundle IndoPak or Imla'ei script.
-- Import the official Tanzil Uthmani file only after obtaining it from its official download route and verifying the original checksum.
+- Tanzil remains an alternative Uthmani source with explicit verbatim-copy terms at https://tanzil.net/docs/Text_License; it is not the active Arabic input in the current importer.
 
 ## Translation editions — QuranEnc.com
-QuranEnc's current index lists these editions and provides downloadable SQLite/CSV/XML resources. Translation content may be republished only under QuranEnc's usage conditions below.
+The importer pins the exact official editions and fails the build if a source version changes without deliberate review.
 
 | Language | Official edition | Version / listing date | Translation key |
 |---|---|---|---|
@@ -36,11 +37,19 @@ Official listings:
 - No inappropriate advertising alongside meanings.
 Terms: https://quranenc.com/en/home/about/usage
 
-## Import and release gate
-1. Download official datasets from the source; record original URL, retrieval time, file size and SHA-256.
-2. Preserve source text/translation strings and footnotes exactly. Keep attribution/version metadata with each asset.
-3. Confirm Arabic has exactly 114 surahs and 6,236 ayahs; compare per-surah counts against the canonical sequence.
-4. Confirm every translation has exactly one row for each expected (surah, ayah) key, with no missing or duplicate keys.
-5. Bundle datasets in the APK (e.g. compressed SQLite asset). No runtime network calls for Quran text or translations.
-6. Run airplane-mode tests for Surah-wise, Ayah-wise, Para-wise, Hindi/Urdu/English, translation hide/show and vertical-only reading.
-7. Do not mark the reader complete until every check passes.
+## Build-time import and validation
+`scripts/build_offline_quran_content.py` runs in GitHub Actions before Gradle assembles the APK. It fetches the pinned editions by Surah, stores the Arabic Uthmani text, translation strings and footnotes unchanged in `quran-content.sqlite`, and records source/version metadata.
+
+The import fails the build unless:
+1. Exactly 114 Surahs and 6,236 ayat are returned for each language.
+2. Every Surah has its canonical ayah count, with no missing or duplicate (Surah, Ayah) keys.
+3. Arabic text matches across the Hindi, Urdu and English API feeds for every ayah.
+4. Each pinned translation key and version matches the official language listing.
+5. SQLite integrity check passes and each language has exactly 6,236 rows.
+
+The resulting database is bundled in the APK under `assets/quran-content/`. No Quran text or translation request is made by the installed app. Recitation audio remains a separate, user-initiated local download and is not included in this database.
+
+## Remaining release checks
+- Verify the Arabic source's exact redistribution notice and retain all required KFGQPC/QuranEnc attribution in the visible app credits.
+- Run the packaged APK in airplane mode and test Surah-wise, Ayah-wise, Para-wise, Hindi/Urdu/English, translation hide/show and vertical-only scrolling.
+- Do not mark the content release complete until the CI import passes and the installed APK is tested offline.
