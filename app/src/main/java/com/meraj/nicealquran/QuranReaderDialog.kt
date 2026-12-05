@@ -2,24 +2,37 @@ package com.meraj.nicealquran
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -39,6 +52,12 @@ internal fun QuranReaderDialog(
     var ayat by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
+    var showTranslation by remember { mutableStateOf(translationVisible) }
+    var showDescription by remember { mutableStateOf(descriptionVisible) }
+    var arabicSize by remember { mutableFloatStateOf(30f) }
+    var translationSize by remember { mutableFloatStateOf(18f) }
+    var showTextSettings by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
 
     LaunchedEffect(surahNumber, paraNumber, selectedAyah, language) {
         loading = true
@@ -62,65 +81,103 @@ internal fun QuranReaderDialog(
         }
     }
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Text("Arabic script: Uthmani", fontWeight = FontWeight.SemiBold)
-                if (loading) {
-                    Text("Loading offline ayat…")
-                } else if (loadError != null) {
-                    Text(loadError!!)
-                } else {
-                    ayat.forEach { item ->
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                "${item.surah}:${item.ayah}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                item.arabic,
-                                modifier = Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.headlineSmall,
-                                textAlign = TextAlign.End
-                            )
-                            if (translationVisible) {
-                                Text(item.translation, style = MaterialTheme.typography.bodyLarge)
-                                if (descriptionVisible && item.footnotes.isNotBlank()) {
-                                    Text(item.footnotes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    TextButton(onClick = onDismiss) { Text("‹  Back") }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(if (selectedAyah == null) "Continuous reading • Uthmani" else "Ayah $selectedAyah", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    TextButton(onClick = { showTextSettings = !showTextSettings }) { Text("Aa") }
+                }
+
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Show translation", style = MaterialTheme.typography.bodyMedium)
+                        Switch(checked = showTranslation, onCheckedChange = { showTranslation = it })
+                    }
+                    if (showTranslation) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Show description", style = MaterialTheme.typography.bodyMedium)
+                            Switch(checked = showDescription, onCheckedChange = { showDescription = it })
+                        }
+                    }
+                    if (showTextSettings) {
+                        Text("Arabic text size  •  ${arabicSize.toInt()} sp", style = MaterialTheme.typography.labelMedium)
+                        Slider(value = arabicSize, onValueChange = { arabicSize = it }, valueRange = 22f..44f)
+                        if (showTranslation) {
+                            Text("Translation size  •  ${translationSize.toInt()} sp", style = MaterialTheme.typography.labelMedium)
+                            Slider(value = translationSize, onValueChange = { translationSize = it }, valueRange = 14f..28f)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(4.dp))
+                when {
+                    loading -> Text("Loading offline ayat…", modifier = Modifier.padding(20.dp))
+                    loadError != null -> Text(loadError!!, modifier = Modifier.padding(20.dp))
+                    else -> LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        items(ayat, key = { "${it.surah}:${it.ayah}" }) { item ->
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    item.arabic + "  ۞" + item.ayah.toString(),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    fontSize = arabicSize.sp,
+                                    lineHeight = (arabicSize * 1.85f).sp,
+                                    textAlign = TextAlign.End,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                if (showTranslation) {
+                                    Text(
+                                        item.translation,
+                                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                                        fontSize = translationSize.sp,
+                                        lineHeight = (translationSize * 1.45f).sp
+                                    )
+                                    if (showDescription && item.footnotes.isNotBlank()) {
+                                        Text(
+                                            item.footnotes,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
+                            }
+                        }
+                        item {
+                            Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("Arabic text: Uthmanic Hafs • KFGQPC / QuranEnc.com", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(
+                                    when (language) {
+                                        "hi" -> "Hindi translation: Azizul Haq Al-Omari • QuranEnc.com"
+                                        "ur" -> "Urdu translation: Muhammad Junagarhi • QuranEnc.com"
+                                        else -> "English translation: Rowwad Translation Center • QuranEnc.com"
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
                 }
-                Text(
-                    "Arabic text: Uthmanic Hafs • King Fahd Glorious Quran Printing Complex (KFGQPC) / QuranEnc.com",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    when (language) {
-                        "hi" -> "Hindi translation: Azizul Haq Al-Omari • Version 1.1.5 • QuranEnc.com"
-                        "ur" -> "Urdu translation: Muhammad Junagarhi • Version 1.1.3 • QuranEnc.com"
-                        else -> "English translation: Rowwad Translation Center • Version 1.0.21 • QuranEnc.com"
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    "Vertical scrolling only • Offline reading",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Close reader") }
         }
-    )
+    }
 }
