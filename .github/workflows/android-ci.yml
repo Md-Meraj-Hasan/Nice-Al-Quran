@@ -36,6 +36,8 @@ jobs:
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+      - name: Import and verify offline Quran text and translations
+        run: python3 scripts/build_offline_quran_content.py
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
       - name: Upload debug APK
