@@ -66,7 +66,7 @@ private enum class ReadingMode(val label: String) {
     SURAH("Surah-wise"), AYAH("Ayah-wise"), PARA("Para-wise")
 }
 private enum class TranslationLanguage(val label: String) {
-    HINDI("Hindi"), URDU("Urdu"), ENGLISH("English")
+    URDU("Urdu (original script)"), ENGLISH("English")
 }
 private data class Surah(val number: Int, val arabic: String, val name: String, val meaning: String)
 private data class Para(val number: Int, val start: String)
@@ -158,7 +158,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var mode by remember { mutableStateOf(ReadingMode.SURAH) }
     var translationVisible by remember { mutableStateOf(true) }
     var descriptionVisible by remember { mutableStateOf(true) }
-    var language by remember { mutableStateOf(TranslationLanguage.HINDI) }
+    var language by remember { mutableStateOf(TranslationLanguage.URDU) }
     var showPicker by remember { mutableStateOf(false) }
     var showAyahPicker by remember { mutableStateOf(false) }
     var selectedAyah by remember { mutableStateOf<Int?>(null) }
@@ -260,7 +260,6 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
 
     if (showReader) {
         val selectedLanguageCode = when (language) {
-            TranslationLanguage.HINDI -> "hi"
             TranslationLanguage.URDU -> "ur"
             TranslationLanguage.ENGLISH -> "en"
         }
