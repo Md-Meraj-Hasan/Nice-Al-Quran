@@ -74,10 +74,33 @@ internal class QuranContentRepository(context: Context) {
     fun loadSurah(surah: Int, language: String, ayah: Int? = null): List<QuranAyah> {
         val db = SQLiteDatabase.openDatabase(databaseFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
         try {
+            // Use the selected translation's own footnote for this exact (Surah, Ayah).
+            // If that edition has no footnote, fall back to the English source for the same key;
+            // never reuse a neighbouring Ayah's description.
             val sql = if (ayah == null) {
-                "SELECT sura, aya, arabic_uthmani, translation, footnotes FROM ayah_content WHERE language=? AND sura=? ORDER BY aya"
+                """
+                    SELECT sura, aya, arabic_uthmani, translation,
+                           COALESCE(NULLIF(TRIM(footnotes), ''),
+                               (SELECT NULLIF(TRIM(en.footnotes), '') FROM ayah_content en
+                                WHERE en.sura=ayah_content.sura AND en.aya=ayah_content.aya
+                                  AND en.language='en' LIMIT 1),
+                               '') AS footnotes
+                    FROM ayah_content
+                    WHERE language=? AND sura=?
+                    ORDER BY aya
+                """.trimIndent()
             } else {
-                "SELECT sura, aya, arabic_uthmani, translation, footnotes FROM ayah_content WHERE language=? AND sura=? AND aya=? ORDER BY aya"
+                """
+                    SELECT sura, aya, arabic_uthmani, translation,
+                           COALESCE(NULLIF(TRIM(footnotes), ''),
+                               (SELECT NULLIF(TRIM(en.footnotes), '') FROM ayah_content en
+                                WHERE en.sura=ayah_content.sura AND en.aya=ayah_content.aya
+                                  AND en.language='en' LIMIT 1),
+                               '') AS footnotes
+                    FROM ayah_content
+                    WHERE language=? AND sura=? AND aya=?
+                    ORDER BY aya
+                """.trimIndent()
             }
             val args = if (ayah == null) arrayOf(language, surah.toString())
                 else arrayOf(language, surah.toString(), ayah.toString())
