@@ -95,3 +95,12 @@ The import fails unless the edition returns exactly 6,236 unique ayat and every 
 - Source: Tanzil Project Urdu translation collection, https://tanzil.net/trans/ (Muhammad Hussain Najafi).
 - Build-time transport: AlQuran Cloud edition `ur.najafi`, https://api.alquran.cloud/v1/quran/ur.najafi.
 - Tanzil translations are for non-commercial use only unless permission is obtained from the translator or publisher. Preserve the original text unchanged, translator/source credit, and link to the Tanzil translations page.
+
+
+## Additional Urdu translation: Zia-ul-Quran (Peer Muhammad Karam Shah Al-Azhari)
+
+- Dataset supplied by the repository maintainer in `sources/karamsh/zia_ul_quran.db` with matching SQL dump at `sources/karamsh/zia_ul_quran.sql`.
+- The build validates SQLite integrity, all 6,236 canonical Surah/Ayah keys, non-empty Urdu text, and exact row-for-row parity between the database and SQL dump before importing.
+- Imported translation key: `ur_karamsh`; the original Urdu strings are stored unchanged and mapped to the existing Uthmani Arabic keys.
+- Attribution shown in the reader: Peer Muhammad Karam Shah Al-Azhari — Zia-ul-Quran.
+- Redistribution permission/licensing for this user-supplied dataset has not been independently verified by the project build; the repository maintainer is responsible for confirming the applicable rights before distributing the APK.
