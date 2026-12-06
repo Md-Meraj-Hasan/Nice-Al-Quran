@@ -192,6 +192,8 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var activeSection by remember { mutableStateOf("Home") }
     val context = LocalContext.current
     var favouriteAyat by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
+    var duaESaifiLines by remember { mutableStateOf<List<DuaESaifiLine>>(emptyList()) }
+    var duaESaifiError by remember { mutableStateOf<String?>(null) }
     var audioRefresh by remember { mutableIntStateOf(0) }
     var favouriteRefresh by remember { mutableIntStateOf(0) }
     var showSavedTranslation by remember {
@@ -205,6 +207,15 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 QuranBookmarkStore.all(context).mapNotNull { saved ->
                     repository.loadSurah(saved.surah, language.databaseKey, saved.ayah).firstOrNull()
                 }
+            }
+        }
+        if (activeSection == "Dua-e-Saifi") {
+            duaESaifiError = null
+            try {
+                duaESaifiLines = withContext(Dispatchers.IO) { DuaESaifiRepository(context).loadLines() }
+                if (duaESaifiLines.isEmpty()) duaESaifiError = "Database mein Arabic text nahi mila."
+            } catch (error: Exception) {
+                duaESaifiError = error.message ?: "Dua-e-Saifi database load nahi ho saka."
             }
         }
     }
@@ -381,6 +392,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("More", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 listOf(
                     Triple("Settings", "All reading, translation, display and audio preferences", "Settings"),
+                    Triple("Dua-e-Saifi", "Arabic-only Dua-e-Saifi reading", "Dua-e-Saifi"),
                     Triple("Tilawat & Audio", "Recitation and offline audio", "Audio"),
                     Triple("Reading tools", "Search, bookmarks and reading utilities", "Tools"),
                     Triple("Downloads", "Manage downloaded recitations", "Downloads")
@@ -392,6 +404,28 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                                 Text(item.second, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text("›", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
+            "Dua-e-Saifi" -> {
+                Text("DUA • ARABIC TILAWAT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Dua-e-Saifi", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Arabic text only • No translation", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                when {
+                    duaESaifiError != null -> Text(duaESaifiError!!)
+                    duaESaifiLines.isEmpty() -> Text("Dua-e-Saifi load ho raha hai…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else -> {
+                        Text("${duaESaifiLines.size} Arabic lines", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        duaESaifiLines.forEach { line ->
+                            Text(
+                                line.arabicText,
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         }
                     }
                 }
@@ -512,7 +546,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
       NavigationBar {
         listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
           NavigationBarItem(
-            selected = activeSection == section || (section == "More" && activeSection in listOf("Settings", "Audio", "Tools", "Downloads")),
+            selected = activeSection == section || (section == "More" && activeSection in listOf("Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi")),
             onClick = { activeSection = section },
             icon = { Text(when(section) { "Home" -> "⌂"; "Surah" -> "۞"; "Para" -> "▤"; "Favourites" -> "♡"; else -> "☰" }) },
             label = { Text(section) }
