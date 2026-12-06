@@ -21,9 +21,11 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "app" / "src" / "main" / "assets" / "quran-content" / "quran-content.sqlite"
 API = "https://quranenc.com/api/v1"
 EXPECTED = {
-    "hi": ("hindi_omari", "1.1.5", "Hindi Translation — Azizul Haq Al-Omari"),
-    "ur": ("urdu_junagarhi", "1.1.3", "Urdu Translation — Muhammad Junagarhi"),
-    "en": ("english_rwwad", "1.0.21", "English Translation — Rowwad Translation Center"),
+    # Each edition has its own database key for offline switching.
+    "ur": ("ur", "urdu_junagarhi", "1.1.3", "Urdu Translation — Muhammad Junagarhi"),
+    "en": ("en", "english_rwwad", "1.0.21", "English Translation — Rowwad Translation Center"),
+    "en_sahih": ("en", "english_saheeh", "1.1.2", "English Translation — Saheeh International / Noor International Center"),
+    "en_hilali": ("en", "english_hilali_khan", "1.1.3", "English Translation — Taqi-ud-Din al-Hilali and Muhammad Muhsin Khan"),
 }
 AYAH_COUNTS = [
     7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
@@ -92,8 +94,8 @@ def main():
         """)
         expected_arabic = {}
         inserted = 0
-        for lang, (key, pinned_version, title) in EXPECTED.items():
-            listing = get_json(f"{API}/translations/list/{lang}?localization=en")
+        for lang, (api_language, key, pinned_version, title) in EXPECTED.items():
+            listing = get_json(f"{API}/translations/list/{api_language}?localization=en")
             matches = [x for x in listing.get("translations", []) if x.get("key") == key]
             if len(matches) != 1:
                 raise RuntimeError(f"Expected exactly one official listing for {key}; got {len(matches)}")
@@ -154,7 +156,7 @@ def main():
         if integrity != "ok":
             raise RuntimeError(f"SQLite integrity_check failed: {integrity}")
         counts = db.execute("SELECT language, COUNT(*) FROM ayah_content GROUP BY language ORDER BY language").fetchall()
-        if counts != [("en", 6236), ("hi", 6236), ("ur", 6236)]:
+        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("ur", 6236)]:
             raise RuntimeError(f"Final language row counts incorrect: {counts}")
     finally:
         db.close()
