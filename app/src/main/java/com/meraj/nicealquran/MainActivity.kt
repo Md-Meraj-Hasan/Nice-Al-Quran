@@ -168,6 +168,19 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var selectedPara by remember { mutableStateOf<Para?>(null) }
     var showReader by remember { mutableStateOf(false) }
     var activeSection by remember { mutableStateOf("Home") }
+    val context = LocalContext.current
+    var favouriteAyat by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
+    var audioRefresh by remember { mutableIntStateOf(0) }
+    LaunchedEffect(activeSection, language) {
+        if (activeSection == "Favourites") {
+            favouriteAyat = withContext(Dispatchers.IO) {
+                val repository = QuranContentRepository(context)
+                QuranBookmarkStore.all(context).mapNotNull { saved ->
+                    repository.loadSurah(saved.surah, if (language == TranslationLanguage.URDU) "ur" else "en", saved.ayah).firstOrNull()
+                }
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
       Column(
