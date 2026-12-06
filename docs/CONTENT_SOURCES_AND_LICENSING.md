@@ -85,3 +85,8 @@ The import fails unless the edition returns exactly 6,236 unique ayat and every 
 - Source: Tanzil Project Urdu translation collection, https://tanzil.net/trans/ (Tahir ul Qadri).
 - Build-time transport candidate: AlQuran Cloud edition identifier ur.qadri; the importer must confirm the edition is available and supplies all 6,236 correctly keyed ayat before it is included in a build.
 - Preserve the original translation text unchanged and map it to the existing Uthmani Arabic by exact Surah/Ayah numbers. Tanzil translations are non-commercial only unless permission is obtained; retain translator/source credit and link to the Tanzil translations page.
+
+## Additional Urdu translation: Syed Zeeshan Haider Jawadi
+- Source: Tanzil Project Urdu translation collection, https://tanzil.net/trans/ (Allama Jawadi / Syed Zeeshan Haider Jawadi).
+- Build-time transport: AlQuran Cloud edition `ur.jawadi`, https://api.alquran.cloud/v1/quran/ur.jawadi.
+- Tanzil translations are for non-commercial use only unless permission is obtained from the translator or publisher. Preserve the original text, translator/source credit, and link to the Tanzil translations page.
