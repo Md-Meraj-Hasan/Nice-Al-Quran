@@ -200,6 +200,7 @@ internal fun QuranReaderDialog(
                                         "ur_qadri" -> "Urdu translation: Tahir ul Qadri • Tanzil Project (https://tanzil.net/trans/)"
                                         "ur_jawadi" -> "Urdu translation: Syed Zeeshan Haider Jawadi • Tanzil Project (https://tanzil.net/trans/)"
                                         "ur_najafi" -> "Urdu translation: Muhammad Hussain Najafi • Tanzil Project (https://tanzil.net/trans/)"
+                                        "ur_mahmud_al_hasan" -> "Urdu translation: Shaykh al-Hind Mahmud al-Hasan (Tafsir-e-Usmani) • Quranic Universal Library (QUL 180)"
                                         "en_sahih" -> "English translation: Saheeh International • QuranEnc.com"
                                         "en_hilali" -> "English translation: Taqi-ud-Din al-Hilali & Muhammad Muhsin Khan • QuranEnc.com"
                                         else -> "English translation: Rowwad Translation Center • QuranEnc.com"
