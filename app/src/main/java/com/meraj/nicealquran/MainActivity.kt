@@ -192,6 +192,10 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var favouriteAyat by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
     var audioRefresh by remember { mutableIntStateOf(0) }
     var favouriteRefresh by remember { mutableIntStateOf(0) }
+    var showSavedTranslation by remember {
+        mutableStateOf(context.getSharedPreferences("quran_preferences", android.content.Context.MODE_PRIVATE)
+            .getBoolean("saved_translation_visible", true))
+    }
     LaunchedEffect(activeSection, language, favouriteRefresh) {
         if (activeSection == "Favourites") {
             favouriteAyat = withContext(Dispatchers.IO) {
@@ -307,7 +311,31 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             }
             "Favourites" -> {
                 Text("YOUR SAVED AYAT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text("Favourites", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Bookmarks & Favourites", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Show translation", fontWeight = FontWeight.SemiBold)
+                                Text("Saved Ayat ka tarjuma", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = showSavedTranslation,
+                                onCheckedChange = {
+                                    showSavedTranslation = it
+                                    context.getSharedPreferences("quran_preferences", android.content.Context.MODE_PRIVATE)
+                                        .edit().putBoolean("saved_translation_visible", it).apply()
+                                }
+                            )
+                        }
+                        Text("Translation: ${language.label}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(onClick = { activeSection = "Settings" }) { Text("Change translation language in Settings") }
+                    }
+                }
                 if (favouriteAyat.isEmpty()) {
                     Text("No saved Ayat yet. Reader mein har Ayat ke paas heart icon dabakar save karein.")
                 } else {
@@ -318,10 +346,19 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                             selectedAyah = item.ayah
                             showReader = true
                         }) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Surah " + item.surah + " • Ayah " + item.ayah, fontWeight = FontWeight.SemiBold)
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text("Surah ${item.surah} • Ayah ${item.ayah}", fontWeight = FontWeight.SemiBold)
+                                    TextButton(onClick = {
+                                        QuranBookmarkStore.remove(context, item.surah, item.ayah)
+                                        favouriteAyat = favouriteAyat.filterNot { it.surah == item.surah && it.ayah == item.ayah }
+                                        favouriteRefresh++
+                                    }) { Text("Remove") }
+                                }
                                 Text(item.arabic, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, style = MaterialTheme.typography.titleLarge)
-                                Text(item.translation)
+                                if (showSavedTranslation) {
+                                    Text(item.translation, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
+                                }
                             }
                         }
                     }
