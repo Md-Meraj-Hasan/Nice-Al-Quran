@@ -97,26 +97,27 @@ internal fun QuranReaderDialog(
     val favouriteKeys = remember { mutableStateListOf<String>().apply { addAll(QuranBookmarkStore.all(context).map { it.key }) } }
     var arabicTextLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val ayahMarkerColor = MaterialTheme.colorScheme.primary
-    val ayahInlineContent = remember(ayat, ayahMarkerColor) {
+    val ayahInlineContent = remember(ayat, ayahMarkerColor, arabicSize) {
         ayat.associate { item ->
             "ayah_${item.surah}_${item.ayah}" to InlineTextContent(
                 placeholder = Placeholder(
-                    width = 1.15.em,
-                    height = 1.15.em,
+                    width = 1.45.em,
+                    height = 1.45.em,
                     placeholderVerticalAlign = PlaceholderVerticalAlign.Center
                 )
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .border(1.dp, ayahMarkerColor, CircleShape),
+                        .border(1.2.dp, ayahMarkerColor, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         item.ayah.toString(),
-                        fontSize = 9.sp,
+                        fontSize = (arabicSize * 0.48f).sp,
                         color = ayahMarkerColor,
-                        lineHeight = 10.sp
+                        lineHeight = (arabicSize * 0.52f).sp,
+                        maxLines = 1
                     )
                 }
             }
@@ -128,9 +129,7 @@ internal fun QuranReaderDialog(
                 pushStringAnnotation(tag = "ayah", annotation = "${item.surah}:${item.ayah}")
                 append(item.arabic.trimEnd())
                 // Keep the inline ayah badge inside the Arabic RTL run, including at paragraph end.
-                append("\u200F")
                 appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
-                append("\u200F")
                 pop()
             }
         }
@@ -340,10 +339,8 @@ internal fun QuranReaderDialog(
                                         text = buildAnnotatedString {
                                             append(item.arabic.trimEnd())
                                             // Anchor the final badge in the RTL run so the last ayah number is not reordered/clipped.
-                                            append("\u200F")
                                             appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
-                                            append("\u200F")
-                                        },
+                                            },
                                         inlineContent = ayahInlineContent,
                                         modifier = Modifier.fillMaxWidth(),
                                         fontSize = arabicSize.sp,
@@ -411,7 +408,7 @@ internal fun QuranReaderDialog(
             title = { Text("Description • Ayah ${item.ayah}") },
             text = {
                 Text(
-                    item.footnotes,
+                    item.footnotes.ifBlank { "Is ayah ke liye selected translation ke source mein koi description/footnote available nahi hai." },
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 29.sp),
                     color = MaterialTheme.colorScheme.onSurface
                 )
