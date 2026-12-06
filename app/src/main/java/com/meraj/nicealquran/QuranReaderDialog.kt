@@ -373,30 +373,6 @@ internal fun QuranReaderDialog(
                                 }
                             }
                         }
-                        item {
-                            Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Arabic text: Uthmanic Hafs • KFGQPC / QuranEnc.com", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(
-                                    when (language) {
-                                        "hi" -> "Hindi translation: Azizul Haq Al-Omari • QuranEnc.com"
-                                        "ur" -> "Urdu translation: Muhammad Junagarhi • QuranEnc.com"
-                                        "ur_jalandhry" -> "Urdu translation: Fateh Muhammad Jalandhry • Tanzil Project (https://tanzil.net/trans/)"
-                                        "ur_ahmedraza" -> "Urdu translation: Imam Ahmad Raza Khan — Kanz-ul-Iman • Tanzil Project (https://tanzil.net/trans/)"
-                                        "ur_maududi" -> "Urdu translation: Abul Ala Maududi — Tafheem-ul-Quran • Tanzil Project (https://tanzil.net/trans/)"
-                                        "ur_ahmedali" -> "Urdu translation: Ahmed Ali • Tanzil Project (https://tanzil.net/trans/)"
-                                        "ur_qadri" -> "Urdu translation: Tahir ul Qadri • Tanzil Project (https://tanzil.net/trans/)"
-                                        "ur_jawadi" -> "Urdu translation: Syed Zeeshan Haider Jawadi • Tanzil Project (https://tanzil.net/trans/)"
-                                        "ur_karamsh" -> "Urdu translation: Peer Muhammad Karam Shah Al-Azhari • Zia-ul-Quran"
-                                        "ur_najafi" -> "Urdu translation: Muhammad Hussain Najafi • Tanzil Project (https://tanzil.net/trans/)"
-                                        "en_sahih" -> "English translation: Saheeh International • QuranEnc.com"
-                                        "en_hilali" -> "English translation: Taqi-ud-Din al-Hilali & Muhammad Muhsin Khan • QuranEnc.com"
-                                        else -> "English translation: Rowwad Translation Center • QuranEnc.com"
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
                     }
                 }
             }
