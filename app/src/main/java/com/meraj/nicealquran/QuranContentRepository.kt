@@ -75,9 +75,9 @@ internal class QuranContentRepository(context: Context) {
         val db = SQLiteDatabase.openDatabase(databaseFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
         try {
             val sql = if (ayah == null) {
-                "SELECT sura, aya, arabic_uthmani, translation, COALESCE(NULLIF(TRIM(footnotes), ''), (SELECT NULLIF(TRIM(en.footnotes), '') FROM ayah_content en WHERE en.sura=ayah_content.sura AND en.aya=ayah_content.aya AND en.language='en' LIMIT 1), '') AS footnotes FROM ayah_content WHERE language=? AND sura=? ORDER BY aya"
+                "SELECT sura, aya, arabic_uthmani, translation, footnotes FROM ayah_content WHERE language=? AND sura=? ORDER BY aya"
             } else {
-                "SELECT sura, aya, arabic_uthmani, translation, COALESCE(NULLIF(TRIM(footnotes), ''), (SELECT NULLIF(TRIM(en.footnotes), '') FROM ayah_content en WHERE en.sura=ayah_content.sura AND en.aya=ayah_content.aya AND en.language='en' LIMIT 1), '') AS footnotes FROM ayah_content WHERE language=? AND sura=? AND aya=? ORDER BY aya"
+                "SELECT sura, aya, arabic_uthmani, translation, footnotes FROM ayah_content WHERE language=? AND sura=? AND aya=? ORDER BY aya"
             }
             val args = if (ayah == null) arrayOf(language, surah.toString())
                 else arrayOf(language, surah.toString(), ayah.toString())
