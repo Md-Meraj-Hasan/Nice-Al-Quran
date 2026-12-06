@@ -90,3 +90,8 @@ The import fails unless the edition returns exactly 6,236 unique ayat and every 
 - Source: Tanzil Project Urdu translation collection, https://tanzil.net/trans/ (Allama Jawadi / Syed Zeeshan Haider Jawadi).
 - Build-time transport: AlQuran Cloud edition `ur.jawadi`, https://api.alquran.cloud/v1/quran/ur.jawadi.
 - Tanzil translations are for non-commercial use only unless permission is obtained from the translator or publisher. Preserve the original text, translator/source credit, and link to the Tanzil translations page.
+
+## Additional Urdu translation: Muhammad Hussain Najafi
+- Source: Tanzil Project Urdu translation collection, https://tanzil.net/trans/ (Muhammad Hussain Najafi).
+- Build-time transport: AlQuran Cloud edition `ur.najafi`, https://api.alquran.cloud/v1/quran/ur.najafi.
+- Tanzil translations are for non-commercial use only unless permission is obtained from the translator or publisher. Preserve the original text unchanged, translator/source credit, and link to the Tanzil translations page.
