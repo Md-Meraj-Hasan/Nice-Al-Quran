@@ -185,7 +185,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             favouriteAyat = withContext(Dispatchers.IO) {
                 val repository = QuranContentRepository(context)
                 QuranBookmarkStore.all(context).mapNotNull { saved ->
-                    repository.loadSurah(saved.surah, if (language == TranslationLanguage.URDU) "ur" else "en", saved.ayah).firstOrNull()
+                    repository.loadSurah(saved.surah, language.databaseKey, saved.ayah).firstOrNull()
                 }
             }
         }
