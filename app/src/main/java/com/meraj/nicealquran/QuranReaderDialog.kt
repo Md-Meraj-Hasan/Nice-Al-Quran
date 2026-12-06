@@ -92,27 +92,27 @@ internal fun QuranReaderDialog(
     var showTextSettings by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val favouriteKeys = remember { mutableStateListOf<String>().apply { addAll(QuranBookmarkStore.all(context).map { it.key }) } }
-    val ayahMarkerColor = MaterialTheme.colorScheme.primary
+    val ayahMarkerColor = MaterialTheme.colorScheme.onSurface
     val ayahInlineContent = remember(ayat, ayahMarkerColor, arabicSize) {
         ayat.associate { item ->
             "ayah_${item.surah}_${item.ayah}" to InlineTextContent(
                 placeholder = Placeholder(
-                    width = 1.45.em,
-                    height = 1.45.em,
+                    width = 1.22.em,
+                    height = 1.22.em,
                     placeholderVerticalAlign = PlaceholderVerticalAlign.Center
                 )
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .border(1.2.dp, ayahMarkerColor, CircleShape),
+                        .border(1.dp, ayahMarkerColor, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         item.ayah.toString(),
-                        fontSize = (arabicSize * 0.48f).sp,
+                        fontSize = (arabicSize * 0.52f).sp,
                         color = ayahMarkerColor,
-                        lineHeight = (arabicSize * 0.52f).sp,
+                        lineHeight = (arabicSize * 0.56f).sp,
                         maxLines = 1
                     )
                 }
