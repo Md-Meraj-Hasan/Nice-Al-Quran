@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -312,7 +313,11 @@ internal fun QuranReaderDialog(
                                         item.translation,
                                         modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
                                         fontSize = translationSize.sp,
-                                        lineHeight = (translationSize * 1.45f).sp
+                                        lineHeight = (translationSize * 1.45f).sp,
+                                        textAlign = if (language.startsWith("ur")) TextAlign.End else TextAlign.Start,
+                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                            textDirection = if (language.startsWith("ur")) TextDirection.Rtl else TextDirection.ContentOrLtr
+                                        )
                                     )
                                     if (descriptionVisible && item.footnotes.isNotBlank()) {
                                         Row(
