@@ -422,12 +422,20 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         }
                         if (translationVisible) {
                             Text("Translation language", fontWeight = FontWeight.SemiBold)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 TranslationLanguage.entries.forEach { item ->
-                                    if (language == item) Button(onClick = { language = item }) { Text(item.label) }
-                                    else OutlinedButton(onClick = { language = item }) { Text(item.label) }
+                                    if (language == item) {
+                                        Button(onClick = { language = item }, modifier = Modifier.fillMaxWidth()) { Text(item.label) }
+                                    } else {
+                                        OutlinedButton(onClick = { language = item }, modifier = Modifier.fillMaxWidth()) { Text(item.label) }
+                                    }
                                 }
                             }
+                            Text(
+                                "English editions: Rowwad Translation Center, Saheeh International, and Hilali & Khan. Urdu edition currently available: Muhammad Junagarhi.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
