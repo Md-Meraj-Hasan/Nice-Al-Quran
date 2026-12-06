@@ -50,6 +50,8 @@ internal fun QuranReaderDialog(
     language: String,
     translationVisible: Boolean,
     descriptionVisible: Boolean,
+    isDark: Boolean,
+    onDarkModeChange: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -151,6 +153,9 @@ internal fun QuranReaderDialog(
                             }
                         ) {
                             Text("文", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                        }
+                        IconButton(onClick = { onDarkModeChange(!isDark) }) {
+                            Text(if (isDark) "☀" else "☾", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
                         }
                         TextButton(onClick = { showTextSettings = !showTextSettings }) { Text("Aa") }
                     }
