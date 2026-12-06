@@ -43,3 +43,14 @@ The API may be used by a development-time import process only. The shipped reade
 ## Release decision
 
 The Uthmani text and each Hindi, Urdu and English translation must pass source, licence, attribution, version and integrity checks before production release. The app must not claim the complete text package is ready until those checks pass.
+
+
+## Additional Urdu translation: Fateh Muhammad Jalandhry
+
+- Source: Tanzil Project translation repository, https://tanzil.net/trans/
+- Build-time transport: AlQuran Cloud edition `ur.jalandhry`, https://api.alquran.cloud/v1/quran/ur.jalandhry
+- The source edition is mapped to the app's existing Uthmani Arabic rows using the exact `surah.number + numberInSurah` key. The original translation string is stored unchanged.
+- Tanzil translation terms: non-commercial use only. If used commercially, obtain permission from the translator or publisher. When more than three Tanzil translations are used in an application, link back to the Tanzil translations page. The app must keep a visible source credit and this link.
+- Official terms and listing: https://tanzil.net/trans/ and https://tanzil.net/docs/faq
+
+The import fails unless the edition returns exactly 6,236 unique ayat and every key matches the existing Arabic Quran dataset.
