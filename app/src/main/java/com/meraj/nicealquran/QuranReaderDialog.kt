@@ -350,7 +350,7 @@ internal fun QuranReaderDialog(
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(top = 2.dp),
                                         fontSize = translationSize.sp,
                                         lineHeight = (translationSize * 1.45f).sp,
-                                        textAlign = if (language.startsWith("ur")) TextAlign.Start else TextAlign.Start,
+                                        textAlign = TextAlign.Start,
                                         style = MaterialTheme.typography.bodyLarge.copy(
                                             textDirection = if (language.startsWith("ur")) TextDirection.Rtl else TextDirection.ContentOrLtr
                                         )
