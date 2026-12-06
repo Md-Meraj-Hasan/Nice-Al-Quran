@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -34,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -80,6 +84,19 @@ internal fun QuranReaderDialog(
     var showTextSettings by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val favouriteKeys = remember { mutableStateListOf<String>().apply { addAll(QuranBookmarkStore.all(context).map { it.key }) } }
+    var arabicTextLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val arabicFlowText = remember(ayat) {
+        buildAnnotatedString {
+            ayat.forEach { item ->
+                pushStringAnnotation(tag = "ayah", annotation = "${item.surah}:${item.ayah}")
+                append(item.arabic)
+                append(" ")
+                append("﴿${item.ayah}﴾")
+                append(" ")
+                pop()
+            }
+        }
+    }
 
     LaunchedEffect(surahNumber, paraNumber, selectedAyah, language) {
         loading = true
@@ -241,28 +258,56 @@ internal fun QuranReaderDialog(
                         modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
-                        items(ayat, key = { "${it.surah}:${it.ayah}" }) { item ->
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).combinedClickable(
-                                    onClick = {},
-                                    onLongClick = {
-                                        val saved = QuranBookmarkStore.toggle(context, item.surah, item.ayah)
-                                        val key = "${item.surah}:${item.ayah}"
-                                        if (saved && key !in favouriteKeys) favouriteKeys.add(key)
-                                        if (!saved) favouriteKeys.remove(key)
-                                    }
-                                ),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
+                        if (!showTranslation) {
+                            item(key = "arabic-flow") {
                                 Text(
-                                    item.arabic + "  ۞" + item.ayah.toString(),
-                                    modifier = Modifier.fillMaxWidth(),
+                                    text = arabicFlowText,
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp).pointerInput(arabicFlowText) {
+                                        detectTapGestures(onLongPress = { position ->
+                                            val offset = arabicTextLayout?.getOffsetForPosition(position)
+                                            if (offset != null) {
+                                                val annotation = arabicFlowText.getStringAnnotations("ayah", offset, offset).firstOrNull()
+                                                val parts = annotation?.item?.split(":")
+                                                val surah = parts?.getOrNull(0)?.toIntOrNull()
+                                                val ayah = parts?.getOrNull(1)?.toIntOrNull()
+                                                if (surah != null && ayah != null) {
+                                                    val saved = QuranBookmarkStore.toggle(context, surah, ayah)
+                                                    val key = "$" + "surah:$" + "ayah"
+                                                    if (saved && key !in favouriteKeys) favouriteKeys.add(key)
+                                                    if (!saved) favouriteKeys.remove(key)
+                                                }
+                                            }
+                                        })
+                                    },
+                                    onTextLayout = { arabicTextLayout = it },
                                     fontSize = arabicSize.sp,
                                     lineHeight = (arabicSize * 1.85f).sp,
                                     textAlign = TextAlign.End,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                if (showTranslation) {
+                            }
+                        } else {
+                            items(ayat, key = { it.surah.toString() + ":" + it.ayah.toString() }) { item ->
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp).combinedClickable(
+                                        onClick = {},
+                                        onLongClick = {
+                                            val saved = QuranBookmarkStore.toggle(context, item.surah, item.ayah)
+                                            val key = "$" + "{item.surah}:$" + "{item.ayah}"
+                                            if (saved && key !in favouriteKeys) favouriteKeys.add(key)
+                                            if (!saved) favouriteKeys.remove(key)
+                                        }
+                                    ),
+                                    verticalArrangement = Arrangement.spacedBy(0.dp)
+                                ) {
+                                    Text(
+                                        item.arabic + " ﴿" + item.ayah + "﴾",
+                                        modifier = Modifier.fillMaxWidth(),
+                                        fontSize = arabicSize.sp,
+                                        lineHeight = (arabicSize * 1.85f).sp,
+                                        textAlign = TextAlign.End,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
                                     Text(
                                         item.translation,
                                         modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
@@ -275,10 +320,7 @@ internal fun QuranReaderDialog(
                                             horizontalArrangement = Arrangement.End,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            IconButton(
-                                                onClick = { selectedDescription = item },
-                                                modifier = Modifier.height(36.dp)
-                                            ) {
+                                            IconButton(onClick = { selectedDescription = item }, modifier = Modifier.height(36.dp)) {
                                                 Text("ⓘ", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
                                             }
                                         }
