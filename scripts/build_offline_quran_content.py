@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "app" / "src" / "main" / "assets" / "quran-content" / "quran-content.sqlite"
 API = "https://quranenc.com/api/v1"
 EXPECTED = {
+    # Existing Hindi-language source is retained in the dataset but is not exposed as Urdu.
+    "hi": ("hi", "hindi_omari", "1.1.5", "Hindi Translation — Azizul Haq Al-Omari"),
     # Each edition has its own database key for offline switching.
     "ur": ("ur", "urdu_junagarhi", "1.1.3", "Urdu Translation — Muhammad Junagarhi"),
     "en": ("en", "english_rwwad", "1.0.21", "English Translation — Rowwad Translation Center"),
@@ -156,7 +158,7 @@ def main():
         if integrity != "ok":
             raise RuntimeError(f"SQLite integrity_check failed: {integrity}")
         counts = db.execute("SELECT language, COUNT(*) FROM ayah_content GROUP BY language ORDER BY language").fetchall()
-        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("ur", 6236)]:
+        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("hi", 6236), ("ur", 6236)]:
             raise RuntimeError(f"Final language row counts incorrect: {counts}")
     finally:
         db.close()
