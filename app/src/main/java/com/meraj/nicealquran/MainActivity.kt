@@ -73,8 +73,7 @@ private enum class ReadingMode(val label: String) {
     SURAH("Surah-wise"), AYAH("Ayah-wise"), PARA("Para-wise")
 }
 private enum class TranslationLanguage(val label: String, val databaseKey: String) {
-    ZIA_UL_QURAN("Urdu — Zia-ul-Qur'an (Pir Muhammad Karam Shah)", "zia_ul_quran"),
-    URDU_JUNAGARHI("Urdu — Muhammad Junagarhi", "ur"),
+    URDU("Urdu — Muhammad Junagarhi", "ur"),
     ENGLISH_ROWWAD("English — Rowwad Translation Center", "en"),
     ENGLISH_SAHIH("English — Saheeh International", "en_sahih"),
     ENGLISH_HILALI("English — Hilali & Khan", "en_hilali")
