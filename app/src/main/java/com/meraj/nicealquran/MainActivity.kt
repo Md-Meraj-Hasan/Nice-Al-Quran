@@ -176,7 +176,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var mode by remember { mutableStateOf(ReadingMode.SURAH) }
     var translationVisible by remember { mutableStateOf(true) }
     var descriptionVisible by remember { mutableStateOf(true) }
-    var language by remember { mutableStateOf(TranslationLanguage.URDU) }
+    var language by remember { mutableStateOf(TranslationLanguage.URDU_KARAMSHAH) }
     var showPicker by remember { mutableStateOf(false) }
     var showAyahPicker by remember { mutableStateOf(false) }
     var selectedAyah by remember { mutableStateOf<Int?>(null) }
