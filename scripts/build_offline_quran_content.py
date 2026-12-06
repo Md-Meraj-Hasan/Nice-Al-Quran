@@ -200,6 +200,39 @@ def main():
             inserted += 6236
             print(f"Validated {tanzil_edition}: {len(tanzil_seen)} ayat matched to existing Uthmani keys")
 
+        # QUL Urdu translation: Shaykh al-Hind Mahmud al-Hasan (Tafsir-e-Usmani).
+        # Use QUL's simple.json export: nested arrays, original wording, no footnotes.
+        qul_key = "ur_mahmud_al_hasan"
+        qul_version = "1715956066"  # QUL resource version / update identifier (17 May 2024)
+        qul_url = "https://qul.tarteel.ai/resources/translation/shaykh-al-hind-mahmud-al-hasan-with-tafsir-e-usmani/download/419"
+        qul_data = get_json(qul_url)
+        if not isinstance(qul_data, list) or len(qul_data) != 114:
+            raise RuntimeError(f"QUL Mahmud al-Hasan: expected 114 Surah arrays, got {len(qul_data) if isinstance(qul_data, list) else type(qul_data).__name__}")
+        qul_rows = 0
+        for sura, (surah_rows, count) in enumerate(zip(qul_data, AYAH_COUNTS), start=1):
+            if not isinstance(surah_rows, list) or len(surah_rows) != count:
+                raise RuntimeError(f"QUL Mahmud al-Hasan Surah {sura}: expected {count} ayat, got {len(surah_rows) if isinstance(surah_rows, list) else 'invalid data'}")
+            for aya, translation in enumerate(surah_rows, start=1):
+                key = (sura, aya)
+                if key not in expected_arabic or not isinstance(translation, str) or not translation.strip():
+                    raise RuntimeError(f"QUL Mahmud al-Hasan: invalid or empty translation at {sura}:{aya}")
+                db.execute(
+                    "INSERT INTO ayah_content VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (sura, aya, expected_arabic[key], qul_key, "QUL-180", qul_version, translation, "")
+                )
+                qul_rows += 1
+        if qul_rows != 6236:
+            raise RuntimeError(f"QUL Mahmud al-Hasan: expected 6236 rows, got {qul_rows}")
+        db.execute(
+            "INSERT INTO source_metadata VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (qul_key, "Quranic Universal Library (Tarteel)", "QUL 180", qul_version,
+             datetime.fromtimestamp(int(qul_version), tz=timezone.utc).isoformat(),
+             "Urdu Translation — Shaykh al-Hind Mahmud al-Hasan (Tafsir-e-Usmani)",
+             "https://qul.tarteel.ai/resources/translation/shaykh-al-hind-mahmud-al-hasan-with-tafsir-e-usmani")
+        )
+        inserted += qul_rows
+        print(f"Validated QUL 180 (Mahmud al-Hasan): {qul_rows} ayat matched to existing Uthmani keys")
+
         if len(expected_arabic) != 6236:
             raise RuntimeError(f"Arabic Uthmani set incomplete: {len(expected_arabic)}")
         db.execute("CREATE INDEX idx_ayah_sura ON ayah_content(sura, aya)")
@@ -210,7 +243,7 @@ def main():
         if integrity != "ok":
             raise RuntimeError(f"SQLite integrity_check failed: {integrity}")
         counts = db.execute("SELECT language, COUNT(*) FROM ayah_content GROUP BY language ORDER BY language").fetchall()
-        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("hi", 6236), ("ur", 6236), ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236), ("ur_jalandhry", 6236), ("ur_jawadi", 6236), ("ur_maududi", 6236), ("ur_najafi", 6236), ("ur_qadri", 6236)]:
+        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("hi", 6236), ("ur", 6236), ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236), ("ur_jalandhry", 6236), ("ur_jawadi", 6236), ("ur_mahmud_al_hasan", 6236), ("ur_maududi", 6236), ("ur_najafi", 6236), ("ur_qadri", 6236)]:
             raise RuntimeError(f"Final language row counts incorrect: {counts}")
     finally:
         db.close()
