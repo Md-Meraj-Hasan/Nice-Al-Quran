@@ -362,15 +362,13 @@ internal fun QuranReaderDialog(
                                             textDirection = if (language.startsWith("ur")) TextDirection.Rtl else TextDirection.ContentOrLtr
                                         )
                                     )
-                                    {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.Start,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            IconButton(onClick = { selectedDescription = item }, modifier = Modifier.height(36.dp)) {
-                                                Text("ⓘ", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
-                                            }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.Start,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        IconButton(onClick = { selectedDescription = item }, modifier = Modifier.height(36.dp)) {
+                                            Text("ⓘ", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
                                         }
                                     }
                                 }
