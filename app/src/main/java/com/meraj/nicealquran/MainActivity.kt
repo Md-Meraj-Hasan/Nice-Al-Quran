@@ -78,6 +78,7 @@ private enum class TranslationLanguage(val label: String, val databaseKey: Strin
     URDU_KANZ_UL_IMAN("Urdu — Kanz-ul-Iman (Imam Ahmad Raza Khan)", "ur_ahmedraza"),
     URDU_MAUDUDI("Urdu — Tafheem-ul-Quran (Abul Ala Maududi)", "ur_maududi"),
     URDU_AHMED_ALI("Urdu — Ahmed Ali", "ur_ahmedali"),
+    URDU_TAHIR_UL_QADRI("Urdu — Tahir ul Qadri", "ur_qadri"),
     ENGLISH_ROWWAD("English — Rowwad Translation Center", "en"),
     ENGLISH_SAHIH("English — Saheeh International", "en_sahih"),
     ENGLISH_HILALI("English — Hilali & Khan", "en_hilali")
