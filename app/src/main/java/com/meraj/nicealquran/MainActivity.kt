@@ -345,13 +345,23 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             "Downloads" -> {
                 Text("OFFLINE AUDIO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Downloads", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("No recitations downloaded", fontWeight = FontWeight.SemiBold)
-                        Text("The download manager and local audio playback still need to be connected.",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { audioRefresh++ }) { Text("Refresh downloads") }
+                val downloaded = surahs.mapNotNull { surah -> QuranAudioDownloads.completedUri(context, surah.number)?.let { surah to it } }
+                if (downloaded.isEmpty()) {
+                    Text("No completed audio downloads yet. Download a Surah from the Audio section.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else downloaded.forEach { pair ->
+                    Card(Modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(pair.first.name, fontWeight = FontWeight.SemiBold)
+                                Text("Available offline", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Button(onClick = { QuranAudioDownloads.play(context, pair.second) }) { Text("Play") }
+                        }
                     }
                 }
+                OutlinedButton(onClick = { QuranAudioDownloads.stop(context) }) { Text("Stop playback") }
             }
             "Audio" -> {
                 Text("TILAWAT • OFFLINE AUDIO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
