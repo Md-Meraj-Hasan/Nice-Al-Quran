@@ -86,3 +86,14 @@ The resulting database is bundled in the APK under `assets/quran-content/`. No Q
 - Source listing and terms: https://tanzil.net/trans/
 - Tanzil terms: non-commercial use only; preserve the original translation unchanged and show translator/source credit with a link to Tanzil translations.
 - CI import validates all 6,236 ayat and exact Surah/Ayah mapping against the existing Uthmani Arabic.
+
+
+## Additional Urdu edition — Ahmed Ali
+
+| Language | Edition | Source key | App database key |
+|---|---|---|---|
+| Urdu | Ahmed Ali | AlQuran Cloud `ur.ahmedali` (Tanzil source) | `ur_ahmedali` |
+
+- Source listing and terms: https://tanzil.net/trans/
+- Preserve the original translation unchanged and show translator/source attribution with a link to Tanzil translations.
+- CI import validates all 6,236 ayat and exact Surah/Ayah mapping against the existing Uthmani Arabic.
