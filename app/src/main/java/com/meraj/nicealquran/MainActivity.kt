@@ -80,6 +80,7 @@ private enum class TranslationLanguage(val label: String, val databaseKey: Strin
     URDU_AHMED_ALI("Urdu — Ahmed Ali", "ur_ahmedali"),
     URDU_TAHIR_UL_QADRI("Urdu — Tahir ul Qadri", "ur_qadri"),
     URDU_JAWADI("Urdu — Syed Zeeshan Haider Jawadi", "ur_jawadi"),
+    URDU_NAJAFI("Urdu — Muhammad Hussain Najafi", "ur_najafi"),
     ENGLISH_ROWWAD("English — Rowwad Translation Center", "en"),
     ENGLISH_SAHIH("English — Saheeh International", "en_sahih"),
     ENGLISH_HILALI("English — Hilali & Khan", "en_hilali")
