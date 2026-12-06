@@ -53,3 +53,14 @@ The resulting database is bundled in the APK under `assets/quran-content/`. No Q
 - Verify the Arabic source's exact redistribution notice and retain all required KFGQPC/QuranEnc attribution in the visible app credits.
 - Run the packaged APK in airplane mode and test Surah-wise, Ayah-wise, Para-wise, Hindi/Urdu/English, translation hide/show and vertical-only scrolling.
 - Do not mark the content release complete until the CI import passes and the installed APK is tested offline.
+
+
+## Additional Urdu edition — Tanzil
+
+| Language | Edition | Source key | App database key |
+|---|---|---|---|
+| Urdu | Fateh Muhammad Jalandhry | AlQuran Cloud `ur.jalandhry` (Tanzil source) | `ur_jalandhry` |
+
+- Source listing and terms: https://tanzil.net/trans/
+- Tanzil terms: non-commercial use only; do not modify the translation. Include the translator/source credit and a link to the Tanzil translations page.
+- Importer validates exactly 6,236 unique `(Surah, Ayah)` keys and matches each translation to the existing Uthmani Arabic row.
