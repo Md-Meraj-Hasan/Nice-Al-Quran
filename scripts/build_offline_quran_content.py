@@ -156,6 +156,7 @@ def main():
             ("ur_ahmedraza", "ur.ahmedraza", "Urdu Translation — Imam Ahmad Raza Khan (Kanz-ul-Iman)"),
             ("ur_maududi", "ur.maududi", "Urdu Translation — Abul Ala Maududi (Tafheem-ul-Quran)"),
             ("ur_ahmedali", "ur.ahmedali", "Urdu Translation — Ahmed Ali"),
+            ("ur_qadri", "ur.qadri", "Urdu Translation — Tahir ul Qadri"),
         ]
         for tanzil_key, tanzil_edition, tanzil_title in tanzil_editions:
             tanzil_payload = get_json(f"https://api.alquran.cloud/v1/quran/{tanzil_edition}")
