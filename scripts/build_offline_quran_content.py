@@ -155,12 +155,23 @@ def main():
         tanzil_edition = "ur.jalandhry"
         tanzil_payload = get_json(f"https://api.alquran.cloud/v1/quran/{tanzil_edition}")
         tanzil_data = tanzil_payload.get("data") or {}
-        tanzil_ayahs = tanzil_data.get("ayahs")
-        if not isinstance(tanzil_ayahs, list) or len(tanzil_ayahs) != 6236:
-            raise RuntimeError(f"{tanzil_edition}: expected 6236 ayat, got {len(tanzil_ayahs) if isinstance(tanzil_ayahs, list) else 'no ayahs'}")
+        # AlQuran Cloud's full-Quran endpoint nests verses under data.surahs[].ayahs,
+        # unlike the flat data.ayahs shape used by some other endpoints.
+        tanzil_surahs = tanzil_data.get("surahs")
+        if not isinstance(tanzil_surahs, list) or len(tanzil_surahs) != 114:
+            raise RuntimeError(f"{tanzil_edition}: expected 114 surahs, got {len(tanzil_surahs) if isinstance(tanzil_surahs, list) else 'no surahs'}")
+        tanzil_ayahs = []
+        for surah_data in tanzil_surahs:
+            sura_number = int(surah_data.get("number", 0))
+            surah_ayahs = surah_data.get("ayahs")
+            if not isinstance(surah_ayahs, list):
+                raise RuntimeError(f"{tanzil_edition}: Surah {sura_number} has no ayahs list")
+            for verse in surah_ayahs:
+                tanzil_ayahs.append((sura_number, verse))
+        if len(tanzil_ayahs) != 6236:
+            raise RuntimeError(f"{tanzil_edition}: expected 6236 ayat, got {len(tanzil_ayahs)}")
         tanzil_seen = set()
-        for row in tanzil_ayahs:
-            sura = int((row.get("surah") or {}).get("number", 0))
+        for sura, row in tanzil_ayahs:
             aya = int(row.get("numberInSurah", 0))
             translation = row.get("text")
             key = (sura, aya)
