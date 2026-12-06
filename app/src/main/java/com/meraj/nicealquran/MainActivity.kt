@@ -46,7 +46,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            var isDark by remember { mutableStateOf(false) }
+            var isDark by remember { mutableStateOf(getSharedPreferences("quran_preferences", MODE_PRIVATE).getBoolean("night_mode", false)) }
+            val setDarkMode: (Boolean) -> Unit = { enabled ->
+                isDark = enabled
+                getSharedPreferences("quran_preferences", MODE_PRIVATE).edit().putBoolean("night_mode", enabled).apply()
+            }
             val green = androidx.compose.ui.graphics.Color(0xFF064B35)
             val gold = androidx.compose.ui.graphics.Color(0xFFD6AD55)
             MaterialTheme(
@@ -63,7 +67,7 @@ class MainActivity : ComponentActivity() {
                     onSurface = androidx.compose.ui.graphics.Color(0xFF1E2A22)
                 )
             ) {
-                Surface(modifier = Modifier.fillMaxSize()) { QuranHome(isDark) { isDark = it } }
+                Surface(modifier = Modifier.fillMaxSize()) { QuranHome(isDark, setDarkMode) }
             }
         }
     }
@@ -479,6 +483,8 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             language = selectedLanguageCode,
             translationVisible = translationVisible,
             descriptionVisible = descriptionVisible,
+            isDark = isDark,
+            onDarkModeChange = onDarkModeChange,
             onDismiss = { showReader = false; favouriteRefresh++ }
         )
     }
