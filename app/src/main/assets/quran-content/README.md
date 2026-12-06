@@ -64,3 +64,14 @@ The resulting database is bundled in the APK under `assets/quran-content/`. No Q
 - Source listing and terms: https://tanzil.net/trans/
 - Tanzil terms: non-commercial use only; do not modify the translation. Include the translator/source credit and a link to the Tanzil translations page.
 - Importer validates exactly 6,236 unique `(Surah, Ayah)` keys and matches each translation to the existing Uthmani Arabic row.
+
+
+## Additional Urdu edition — Kanz-ul-Iman
+
+| Language | Edition | Source key | App database key |
+|---|---|---|---|
+| Urdu | Kanz-ul-Iman — Imam Ahmad Raza Khan | AlQuran Cloud `ur.ahmedraza` (Tanzil source) | `ur_ahmedraza` |
+
+- Source listing and terms: https://tanzil.net/trans/
+- Tanzil terms: non-commercial use only; preserve original translation text, translator credit and link to Tanzil translations.
+- CI import validates exactly 6,236 ayat, all 114 Surah counts, unique keys and one-to-one mapping to the existing Uthmani Arabic.
