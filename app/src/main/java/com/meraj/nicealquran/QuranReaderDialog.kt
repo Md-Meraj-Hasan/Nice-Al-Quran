@@ -65,8 +65,15 @@ internal fun QuranReaderDialog(
     var allTranslationsLoading by remember { mutableStateOf(false) }
     var allTranslationsError by remember { mutableStateOf<String?>(null) }
     var allTranslationsAyah by remember { mutableStateOf<QuranAyah?>(null) }
-    var arabicSize by remember { mutableFloatStateOf(30f) }
-    var translationSize by remember { mutableFloatStateOf(18f) }
+    val readerPrefs = remember(context) {
+        context.getSharedPreferences("quran_preferences", android.content.Context.MODE_PRIVATE)
+    }
+    var arabicSize by remember {
+        mutableFloatStateOf(readerPrefs.getFloat("arabic_text_size", 30f).coerceIn(20f, 52f))
+    }
+    var translationSize by remember {
+        mutableFloatStateOf(readerPrefs.getFloat("translation_text_size", 18f).coerceIn(12f, 32f))
+    }
     var showTextSettings by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val favouriteKeys = remember { mutableStateListOf<String>().apply { addAll(QuranBookmarkStore.all(context).map { it.key }) } }
@@ -178,11 +185,57 @@ internal fun QuranReaderDialog(
 
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (showTextSettings) {
-                        Text("Arabic text size  •  ${arabicSize.toInt()} sp", style = MaterialTheme.typography.labelMedium)
-                        Slider(value = arabicSize, onValueChange = { arabicSize = it }, valueRange = 22f..44f)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text("Arabic text • ${arabicSize.toInt()} sp", style = MaterialTheme.typography.labelMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = {
+                                    arabicSize = (arabicSize - 1f).coerceAtLeast(20f)
+                                    readerPrefs.edit().putFloat("arabic_text_size", arabicSize).apply()
+                                }) { Text("A−") }
+                                TextButton(onClick = {
+                                    arabicSize = (arabicSize + 1f).coerceAtMost(52f)
+                                    readerPrefs.edit().putFloat("arabic_text_size", arabicSize).apply()
+                                }) { Text("A+") }
+                            }
+                        }
+                        Slider(
+                            value = arabicSize,
+                            onValueChange = {
+                                arabicSize = it
+                                readerPrefs.edit().putFloat("arabic_text_size", it).apply()
+                            },
+                            valueRange = 20f..52f
+                        )
                         if (showTranslation) {
-                            Text("Translation size  •  ${translationSize.toInt()} sp", style = MaterialTheme.typography.labelMedium)
-                            Slider(value = translationSize, onValueChange = { translationSize = it }, valueRange = 14f..28f)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Translation • ${translationSize.toInt()} sp", style = MaterialTheme.typography.labelMedium)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    TextButton(onClick = {
+                                        translationSize = (translationSize - 1f).coerceAtLeast(12f)
+                                        readerPrefs.edit().putFloat("translation_text_size", translationSize).apply()
+                                    }) { Text("A−") }
+                                    TextButton(onClick = {
+                                        translationSize = (translationSize + 1f).coerceAtMost(32f)
+                                        readerPrefs.edit().putFloat("translation_text_size", translationSize).apply()
+                                    }) { Text("A+") }
+                                }
+                            }
+                            Slider(
+                                value = translationSize,
+                                onValueChange = {
+                                    translationSize = it
+                                    readerPrefs.edit().putFloat("translation_text_size", it).apply()
+                                },
+                                valueRange = 12f..32f
+                            )
                         }
                     }
                 }
@@ -193,7 +246,7 @@ internal fun QuranReaderDialog(
                     loadError != null -> Text(loadError!!, modifier = Modifier.padding(20.dp))
                     else -> LazyColumn(
                         state = listState,
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         items(ayat, key = { "${it.surah}:${it.ayah}" }) { item ->
