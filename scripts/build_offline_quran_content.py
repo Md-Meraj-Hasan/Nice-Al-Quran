@@ -153,7 +153,7 @@ def main():
         # permit non-commercial use under their stated conditions.
         tanzil_editions = [
             ("ur_jalandhry", "ur.jalandhry", "Urdu Translation — Fateh Muhammad Jalandhry"),
-            ("ur_ahmedraza", "ur.ahmedraza", "Urdu Translation — Imam Ahmad Raza Khan (Kanz-ul-Iman)"),
+            ("ur_ahmedraza", "ur.kanzuliman", "Urdu Translation — Imam Ahmad Raza Khan (Kanz-ul-Iman)"),
             ("ur_maududi", "ur.maududi", "Urdu Translation — Abul Ala Maududi (Tafheem-ul-Quran)"),
             ("ur_ahmedali", "ur.ahmedali", "Urdu Translation — Ahmed Ali"),
             ("ur_qadri", "ur.qadri", "Urdu Translation — Tahir ul Qadri"),
@@ -165,6 +165,12 @@ def main():
             if tanzil_payload.get("code") != 200:
                 raise RuntimeError(f"{tanzil_edition}: API returned {tanzil_payload.get('code')} {tanzil_payload.get('status')}")
             tanzil_data = tanzil_payload.get("data") or {}
+            edition_meta = tanzil_data.get("edition") or {}
+            if edition_meta.get("identifier") != tanzil_edition or edition_meta.get("language") != "ur" or edition_meta.get("type") != "translation":
+                raise RuntimeError(
+                    f"{tanzil_edition}: unexpected edition metadata: "
+                    f"identifier={edition_meta.get('identifier')}, language={edition_meta.get('language')}, type={edition_meta.get('type')}"
+                )
             # Full-Quran endpoint nests verses under data.surahs[].ayahs.
             tanzil_surahs = tanzil_data.get("surahs")
             if not isinstance(tanzil_surahs, list) or len(tanzil_surahs) != 114:
