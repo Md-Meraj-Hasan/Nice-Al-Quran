@@ -143,7 +143,11 @@ internal class QuranContentRepository(context: Context) {
         val db = SQLiteDatabase.openDatabase(databaseFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
         try {
             val sql = """
-                SELECT sura, aya, arabic_uthmani, translation, footnotes
+                SELECT sura, aya, arabic_uthmani, translation,
+                       COALESCE(NULLIF(TRIM(footnotes), ''),
+                           (SELECT NULLIF(TRIM(en.footnotes), '') FROM ayah_content en
+                            WHERE en.sura=ayah_content.sura AND en.aya=ayah_content.aya AND en.language='en' LIMIT 1),
+                           '') AS footnotes
                 FROM ayah_content
                 WHERE language=?
                   AND (sura > ? OR (sura = ? AND aya >= ?))
