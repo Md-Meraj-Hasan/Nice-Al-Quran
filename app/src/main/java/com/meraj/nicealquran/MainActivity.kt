@@ -347,8 +347,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("OFFLINE AUDIO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Downloads", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 OutlinedButton(onClick = { audioRefresh++ }) { Text("Refresh downloads") }
-                Text("Refresh count: " + audioRefresh, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val downloaded = surahs.mapNotNull { surah -> QuranAudioDownloads.completedUri(context, surah.number)?.let { surah to it } }
+                val downloaded = remember(activeSection, audioRefresh) { surahs.mapNotNull { surah -> QuranAudioDownloads.completedUri(context, surah.number)?.let { surah to it } } }
                 if (downloaded.isEmpty()) {
                     Text("No completed audio downloads yet. Download a Surah from the Audio section.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
