@@ -62,3 +62,11 @@ The import fails unless the edition returns exactly 6,236 unique ayat and every 
 - Build-time transport candidate: AlQuran Cloud edition identifier `ur.ahmedraza`; the importer rejects the build unless the API edition is available and supplies all 6,236 correctly keyed ayat.
 - The source text is stored unchanged and mapped to the existing Uthmani Arabic by exact Surah/Ayah numbers.
 - Tanzil translation terms permit non-commercial use only; commercial use requires permission. Preserve the translator/source credit and link to the Tanzil translations page.
+
+
+## Additional Urdu translation: Tafheem-ul-Quran (Abul Ala Maududi)
+
+- Source: Tanzil Project Urdu translation collection, https://tanzil.net/trans/ (Abul A'ala Maududi).
+- Build-time transport: AlQuran Cloud edition `ur.maududi`, https://api.alquran.cloud/v1/quran/ur.maududi.
+- The original translation strings are stored unchanged and mapped to existing Uthmani Arabic using exact Surah/Ayah numbers; the build rejects missing, duplicate or mismatched ayat.
+- Tanzil translation terms: non-commercial use only; do not modify the translation. Preserve the translator and Tanzil source credit and link to the Tanzil translations page.
