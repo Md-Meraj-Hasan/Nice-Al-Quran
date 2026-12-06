@@ -92,33 +92,10 @@ internal fun QuranReaderDialog(
     var showTextSettings by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val favouriteKeys = remember { mutableStateListOf<String>().apply { addAll(QuranBookmarkStore.all(context).map { it.key }) } }
+    // Build inline marker content only for the Ayah currently composed by LazyColumn.
+    // A Para can contain thousands of Ayat; prebuilding a 6,236-entry map caused avoidable
+    // allocations and recomposition work during scrolling.
     val ayahMarkerColor = MaterialTheme.colorScheme.onSurface
-    val ayahInlineContent = remember(ayat, ayahMarkerColor, arabicSize) {
-        ayat.associate { item ->
-            "ayah_${item.surah}_${item.ayah}" to InlineTextContent(
-                placeholder = Placeholder(
-                    width = 1.22.em,
-                    height = 1.22.em,
-                    placeholderVerticalAlign = PlaceholderVerticalAlign.Center
-                )
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .border(1.dp, ayahMarkerColor, CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        item.ayah.toString(),
-                        fontSize = (arabicSize * 0.52f).sp,
-                        color = ayahMarkerColor,
-                        lineHeight = (arabicSize * 0.56f).sp,
-                        maxLines = 1
-                    )
-                }
-            }
-        }
-    }
     LaunchedEffect(surahNumber, paraNumber, selectedAyah, language) {
         loading = true
         loadError = null
@@ -281,7 +258,37 @@ internal fun QuranReaderDialog(
                     ) {
                         // Keep each Ayah as its own lazy item. A single giant Text for an entire
                         // Para forces Compose to relayout thousands of glyphs while scrolling.
-                        items(ayat, key = { it.surah.toString() + ":" + it.ayah.toString() }) { item ->
+                        items(
+                            items = ayat,
+                            key = { "${it.surah}:${it.ayah}" },
+                            contentType = { "ayah" }
+                        ) { item ->
+                            val inlineAyahContent = remember(item.surah, item.ayah, ayahMarkerColor, arabicSize) {
+                                mapOf(
+                                    "ayah_${item.surah}_${item.ayah}" to InlineTextContent(
+                                        placeholder = Placeholder(
+                                            width = 1.22.em,
+                                            height = 1.22.em,
+                                            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+                                        )
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxSize()
+                                                .border(1.dp, ayahMarkerColor, CircleShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                item.ayah.toString(),
+                                                fontSize = (arabicSize * 0.52f).sp,
+                                                color = ayahMarkerColor,
+                                                lineHeight = (arabicSize * 0.56f).sp,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                )
+                            }
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -302,11 +309,11 @@ internal fun QuranReaderDialog(
                                         appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
                                         append("\u200F")
                                     },
-                                    inlineContent = ayahInlineContent,
+                                    inlineContent = inlineAyahContent,
                                     modifier = Modifier.fillMaxWidth(),
                                     fontSize = arabicSize.sp,
                                     lineHeight = (arabicSize * 1.85f).sp,
-                                    textAlign = TextAlign.End,
+                                    textAlign = TextAlign.Right,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl)
                                 )
@@ -316,7 +323,7 @@ internal fun QuranReaderDialog(
                                         modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
                                         fontSize = translationSize.sp,
                                         lineHeight = (translationSize * 1.45f).sp,
-                                        textAlign = TextAlign.Start,
+                                        textAlign = if (language.startsWith("ur")) TextAlign.Right else TextAlign.Left,
                                         style = MaterialTheme.typography.bodyLarge.copy(
                                             textDirection = if (language.startsWith("ur")) TextDirection.Rtl else TextDirection.ContentOrLtr
                                         )
