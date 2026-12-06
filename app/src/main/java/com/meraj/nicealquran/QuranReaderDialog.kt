@@ -1,5 +1,8 @@
 package com.meraj.nicealquran
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun QuranReaderDialog(
     title: String,
@@ -121,6 +124,8 @@ internal fun QuranReaderDialog(
         }
     }
 
+    BackHandler(enabled = true) { onDismiss() }
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = true)
@@ -132,7 +137,6 @@ internal fun QuranReaderDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    TextButton(onClick = onDismiss) { Text("‹ Back") }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                         Text(if (selectedAyah == null) "Continuous reading • Uthmani" else "Ayah $selectedAyah", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -161,25 +165,13 @@ internal fun QuranReaderDialog(
                         ) {
                             Text("文", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
                         }
+                        IconButton(onClick = { showTranslation = !showTranslation }) {
+                            Text(if (showTranslation) "◉" else "○", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                        }
                         IconButton(onClick = { onDarkModeChange(!isDark) }) {
                             Text(if (isDark) "☀" else "☾", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
                         }
                         TextButton(onClick = { showTextSettings = !showTextSettings }) { Text("Aa") }
-                    }
-                }
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(42.dp).padding(horizontal = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Show translation", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                        Switch(checked = showTranslation, onCheckedChange = { showTranslation = it })
                     }
                 }
 
@@ -251,7 +243,15 @@ internal fun QuranReaderDialog(
                     ) {
                         items(ayat, key = { "${it.surah}:${it.ayah}" }) { item ->
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).combinedClickable(
+                                    onClick = {},
+                                    onLongClick = {
+                                        val saved = QuranBookmarkStore.toggle(context, item.surah, item.ayah)
+                                        val key = "${item.surah}:${item.ayah}"
+                                        if (saved && key !in favouriteKeys) favouriteKeys.add(key)
+                                        if (!saved) favouriteKeys.remove(key)
+                                    }
+                                ),
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 Text(
@@ -262,17 +262,6 @@ internal fun QuranReaderDialog(
                                     textAlign = TextAlign.End,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                                    IconButton(onClick = {
-                                        val saved = QuranBookmarkStore.toggle(context, item.surah, item.ayah)
-                                        val key = "${item.surah}:${item.ayah}"
-                                        if (saved && key !in favouriteKeys) favouriteKeys.add(key)
-                                        if (!saved) favouriteKeys.remove(key)
-                                    }) {
-                                        Text(if ("${item.surah}:${item.ayah}" in favouriteKeys) "♥" else "♡",
-                                            fontSize = 23.sp, color = MaterialTheme.colorScheme.primary)
-                                    }
-                                }
                                 if (showTranslation) {
                                     Text(
                                         item.translation,
