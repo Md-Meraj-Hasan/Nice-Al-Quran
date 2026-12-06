@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -46,7 +48,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            var isDark by remember { mutableStateOf(false) }
+            var isDark by remember { mutableStateOf(getSharedPreferences("quran_preferences", MODE_PRIVATE).getBoolean("night_mode", false)) }
+            val setDarkMode: (Boolean) -> Unit = { enabled ->
+                isDark = enabled
+                getSharedPreferences("quran_preferences", MODE_PRIVATE).edit().putBoolean("night_mode", enabled).apply()
+            }
             val green = androidx.compose.ui.graphics.Color(0xFF064B35)
             val gold = androidx.compose.ui.graphics.Color(0xFFD6AD55)
             MaterialTheme(
@@ -63,7 +69,7 @@ class MainActivity : ComponentActivity() {
                     onSurface = androidx.compose.ui.graphics.Color(0xFF1E2A22)
                 )
             ) {
-                Surface(modifier = Modifier.fillMaxSize()) { QuranHome(isDark) { isDark = it } }
+                Surface(modifier = Modifier.fillMaxSize()) { QuranHome(isDark, setDarkMode) }
             }
         }
     }
@@ -188,6 +194,10 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var favouriteAyat by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
     var audioRefresh by remember { mutableIntStateOf(0) }
     var favouriteRefresh by remember { mutableIntStateOf(0) }
+    var showSavedTranslation by remember {
+        mutableStateOf(context.getSharedPreferences("quran_preferences", android.content.Context.MODE_PRIVATE)
+            .getBoolean("saved_translation_visible", true))
+    }
     LaunchedEffect(activeSection, language, favouriteRefresh) {
         if (activeSection == "Favourites") {
             favouriteAyat = withContext(Dispatchers.IO) {
@@ -201,7 +211,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
 
     Column(modifier = Modifier.fillMaxSize()) {
       Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
+        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
       ) {
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -263,20 +273,25 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             "Surah" -> {
                 Text("QURAN • 114 SURAHS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Surah", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                surahs.forEach { surah ->
-                    Card(Modifier.fillMaxWidth().clickable {
-                        selectedSurah = surah
-                        selectedPara = null
-                        selectedAyah = null
-                        showReader = true
-                    }) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("${surah.number}. ${surah.name}", fontWeight = FontWeight.SemiBold)
-                                Text(surah.meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(surahs, key = { it.number }) { surah ->
+                        Card(Modifier.fillMaxWidth().clickable {
+                            selectedSurah = surah
+                            selectedPara = null
+                            selectedAyah = null
+                            showReader = true
+                        }) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("${surah.number}. ${surah.name}", fontWeight = FontWeight.SemiBold)
+                                    Text(surah.meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text(surah.arabic, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                             }
-                            Text(surah.arabic, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -284,26 +299,55 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             "Para" -> {
                 Text("QURAN • 30 PARAS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Para (Juz)", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                paras.forEach { para ->
-                    Card(Modifier.fillMaxWidth().clickable {
-                        selectedPara = para
-                        selectedSurah = null
-                        selectedAyah = null
-                        showReader = true
-                    }) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Para ${para.number}", fontWeight = FontWeight.SemiBold)
-                                Text("Starts at ${para.start}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(paras, key = { it.number }) { para ->
+                        Card(Modifier.fillMaxWidth().clickable {
+                            selectedPara = para
+                            selectedSurah = null
+                            selectedAyah = null
+                            showReader = true
+                        }) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("Para ${para.number}", fontWeight = FontWeight.SemiBold)
+                                    Text("Starts at ${para.start}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                             }
-                            Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
             }
             "Favourites" -> {
                 Text("YOUR SAVED AYAT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text("Favourites", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Bookmarks & Favourites", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Show translation", fontWeight = FontWeight.SemiBold)
+                                Text("Saved Ayat ka tarjuma", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = showSavedTranslation,
+                                onCheckedChange = {
+                                    showSavedTranslation = it
+                                    context.getSharedPreferences("quran_preferences", android.content.Context.MODE_PRIVATE)
+                                        .edit().putBoolean("saved_translation_visible", it).apply()
+                                }
+                            )
+                        }
+                        Text("Translation: ${language.label}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        TextButton(onClick = { activeSection = "Settings" }) { Text("Change translation language in Settings") }
+                    }
+                }
                 if (favouriteAyat.isEmpty()) {
                     Text("No saved Ayat yet. Reader mein har Ayat ke paas heart icon dabakar save karein.")
                 } else {
@@ -314,10 +358,19 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                             selectedAyah = item.ayah
                             showReader = true
                         }) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Surah " + item.surah + " • Ayah " + item.ayah, fontWeight = FontWeight.SemiBold)
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text("Surah ${item.surah} • Ayah ${item.ayah}", fontWeight = FontWeight.SemiBold)
+                                    TextButton(onClick = {
+                                        QuranBookmarkStore.remove(context, item.surah, item.ayah)
+                                        favouriteAyat = favouriteAyat.filterNot { it.surah == item.surah && it.ayah == item.ayah }
+                                        favouriteRefresh++
+                                    }) { Text("Remove") }
+                                }
                                 Text(item.arabic, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, style = MaterialTheme.typography.titleLarge)
-                                Text(item.translation)
+                                if (showSavedTranslation) {
+                                    Text(item.translation, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
+                                }
                             }
                         }
                     }
@@ -455,7 +508,6 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 }
             }
         }
-        Text("Nice Al-Qur'an  •  Uthmani script", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
       NavigationBar {
         listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
@@ -479,6 +531,8 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             language = selectedLanguageCode,
             translationVisible = translationVisible,
             descriptionVisible = descriptionVisible,
+            isDark = isDark,
+            onDarkModeChange = onDarkModeChange,
             onDismiss = { showReader = false; favouriteRefresh++ }
         )
     }
