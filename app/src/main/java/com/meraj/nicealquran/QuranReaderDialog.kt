@@ -127,7 +127,10 @@ internal fun QuranReaderDialog(
             ayat.forEach { item ->
                 pushStringAnnotation(tag = "ayah", annotation = "${item.surah}:${item.ayah}")
                 append(item.arabic.trimEnd())
+                // Keep the inline ayah badge inside the Arabic RTL run, including at paragraph end.
+                append("\u200F")
                 appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
+                append("\u200F")
                 pop()
             }
         }
@@ -336,7 +339,10 @@ internal fun QuranReaderDialog(
                                     Text(
                                         text = buildAnnotatedString {
                                             append(item.arabic.trimEnd())
+                                            // Anchor the final badge in the RTL run so the last ayah number is not reordered/clipped.
+                                            append("\u200F")
                                             appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
+                                            append("\u200F")
                                         },
                                         inlineContent = ayahInlineContent,
                                         modifier = Modifier.fillMaxWidth(),
