@@ -313,6 +313,7 @@ internal fun QuranReaderDialog(
                                     modifier = Modifier.fillMaxWidth(),
                                     fontSize = arabicSize.sp,
                                     lineHeight = (arabicSize * 1.85f).sp,
+                                    // Physical right alignment is intentional for Arabic on every device locale.
                                     textAlign = TextAlign.Right,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl)
