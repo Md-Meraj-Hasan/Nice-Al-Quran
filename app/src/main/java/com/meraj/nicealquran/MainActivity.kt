@@ -176,7 +176,8 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     val context = LocalContext.current
     var favouriteAyat by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
     var audioRefresh by remember { mutableIntStateOf(0) }
-    LaunchedEffect(activeSection, language) {
+    var favouriteRefresh by remember { mutableIntStateOf(0) }
+    LaunchedEffect(activeSection, language, favouriteRefresh) {
         if (activeSection == "Favourites") {
             favouriteAyat = withContext(Dispatchers.IO) {
                 val repository = QuranContentRepository(context)
@@ -346,6 +347,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("OFFLINE AUDIO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Downloads", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 OutlinedButton(onClick = { audioRefresh++ }) { Text("Refresh downloads") }
+                Text("Refresh count: " + audioRefresh, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val downloaded = surahs.mapNotNull { surah -> QuranAudioDownloads.completedUri(context, surah.number)?.let { surah to it } }
                 if (downloaded.isEmpty()) {
                     Text("No completed audio downloads yet. Download a Surah from the Audio section.",
@@ -462,7 +464,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             language = selectedLanguageCode,
             translationVisible = translationVisible,
             descriptionVisible = descriptionVisible,
-            onDismiss = { showReader = false }
+            onDismiss = { showReader = false; favouriteRefresh++ }
         )
     }
 
