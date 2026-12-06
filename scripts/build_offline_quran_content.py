@@ -148,6 +148,42 @@ def main():
             inserted += language_rows
             print(f"Validated {key} {actual_version}: {language_rows} ayat")
 
+        # Tanzil Urdu: Fateh Muhammad Jalandhry. AlQuran Cloud is used only
+        # as a build-time transport; the reader remains fully offline.
+        # Tanzil terms permit non-commercial use under their stated conditions.
+        tanzil_key = "ur_jalandhry"
+        tanzil_edition = "ur.jalandhry"
+        tanzil_payload = get_json(f"https://api.alquran.cloud/v1/quran/{tanzil_edition}")
+        tanzil_data = tanzil_payload.get("data") or {}
+        tanzil_ayahs = tanzil_data.get("ayahs")
+        if not isinstance(tanzil_ayahs, list) or len(tanzil_ayahs) != 6236:
+            raise RuntimeError(f"{tanzil_edition}: expected 6236 ayat, got {len(tanzil_ayahs) if isinstance(tanzil_ayahs, list) else 'no ayahs'}")
+        tanzil_seen = set()
+        for row in tanzil_ayahs:
+            sura = int((row.get("surah") or {}).get("number", 0))
+            aya = int(row.get("numberInSurah", 0))
+            translation = row.get("text")
+            key = (sura, aya)
+            if key in tanzil_seen or key not in expected_arabic or not translation:
+                raise RuntimeError(f"{tanzil_edition}: invalid, duplicate or empty ayah {sura}:{aya}")
+            tanzil_seen.add(key)
+            db.execute(
+                "INSERT INTO ayah_content VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (sura, aya, expected_arabic[key], tanzil_key, tanzil_edition,
+                 "Tanzil translation dataset", translation, "")
+            )
+        if len(tanzil_seen) != 6236:
+            raise RuntimeError(f"{tanzil_edition}: incomplete mapping ({len(tanzil_seen)}/6236)")
+        db.execute(
+            "INSERT INTO source_metadata VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (tanzil_key, "Tanzil Project (served by AlQuran Cloud)", tanzil_edition,
+             "Tanzil translation dataset", datetime.now(timezone.utc).isoformat(),
+             "Urdu Translation — Fateh Muhammad Jalandhry",
+             "https://tanzil.net/trans/")
+        )
+        inserted += 6236
+        print(f"Validated {tanzil_edition}: {len(tanzil_seen)} ayat matched to existing Uthmani keys")
+
         if len(expected_arabic) != 6236:
             raise RuntimeError(f"Arabic Uthmani set incomplete: {len(expected_arabic)}")
         db.execute("CREATE INDEX idx_ayah_sura ON ayah_content(sura, aya)")
@@ -158,7 +194,7 @@ def main():
         if integrity != "ok":
             raise RuntimeError(f"SQLite integrity_check failed: {integrity}")
         counts = db.execute("SELECT language, COUNT(*) FROM ayah_content GROUP BY language ORDER BY language").fetchall()
-        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("hi", 6236), ("ur", 6236)]:
+        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("hi", 6236), ("ur", 6236), ("ur_jalandhry", 6236)]:
             raise RuntimeError(f"Final language row counts incorrect: {counts}")
     finally:
         db.close()
