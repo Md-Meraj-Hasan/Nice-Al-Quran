@@ -70,3 +70,11 @@ The import fails unless the edition returns exactly 6,236 unique ayat and every 
 - Build-time transport: AlQuran Cloud edition `ur.maududi`, https://api.alquran.cloud/v1/quran/ur.maududi.
 - The original translation strings are stored unchanged and mapped to existing Uthmani Arabic using exact Surah/Ayah numbers; the build rejects missing, duplicate or mismatched ayat.
 - Tanzil translation terms: non-commercial use only; do not modify the translation. Preserve the translator and Tanzil source credit and link to the Tanzil translations page.
+
+
+## Additional Urdu translation: Ahmed Ali
+
+- Source: Tanzil Project Urdu translation collection, https://tanzil.net/trans/ (Ahmed Ali).
+- Build-time transport: AlQuran Cloud edition `ur.ahmedali`, https://api.alquran.cloud/v1/quran/ur.ahmedali.
+- Preserve the original translation text unchanged and map it to the existing Uthmani Arabic by exact Surah/Ayah numbers. The build rejects an unavailable edition, missing/duplicate ayat or mismatched mappings.
+- Tanzil translations are for non-commercial use only unless permission is obtained from the translator or publisher. Preserve translator/source credit and the Tanzil translations link.
