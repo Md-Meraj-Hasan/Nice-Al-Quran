@@ -75,3 +75,14 @@ The resulting database is bundled in the APK under `assets/quran-content/`. No Q
 - Source listing and terms: https://tanzil.net/trans/
 - Tanzil terms: non-commercial use only; preserve original translation text, translator credit and link to Tanzil translations.
 - CI import validates exactly 6,236 ayat, all 114 Surah counts, unique keys and one-to-one mapping to the existing Uthmani Arabic.
+
+
+## Additional Urdu edition — Tafheem-ul-Quran
+
+| Language | Edition | Source key | App database key |
+|---|---|---|---|
+| Urdu | Tafheem-ul-Quran — Abul A'ala Maududi | AlQuran Cloud `ur.maududi` (Tanzil source) | `ur_maududi` |
+
+- Source listing and terms: https://tanzil.net/trans/
+- Tanzil terms: non-commercial use only; preserve the original translation unchanged and show translator/source credit with a link to Tanzil translations.
+- CI import validates all 6,236 ayat and exact Surah/Ayah mapping against the existing Uthmani Arabic.
