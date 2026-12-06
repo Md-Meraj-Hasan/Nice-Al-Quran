@@ -12,6 +12,13 @@ internal data class QuranAyah(
     val footnotes: String
 )
 
+internal data class QuranTranslation(
+    val language: String,
+    val title: String,
+    val translation: String,
+    val source: String
+)
+
 /** Reads the build-time generated offline Quran dataset from the APK; never uses network access. */
 internal class QuranContentRepository(context: Context) {
     private val databaseFile: File = File(context.filesDir, "quran-content.sqlite").also { target ->
@@ -83,6 +90,36 @@ internal class QuranContentRepository(context: Context) {
                         arabic = cursor.getString(2),
                         translation = cursor.getString(3),
                         footnotes = cursor.getString(4)
+                    )
+                }
+                return result
+            }
+        } finally {
+            db.close()
+        }
+    }
+
+    /** Returns every bundled translation for one exact ayah, in one offline query. */
+    fun loadAllTranslations(surah: Int, ayah: Int): List<QuranTranslation> {
+        require(surah in 1..114 && ayah >= 1)
+        val db = SQLiteDatabase.openDatabase(databaseFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        try {
+            val sql = """
+                SELECT a.language, COALESCE(m.title, a.translation_key),
+                       a.translation, COALESCE(m.source, '')
+                FROM ayah_content a
+                LEFT JOIN source_metadata m ON m.language = a.language
+                WHERE a.sura = ? AND a.aya = ?
+                ORDER BY a.language
+            """.trimIndent()
+            db.rawQuery(sql, arrayOf(surah.toString(), ayah.toString())).use { cursor ->
+                val result = ArrayList<QuranTranslation>(cursor.count)
+                while (cursor.moveToNext()) {
+                    result += QuranTranslation(
+                        language = cursor.getString(0),
+                        title = cursor.getString(1),
+                        translation = cursor.getString(2),
+                        source = cursor.getString(3)
                     )
                 }
                 return result
