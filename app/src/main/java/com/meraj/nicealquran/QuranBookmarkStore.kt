@@ -25,6 +25,13 @@ internal object QuranBookmarkStore {
     fun contains(context: Context, surah: Int, ayah: Int): Boolean =
         all(context).any { it.surah == surah && it.ayah == ayah }
 
+    fun remove(context: Context, surah: Int, ayah: Int) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val saved = prefs.getStringSet(KEY, emptySet()).orEmpty().toMutableSet()
+        saved.remove("$surah:$ayah")
+        prefs.edit().putStringSet(KEY, saved).apply()
+    }
+
     fun toggle(context: Context, surah: Int, ayah: Int): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val saved = prefs.getStringSet(KEY, emptySet()).orEmpty().toMutableSet()
