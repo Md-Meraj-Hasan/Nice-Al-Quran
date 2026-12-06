@@ -157,6 +157,7 @@ def main():
             ("ur_maududi", "ur.maududi", "Urdu Translation — Abul Ala Maududi (Tafheem-ul-Quran)"),
             ("ur_ahmedali", "ur.ahmedali", "Urdu Translation — Ahmed Ali"),
             ("ur_qadri", "ur.qadri", "Urdu Translation — Tahir ul Qadri"),
+            ("ur_jawadi", "ur.jawadi", "Urdu Translation — Syed Zeeshan Haider Jawadi"),
         ]
         for tanzil_key, tanzil_edition, tanzil_title in tanzil_editions:
             tanzil_payload = get_json(f"https://api.alquran.cloud/v1/quran/{tanzil_edition}")
@@ -208,7 +209,7 @@ def main():
         if integrity != "ok":
             raise RuntimeError(f"SQLite integrity_check failed: {integrity}")
         counts = db.execute("SELECT language, COUNT(*) FROM ayah_content GROUP BY language ORDER BY language").fetchall()
-        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("hi", 6236), ("ur", 6236), ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236), ("ur_jalandhry", 6236), ("ur_maududi", 6236), ("ur_qadri", 6236)]:
+        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("hi", 6236), ("ur", 6236), ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236), ("ur_jalandhry", 6236), ("ur_jawadi", 6236), ("ur_maududi", 6236), ("ur_qadri", 6236)]:
             raise RuntimeError(f"Final language row counts incorrect: {counts}")
     finally:
         db.close()
