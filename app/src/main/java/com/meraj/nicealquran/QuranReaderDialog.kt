@@ -194,6 +194,7 @@ internal fun QuranReaderDialog(
                                         "hi" -> "Hindi translation: Azizul Haq Al-Omari • QuranEnc.com"
                                         "ur" -> "Urdu translation: Muhammad Junagarhi • QuranEnc.com"
                                         "ur_jalandhry" -> "Urdu translation: Fateh Muhammad Jalandhry • Tanzil Project (https://tanzil.net/trans/)"
+                                        "ur_ahmedraza" -> "Urdu translation: Imam Ahmad Raza Khan — Kanz-ul-Iman • Tanzil Project (https://tanzil.net/trans/)"
                                         "en_sahih" -> "English translation: Saheeh International • QuranEnc.com"
                                         "en_hilali" -> "English translation: Taqi-ud-Din al-Hilali & Muhammad Muhsin Khan • QuranEnc.com"
                                         else -> "English translation: Rowwad Translation Center • QuranEnc.com"
