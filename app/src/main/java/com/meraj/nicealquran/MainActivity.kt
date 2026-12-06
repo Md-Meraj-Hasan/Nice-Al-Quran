@@ -274,12 +274,22 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             "Favourites" -> {
                 Text("YOUR SAVED AYAT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Favourites", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("♡", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
-                        Text("Your favourite Ayat will appear here", fontWeight = FontWeight.SemiBold)
-                        Text("The favourites screen is in place; bookmark saving and the saved-Ayat list still need to be connected to persistent storage.",
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (favouriteAyat.isEmpty()) {
+                    Text("No saved Ayat yet. Reader mein har Ayat ke paas heart icon dabakar save karein.")
+                } else {
+                    favouriteAyat.forEach { item ->
+                        Card(Modifier.fillMaxWidth().clickable {
+                            selectedSurah = surahs.firstOrNull { it.number == item.surah }
+                            selectedPara = null
+                            selectedAyah = item.ayah
+                            showReader = true
+                        }) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Surah " + item.surah + " • Ayah " + item.ayah, fontWeight = FontWeight.SemiBold)
+                                Text(item.arabic, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.End, style = MaterialTheme.typography.titleLarge)
+                                Text(item.translation)
+                            }
+                        }
                     }
                 }
             }
