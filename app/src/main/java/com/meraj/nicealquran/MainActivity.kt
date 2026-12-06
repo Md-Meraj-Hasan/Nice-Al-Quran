@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -209,7 +211,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
 
     Column(modifier = Modifier.fillMaxSize()) {
       Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 18.dp, vertical = 14.dp),
+        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
       ) {
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -271,20 +273,25 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             "Surah" -> {
                 Text("QURAN • 114 SURAHS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Surah", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                surahs.forEach { surah ->
-                    Card(Modifier.fillMaxWidth().clickable {
-                        selectedSurah = surah
-                        selectedPara = null
-                        selectedAyah = null
-                        showReader = true
-                    }) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text("${surah.number}. ${surah.name}", fontWeight = FontWeight.SemiBold)
-                                Text(surah.meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(surahs, key = { it.number }) { surah ->
+                        Card(Modifier.fillMaxWidth().clickable {
+                            selectedSurah = surah
+                            selectedPara = null
+                            selectedAyah = null
+                            showReader = true
+                        }) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text("${surah.number}. ${surah.name}", fontWeight = FontWeight.SemiBold)
+                                    Text(surah.meaning, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text(surah.arabic, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                             }
-                            Text(surah.arabic, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -292,19 +299,24 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             "Para" -> {
                 Text("QURAN • 30 PARAS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Para (Juz)", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                paras.forEach { para ->
-                    Card(Modifier.fillMaxWidth().clickable {
-                        selectedPara = para
-                        selectedSurah = null
-                        selectedAyah = null
-                        showReader = true
-                    }) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Para ${para.number}", fontWeight = FontWeight.SemiBold)
-                                Text("Starts at ${para.start}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                LazyColumn(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(paras, key = { it.number }) { para ->
+                        Card(Modifier.fillMaxWidth().clickable {
+                            selectedPara = para
+                            selectedSurah = null
+                            selectedAyah = null
+                            showReader = true
+                        }) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("Para ${para.number}", fontWeight = FontWeight.SemiBold)
+                                    Text("Starts at ${para.start}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                             }
-                            Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
