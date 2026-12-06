@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -41,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.text.Placeholder
@@ -95,7 +92,6 @@ internal fun QuranReaderDialog(
     var showTextSettings by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val favouriteKeys = remember { mutableStateListOf<String>().apply { addAll(QuranBookmarkStore.all(context).map { it.key }) } }
-    var arabicTextLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val ayahMarkerColor = MaterialTheme.colorScheme.primary
     val ayahInlineContent = remember(ayat, ayahMarkerColor, arabicSize) {
         ayat.associate { item ->
@@ -123,18 +119,6 @@ internal fun QuranReaderDialog(
             }
         }
     }
-    val arabicFlowText = remember(ayat) {
-        buildAnnotatedString {
-            ayat.forEach { item ->
-                pushStringAnnotation(tag = "ayah", annotation = "${item.surah}:${item.ayah}")
-                append(item.arabic.trimEnd())
-                // Keep the inline ayah badge inside the Arabic RTL run, including at paragraph end.
-                appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
-                pop()
-            }
-        }
-    }
-
     LaunchedEffect(surahNumber, paraNumber, selectedAyah, language) {
         loading = true
         loadError = null
@@ -293,62 +277,40 @@ internal fun QuranReaderDialog(
                     else -> LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        if (!showTranslation) {
-                            item(key = "arabic-flow") {
+                        // Keep each Ayah as its own lazy item. A single giant Text for an entire
+                        // Para forces Compose to relayout thousands of glyphs while scrolling.
+                        items(ayat, key = { it.surah.toString() + ":" + it.ayah.toString() }) { item ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 2.dp)
+                                    .combinedClickable(
+                                        onClick = {},
+                                        onLongClick = { selectedBookmarkAyah = item }
+                                    ),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
                                 Text(
-                                    text = arabicFlowText,
-                                    inlineContent = ayahInlineContent,
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp).pointerInput(arabicFlowText) {
-                                        detectTapGestures(onLongPress = { position ->
-                                            val offset = arabicTextLayout?.getOffsetForPosition(position)
-                                            if (offset != null) {
-                                                val annotation = arabicFlowText.getStringAnnotations("ayah", offset, offset).firstOrNull()
-                                                val parts = annotation?.item?.split(":")
-                                                val surah = parts?.getOrNull(0)?.toIntOrNull()
-                                                val ayah = parts?.getOrNull(1)?.toIntOrNull()
-                                                if (surah != null && ayah != null) {
-                                                    selectedBookmarkAyah = ayat.firstOrNull {
-                                                        it.surah == surah && it.ayah == ayah
-                                                    }
-                                                }
-                                            }
-                                        })
+                                    text = buildAnnotatedString {
+                                        // Explicit RTL marks keep the Arabic run and its trailing
+                                        // ayah-number badge in right-to-left visual order.
+                                        append("\u200F")
+                                        append(item.arabic.trimEnd())
+                                        append("\u200F")
+                                        appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
+                                        append("\u200F")
                                     },
-                                    onTextLayout = { arabicTextLayout = it },
+                                    inlineContent = ayahInlineContent,
+                                    modifier = Modifier.fillMaxWidth(),
                                     fontSize = arabicSize.sp,
                                     lineHeight = (arabicSize * 1.85f).sp,
                                     textAlign = TextAlign.End,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl)
                                 )
-                            }
-                        } else {
-                            items(ayat, key = { it.surah.toString() + ":" + it.ayah.toString() }) { item ->
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp).combinedClickable(
-                                        onClick = {},
-                                        onLongClick = {
-                                            selectedBookmarkAyah = item
-                                        }
-                                    ),
-                                    verticalArrangement = Arrangement.spacedBy(0.dp)
-                                ) {
-                                    Text(
-                                        text = buildAnnotatedString {
-                                            append(item.arabic.trimEnd())
-                                            // Anchor the final badge in the RTL run so the last ayah number is not reordered/clipped.
-                                            appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
-                                            },
-                                        inlineContent = ayahInlineContent,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        fontSize = arabicSize.sp,
-                                        lineHeight = (arabicSize * 1.85f).sp,
-                                        textAlign = TextAlign.End,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl)
-                                    )
+                                if (showTranslation) {
                                     Text(
                                         item.translation,
                                         modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
@@ -359,13 +321,18 @@ internal fun QuranReaderDialog(
                                             textDirection = if (language.startsWith("ur")) TextDirection.Rtl else TextDirection.ContentOrLtr
                                         )
                                     )
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.Start,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        IconButton(onClick = { selectedDescription = item }, modifier = Modifier.height(36.dp)) {
-                                            Text("ⓘ", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                                    if (descriptionVisible) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.Start,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            IconButton(
+                                                onClick = { selectedDescription = item },
+                                                modifier = Modifier.height(36.dp)
+                                            ) {
+                                                Text("ⓘ", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                                            }
                                         }
                                     }
                                 }
@@ -408,7 +375,13 @@ internal fun QuranReaderDialog(
             title = { Text("Description • Ayah ${item.ayah}") },
             text = {
                 Text(
-                    item.footnotes.ifBlank { "Is ayah ke liye selected translation ke source mein koi description/footnote available nahi hai." },
+                    item.footnotes.ifBlank {
+                        when {
+                            language.startsWith("ur") -> "اس آیت کے منتخب اردو ترجمے کے ماخذ میں اردو تشریح یا حاشیہ شامل نہیں ہے۔"
+                            language.startsWith("hi") -> "इस आयत के चुने हुए हिंदी अनुवाद के स्रोत में विवरण उपलब्ध नहीं है।"
+                            else -> "No description or footnote is available in the selected source for this Ayah."
+                        }
+                    },
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 29.sp),
                     color = MaterialTheme.colorScheme.onSurface
                 )
