@@ -74,6 +74,7 @@ private enum class ReadingMode(val label: String) {
 }
 private enum class TranslationLanguage(val label: String, val databaseKey: String) {
     URDU("Urdu — Muhammad Junagarhi", "ur"),
+    URDU_JALANDHRI("Urdu — Fateh Muhammad Jalandhry", "ur_jalandhry"),
     ENGLISH_ROWWAD("English — Rowwad Translation Center", "en"),
     ENGLISH_SAHIH("English — Saheeh International", "en_sahih"),
     ENGLISH_HILALI("English — Hilali & Khan", "en_hilali")
@@ -432,7 +433,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                                 }
                             }
                             Text(
-                                "English editions: Rowwad Translation Center, Saheeh International, and Hilali & Khan. Urdu edition currently available: Muhammad Junagarhi.",
+                                "English editions: Rowwad Translation Center, Saheeh International, and Hilali & Khan. Urdu editions: Muhammad Junagarhi (QuranEnc) and Fateh Muhammad Jalandhry (Tanzil). Tanzil translations are for non-commercial use; see source credits.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
