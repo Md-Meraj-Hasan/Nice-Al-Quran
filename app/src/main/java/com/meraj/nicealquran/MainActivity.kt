@@ -354,19 +354,28 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 }
             }
             "Audio" -> {
-                Text("TILAWAT & AUDIO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text("Listen your way", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Offline recitation", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("Audio is optional. Choose a Qari, download the recitation to your device, and play the saved files without streaming.")
-                        Text("Surah-wise and Ayah-wise audio controls will be available in the audio module.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                Text("TILAWAT • OFFLINE AUDIO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Mishary Alafasy", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Download a Surah once, then play it offline. Downloads are optional and start only when you tap Download.")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { QuranAudioDownloads.stop(context) }) { Text("Stop playback") }
+                    OutlinedButton(onClick = { activeSection = "Downloads"; audioRefresh++ }) { Text("My downloads") }
                 }
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Reading mode", fontWeight = FontWeight.Bold)
-                        Text("Tilawat Mode is designed for uninterrupted Arabic Uthmani reading with optional translation.")
+                surahs.forEach { surah ->
+                    val localAudio = QuranAudioDownloads.completedUri(context, surah.number)
+                    Card(Modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(surah.number.toString() + ". " + surah.name, fontWeight = FontWeight.SemiBold)
+                                Text(surah.arabic, color = MaterialTheme.colorScheme.primary)
+                                Text(if (localAudio != null) "Downloaded • available offline" else if (QuranAudioDownloads.isQueued(context, surah.number)) "Download requested • check notification" else "Not downloaded", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (localAudio != null) {
+                                Button(onClick = { QuranAudioDownloads.play(context, localAudio) }) { Text("Play") }
+                            } else {
+                                OutlinedButton(onClick = { QuranAudioDownloads.enqueue(context, surah.number); audioRefresh++ }) { Text("Download") }
+                            }
+                        }
                     }
                 }
             }
