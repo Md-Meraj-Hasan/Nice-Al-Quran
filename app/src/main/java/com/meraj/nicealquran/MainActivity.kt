@@ -373,7 +373,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     OutlinedButton(onClick = { activeSection = "Downloads"; audioRefresh++ }) { Text("My downloads") }
                 }
                 surahs.forEach { surah ->
-                    val localAudio = QuranAudioDownloads.completedUri(context, surah.number)
+                    val localAudio = remember(surah.number, audioRefresh) { QuranAudioDownloads.completedUri(context, surah.number) }
                     Card(Modifier.fillMaxWidth()) {
                         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
