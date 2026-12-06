@@ -72,8 +72,11 @@ class MainActivity : ComponentActivity() {
 private enum class ReadingMode(val label: String) {
     SURAH("Surah-wise"), AYAH("Ayah-wise"), PARA("Para-wise")
 }
-private enum class TranslationLanguage(val label: String) {
-    URDU("Urdu (original script)"), ENGLISH("English")
+private enum class TranslationLanguage(val label: String, val databaseKey: String) {
+    URDU("Urdu — Muhammad Junagarhi", "ur"),
+    ENGLISH_ROWWAD("English — Rowwad Translation Center", "en"),
+    ENGLISH_SAHIH("English — Saheeh International", "en_sahih"),
+    ENGLISH_HILALI("English — Hilali & Khan", "en_hilali")
 }
 private data class Surah(val number: Int, val arabic: String, val name: String, val meaning: String)
 private data class Para(val number: Int, val start: String)
@@ -451,10 +454,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     }
 
     if (showReader) {
-        val selectedLanguageCode = when (language) {
-            TranslationLanguage.URDU -> "ur"
-            TranslationLanguage.ENGLISH -> "en"
-        }
+        val selectedLanguageCode = language.databaseKey
         QuranReaderDialog(
             title = selectedSurah?.name ?: selectedPara?.let { "Para ${it.number}" } ?: "Quran Reader",
             surahNumber = selectedSurah?.number,
