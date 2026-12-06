@@ -59,7 +59,7 @@ The import fails unless the edition returns exactly 6,236 unique ayat and every 
 ## Additional Urdu translation: Kanz-ul-Iman (Imam Ahmad Raza Khan)
 
 - Source: Tanzil Project Urdu translation collection, https://tanzil.net/trans/ (Ahmed Raza Khan).
-- Build-time transport candidate: AlQuran Cloud edition identifier `ur.ahmedraza`; the importer rejects the build unless the API edition is available and supplies all 6,236 correctly keyed ayat.
+- Build-time transport candidate: AlQuran Cloud edition identifier `ur.kanzuliman`; the importer rejects the build unless the API edition is available and supplies all 6,236 correctly keyed ayat.
 - The source text is stored unchanged and mapped to the existing Uthmani Arabic by exact Surah/Ayah numbers.
 - Tanzil translation terms permit non-commercial use only; commercial use requires permission. Preserve the translator/source credit and link to the Tanzil translations page.
 
