@@ -77,6 +77,7 @@ internal fun QuranReaderDialog(
     var loading by remember { mutableStateOf(true) }
     var showTranslation by remember { mutableStateOf(translationVisible) }
     var selectedDescription by remember { mutableStateOf<QuranAyah?>(null) }
+    var selectedBookmarkAyah by remember { mutableStateOf<QuranAyah?>(null) }
     var showAllTranslations by remember { mutableStateOf(false) }
     var allTranslations by remember { mutableStateOf<List<QuranTranslation>>(emptyList()) }
     var allTranslationsLoading by remember { mutableStateOf(false) }
@@ -308,10 +309,9 @@ internal fun QuranReaderDialog(
                                                 val surah = parts?.getOrNull(0)?.toIntOrNull()
                                                 val ayah = parts?.getOrNull(1)?.toIntOrNull()
                                                 if (surah != null && ayah != null) {
-                                                    val saved = QuranBookmarkStore.toggle(context, surah, ayah)
-                                                    val key = "$" + "surah:$" + "ayah"
-                                                    if (saved && key !in favouriteKeys) favouriteKeys.add(key)
-                                                    if (!saved) favouriteKeys.remove(key)
+                                                    selectedBookmarkAyah = ayat.firstOrNull {
+                                                        it.surah == surah && it.ayah == ayah
+                                                    }
                                                 }
                                             }
                                         })
@@ -329,10 +329,7 @@ internal fun QuranReaderDialog(
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 1.dp).combinedClickable(
                                         onClick = {},
                                         onLongClick = {
-                                            val saved = QuranBookmarkStore.toggle(context, item.surah, item.ayah)
-                                            val key = "$" + "{item.surah}:$" + "{item.ayah}"
-                                            if (saved && key !in favouriteKeys) favouriteKeys.add(key)
-                                            if (!saved) favouriteKeys.remove(key)
+                                            selectedBookmarkAyah = item
                                         }
                                     ),
                                     verticalArrangement = Arrangement.spacedBy(0.dp)
@@ -378,6 +375,31 @@ internal fun QuranReaderDialog(
                 }
             }
         }
+    }
+
+    selectedBookmarkAyah?.let { item ->
+        val key = "${item.surah}:${item.ayah}"
+        val alreadySaved = key in favouriteKeys
+        AlertDialog(
+            onDismissRequest = { selectedBookmarkAyah = null },
+            title = { Text(if (alreadySaved) "Favourite Ayah" else "Ayah options") },
+            text = {
+                Text("Surah ${item.surah} • Ayah ${item.ayah}")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val saved = QuranBookmarkStore.toggle(context, item.surah, item.ayah)
+                    if (saved && key !in favouriteKeys) favouriteKeys.add(key)
+                    if (!saved) favouriteKeys.remove(key)
+                    selectedBookmarkAyah = null
+                }) {
+                    Text(if (alreadySaved) "Remove from Favourites" else "Add to Favourites")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { selectedBookmarkAyah = null }) { Text("Cancel") }
+            }
+        )
     }
 
     selectedDescription?.let { item ->
