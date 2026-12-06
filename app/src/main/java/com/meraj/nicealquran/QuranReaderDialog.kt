@@ -4,6 +4,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,9 +42,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -86,13 +94,39 @@ internal fun QuranReaderDialog(
     val listState = rememberLazyListState()
     val favouriteKeys = remember { mutableStateListOf<String>().apply { addAll(QuranBookmarkStore.all(context).map { it.key }) } }
     var arabicTextLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val ayahMarkerColor = MaterialTheme.colorScheme.primary
+    val ayahInlineContent = remember(ayat, ayahMarkerColor) {
+        ayat.associate { item ->
+            "ayah_${item.surah}_${item.ayah}" to InlineTextContent(
+                placeholder = Placeholder(
+                    width = 1.75.em,
+                    height = 1.75.em,
+                    placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+                )
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .border(1.dp, ayahMarkerColor, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        item.ayah.toString(),
+                        fontSize = 10.sp,
+                        color = ayahMarkerColor,
+                        lineHeight = 11.sp
+                    )
+                }
+            }
+        }
+    }
     val arabicFlowText = remember(ayat) {
         buildAnnotatedString {
             ayat.forEach { item ->
                 pushStringAnnotation(tag = "ayah", annotation = "${item.surah}:${item.ayah}")
                 append(item.arabic)
                 append(" ")
-                append("﴿${item.ayah}﴾")
+                appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
                 append(" ")
                 pop()
             }
@@ -263,6 +297,7 @@ internal fun QuranReaderDialog(
                             item(key = "arabic-flow") {
                                 Text(
                                     text = arabicFlowText,
+                                    inlineContent = ayahInlineContent,
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp).pointerInput(arabicFlowText) {
                                         detectTapGestures(onLongPress = { position ->
                                             val offset = arabicTextLayout?.getOffsetForPosition(position)
@@ -302,7 +337,12 @@ internal fun QuranReaderDialog(
                                     verticalArrangement = Arrangement.spacedBy(0.dp)
                                 ) {
                                     Text(
-                                        item.arabic + " ﴿" + item.ayah + "﴾",
+                                        text = buildAnnotatedString {
+                                            append(item.arabic)
+                                            append(" ")
+                                            appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
+                                        },
+                                        inlineContent = ayahInlineContent,
                                         modifier = Modifier.fillMaxWidth(),
                                         fontSize = arabicSize.sp,
                                         lineHeight = (arabicSize * 1.85f).sp,
