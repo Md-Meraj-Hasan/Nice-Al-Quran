@@ -29,7 +29,7 @@ class QuranAudioService : Service() {
             ACTION_STOP -> {
                 player?.release()
                 player = null
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else stopForeground(true)
                 stopSelf()
                 return START_NOT_STICKY
             }
@@ -55,8 +55,8 @@ class QuranAudioService : Service() {
                         stopSelf()
                         true
                     }
-                    prepare()
-                    start()
+                    setOnPreparedListener { it.start() }
+                    prepareAsync()
                 }
             }
         }
