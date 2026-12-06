@@ -1,0 +1,56 @@
+BEGIN TRANSACTION;
+CREATE TABLE dua_e_saifi_arabic (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        line_no INTEGER NOT NULL UNIQUE,
+        arabic_text TEXT NOT NULL
+    );
+INSERT INTO "dua_e_saifi_arabic" VALUES(1,1,'بِسْمِ ٱللَّهِ ٱلرَّحْمٰنِ ٱلرَّحِيمِ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(2,2,'رَبِّ أَدْخِلْنِي فِي لُجَّةِ بَحْرِ أَحَدِيَّتِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(3,3,'وَطَمْطَامِ يَمِّ وَحْدَانِيَّتِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(4,4,'وَقَوِّنِي بِقُوَّةِ سَطْوَةِ سُلْطَانِ فَرْدَانِيَّتِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(5,5,'حَتَّىٰ أَخْرُجَ إِلَىٰ فَضَاءِ سَعَةِ رَحْمَتِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(6,6,'وَفِي وَجْهِي لَمَعَاتُ بَرْقِ ٱلْقُرْبِ مِنْ آثَارِ حِمَايَتِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(7,7,'مَهِيباً بِهَيْبَتِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(8,8,'عَزِيزاً بِعِنَايَتِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(9,9,'مُتَجَلِّلاًَ مُكَرَّماً');
+INSERT INTO "dua_e_saifi_arabic" VALUES(10,10,'بِتَعْلِيمِكَ وَتَزْكِيَتِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(11,11,'وَأَلْبِسْنِي خِلَعَ ٱلْعِزَّةِ وَٱلْقَبُولِ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(12,12,'وَسَهِّلْ لِي مَنَاهِجَ ٱلْوُصْلَةِ وَٱلْوُصُولِ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(13,13,'وَتَوِّجْنِي بِتَاجِ ٱلْكَرَامَةِ وَٱلْوَقَارِ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(14,14,'وَأَلِّفْ بَيْنِي وَبَيْنَ أَحِبَّائِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(15,15,'فِي دَارِ ٱلدُّنْيَا وَدَارِ ٱلْقَرَارِ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(16,16,'وَٱرْزُقْنِي مِنْ نُورِ ٱسْمِكَ هَيْبَةً وَسَطْوَةً');
+INSERT INTO "dua_e_saifi_arabic" VALUES(17,17,'تَنْقَادُ لِيَ ٱلْقُلُوبُ وَٱلأَرْوَاحُ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(18,18,'وَتَخْضَعُ لَدَيَّ ٱلنُّفُوسُ وَٱلأَشْبَاحُ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(19,19,'يَا مَنْ ذَلَّتْ لَهُ رِقَابُ ٱلْجَبَابِرَةِ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(20,20,'وَخَضَعَتْ لَدَيْهِ أَعْنَاقُ ٱلأَكَاسِرَةِ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(21,21,'لاَ مَلْجَأَ وَلاَ مَنْجَىٰ مِنْكَ إِلاَّ إِلَيْكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(22,22,'وَلاَ إِعَانَةَ إِلاَّ بِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(23,23,'وَلاَ ٱتِّكَاءَ إِلاَّ عَلَيْكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(24,24,'إدْفَعْ عَنِّي كَيْدَ ٱلْحَاسِدِينَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(25,25,'وَظُلُمَاتِ شَرِّ ٱلْمُعَانِدِينَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(26,26,'وَٱرْحَمْنِي تَحْتَ سُرَادِقَاتِ عَرْشِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(27,27,'يَا أَكْرَمَ ٱلأَكْرَمِينَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(28,28,'أَيِّدْ ظَاهِرِي فِي تَحْصِيلِ مَرَاضِيكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(29,29,'وَنَوِّرْ قَلْبِي وَسِرِّي بِٱلاِطِّلاَعِ عَلَىٰ مَنَاهِجِ مَسَاعِيكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(30,30,'إِلٰهِي كَيْفَ أَصْدُرُ عَنْ بَابِكَ بِخَيْبَةٍ مِنْكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(31,31,'وَقَدْ وَرَدْتُهُ عَلَىٰ ثِقَةٍ بِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(32,32,'وَكَيْفَ تُؤْيِسُنِي مِنْ عَطَائِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(33,33,'وَقَدْ أَمَرْتَنِي بِدُعَائِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(34,34,'وَهَا أَنَا مُقْبِلٌ عَلَيْكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(35,35,'مُلْتَجِئٌ إِلَيْكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(36,36,'بَاعِدْ بَيْنِي وَبيْنَ أَعْدَائِي');
+INSERT INTO "dua_e_saifi_arabic" VALUES(37,37,'كَمَا بَاعَدْتَ بَيْنَ أَعْدَائي');
+INSERT INTO "dua_e_saifi_arabic" VALUES(38,38,'إِخْتَطِفْ أَبْصَارَهُمْ عَنِّي');
+INSERT INTO "dua_e_saifi_arabic" VALUES(39,39,'بِنُورِ قُدْسِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(40,40,'وَجَلاَلِ مَجْدِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(41,41,'إِنَّكَ أَنْتَ ٱللَّهُ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(42,42,'ٱلْمُعْطِي جَلاَئِلَ ٱلنِّعَمِ ٱلْمُكَرَّمَةِ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(43,43,'لِمَنْ نَاجَاكَ بِلَطَائِفِ رَحْمَتِكَ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(44,44,'يَا حَيُّ يَا قَيُّومُ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(45,45,'يَا ذَا ٱلْجَلاَلِ وَٱلإِكْرَامِ');
+INSERT INTO "dua_e_saifi_arabic" VALUES(46,46,'وَصَّلىٰ اللَّهُ عَلَىٰ سَيِّدِنَا وَنَبِيِّنَا مُحَمَّد');
+INSERT INTO "dua_e_saifi_arabic" VALUES(47,47,'وَآلِهِ أَجْمَعينَ ٱلطَّيِّبينَ ٱلطَّاهِرينَ');
+DELETE FROM "sqlite_sequence";
+INSERT INTO "sqlite_sequence" VALUES('dua_e_saifi_arabic',47);
+COMMIT;
