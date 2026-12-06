@@ -75,6 +75,7 @@ private enum class ReadingMode(val label: String) {
 private enum class TranslationLanguage(val label: String, val databaseKey: String) {
     URDU("Urdu — Muhammad Junagarhi", "ur"),
     URDU_JALANDHRI("Urdu — Fateh Muhammad Jalandhry", "ur_jalandhry"),
+    URDU_KANZ_UL_IMAN("Urdu — Kanz-ul-Iman (Imam Ahmad Raza Khan)", "ur_ahmedraza"),
     ENGLISH_ROWWAD("English — Rowwad Translation Center", "en"),
     ENGLISH_SAHIH("English — Saheeh International", "en_sahih"),
     ENGLISH_HILALI("English — Hilali & Khan", "en_hilali")
