@@ -206,6 +206,64 @@ def main():
             inserted += 6236
             print(f"Validated {tanzil_edition}: {len(tanzil_seen)} ayat matched to existing Uthmani keys")
 
+        # User-provided Zia-ul-Quran dataset (SQLite + reproducible SQL dump).
+        # Both files are checked for integrity and exact verse-key/text parity.
+        karamsh_db_path = ROOT / "sources" / "karamsh" / "zia_ul_quran.db"
+        karamsh_sql_path = ROOT / "sources" / "karamsh" / "zia_ul_quran.sql"
+        if not karamsh_db_path.is_file() or not karamsh_sql_path.is_file():
+            raise RuntimeError("Zia-ul-Quran source DB and SQL dump must both exist under sources/karamsh/")
+
+        source_db = sqlite3.connect(f"file:{karamsh_db_path}?mode=ro", uri=True)
+        sql_db = sqlite3.connect(":memory:")
+        try:
+            source_integrity = source_db.execute("PRAGMA integrity_check").fetchone()[0]
+            if source_integrity != "ok":
+                raise RuntimeError(f"Zia-ul-Quran SQLite integrity_check failed: {source_integrity}")
+            source_rows = source_db.execute(
+                "SELECT surah, ayah, translation_ur FROM quran_karam_shah ORDER BY surah, ayah"
+            ).fetchall()
+            sql_db.executescript(karamsh_sql_path.read_text(encoding="utf-8"))
+            sql_integrity = sql_db.execute("PRAGMA integrity_check").fetchone()[0]
+            if sql_integrity != "ok":
+                raise RuntimeError(f"Zia-ul-Quran SQL dump integrity_check failed: {sql_integrity}")
+            sql_rows = sql_db.execute(
+                "SELECT surah, ayah, translation_ur FROM quran_karam_shah ORDER BY surah, ayah"
+            ).fetchall()
+        finally:
+            source_db.close()
+            sql_db.close()
+
+        expected_keys = {
+            (sura, aya)
+            for sura, count in enumerate(AYAH_COUNTS, start=1)
+            for aya in range(1, count + 1)
+        }
+        source_keys = [(int(s), int(a)) for s, a, _ in source_rows]
+        if len(source_rows) != 6236 or len(set(source_keys)) != 6236 or set(source_keys) != expected_keys:
+            raise RuntimeError(
+                f"Zia-ul-Quran DB ayah coverage invalid: rows={len(source_rows)}, "
+                f"unique={len(set(source_keys))}, expected=6236"
+            )
+        if len(sql_rows) != 6236 or sql_rows != source_rows:
+            raise RuntimeError("Zia-ul-Quran SQL dump does not exactly match the SQLite database")
+        for sura, aya, translation in source_rows:
+            if not isinstance(translation, str) or not translation.strip():
+                raise RuntimeError(f"Zia-ul-Quran has empty translation at {sura}:{aya}")
+            db.execute(
+                "INSERT INTO ayah_content VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (sura, aya, expected_arabic[(sura, aya)], "ur_karamsh",
+                 "zia-ul-quran", "repository-supplied dataset", translation, "")
+            )
+        db.execute(
+            "INSERT INTO source_metadata VALUES (?, ?, ?, ?, ?, ?, ?)",
+            ("ur_karamsh", "Repository-supplied SQLite dataset", "zia-ul-quran",
+             "repository-supplied dataset", datetime.now(timezone.utc).isoformat(),
+             "Urdu Translation — Peer Muhammad Karam Shah Al-Azhari (Zia-ul-Quran)",
+             "https://github.com/Md-Meraj-Hasan/Nice-Al-Quran/tree/main/sources/karamsh")
+        )
+        inserted += 6236
+        print("Validated Zia-ul-Quran: 6236 ayat; DB and SQL dump match exactly")
+
         if len(expected_arabic) != 6236:
             raise RuntimeError(f"Arabic Uthmani set incomplete: {len(expected_arabic)}")
         db.execute("CREATE INDEX idx_ayah_sura ON ayah_content(sura, aya)")
@@ -216,7 +274,7 @@ def main():
         if integrity != "ok":
             raise RuntimeError(f"SQLite integrity_check failed: {integrity}")
         counts = db.execute("SELECT language, COUNT(*) FROM ayah_content GROUP BY language ORDER BY language").fetchall()
-        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("hi", 6236), ("ur", 6236), ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236), ("ur_jalandhry", 6236), ("ur_jawadi", 6236), ("ur_maududi", 6236), ("ur_najafi", 6236), ("ur_qadri", 6236)]:
+        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("hi", 6236), ("ur", 6236), ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236), ("ur_jalandhry", 6236), ("ur_jawadi", 6236), ("ur_karamsh", 6236), ("ur_maududi", 6236), ("ur_najafi", 6236), ("ur_qadri", 6236)]:
             raise RuntimeError(f"Final language row counts incorrect: {counts}")
     finally:
         db.close()
