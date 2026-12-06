@@ -209,7 +209,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
 
     Column(modifier = Modifier.fillMaxSize()) {
       Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
+        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
       ) {
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -496,7 +496,6 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 }
             }
         }
-        Text("Nice Al-Qur'an  •  Uthmani script", modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
       }
       NavigationBar {
         listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
