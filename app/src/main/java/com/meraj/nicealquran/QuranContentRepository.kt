@@ -12,13 +12,54 @@ internal data class QuranAyah(
     val footnotes: String
 )
 
-/** Reads the build-time generated QuranEnc dataset from the APK; never uses network access. */
+/** Reads the build-time generated offline Quran dataset from the APK; never uses network access. */
 internal class QuranContentRepository(context: Context) {
     private val databaseFile: File = File(context.filesDir, "quran-content.sqlite").also { target ->
-        if (!target.exists() || target.length() == 0L) {
+        val expectedVersion = 2
+        val installedVersion = if (target.isFile && target.length() > 0L) {
+            try {
+                val existing = SQLiteDatabase.openDatabase(
+                    target.absolutePath, null, SQLiteDatabase.OPEN_READONLY
+                )
+                try { existing.version } finally { existing.close() }
+            } catch (_: Exception) {
+                -1
+            }
+        } else {
+            -1
+        }
+
+        // Refresh an older/corrupt private copy after an APK update so newly bundled
+        // translations are available without asking the user to uninstall the app.
+        if (installedVersion != expectedVersion) {
             target.parentFile?.mkdirs()
+            val temporary = File(target.parentFile, target.name + ".new")
+            if (temporary.exists()) temporary.delete()
             context.assets.open("quran-content/quran-content.sqlite").use { input ->
-                target.outputStream().use { output -> input.copyTo(output) }
+                temporary.outputStream().use { output -> input.copyTo(output) }
+            }
+            val replacement = SQLiteDatabase.openDatabase(
+                temporary.absolutePath, null, SQLiteDatabase.OPEN_READONLY
+            )
+            val valid = try {
+                replacement.version == expectedVersion &&
+                    replacement.rawQuery("PRAGMA integrity_check", null).use { cursor ->
+                        cursor.moveToFirst() && cursor.getString(0) == "ok"
+                    }
+            } finally {
+                replacement.close()
+            }
+            if (!valid) {
+                temporary.delete()
+                throw IllegalStateException("Bundled Quran database failed version/integrity validation")
+            }
+            if (target.exists() && !target.delete()) {
+                temporary.delete()
+                throw IllegalStateException("Unable to replace outdated Quran database")
+            }
+            if (!temporary.renameTo(target)) {
+                temporary.delete()
+                throw IllegalStateException("Unable to install updated Quran database")
             }
         }
     }
