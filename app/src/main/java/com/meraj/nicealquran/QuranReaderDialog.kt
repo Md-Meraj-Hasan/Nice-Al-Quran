@@ -101,22 +101,22 @@ internal fun QuranReaderDialog(
         ayat.associate { item ->
             "ayah_${item.surah}_${item.ayah}" to InlineTextContent(
                 placeholder = Placeholder(
-                    width = 1.45.em,
-                    height = 1.45.em,
+                    width = 1.15.em,
+                    height = 1.15.em,
                     placeholderVerticalAlign = PlaceholderVerticalAlign.Center
                 )
             ) {
                 Box(
                     modifier = Modifier
-                        .size(22.dp)
+                        .fillMaxSize()
                         .border(1.dp, ayahMarkerColor, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         item.ayah.toString(),
-                        fontSize = 10.sp,
+                        fontSize = 9.sp,
                         color = ayahMarkerColor,
-                        lineHeight = 11.sp
+                        lineHeight = 10.sp
                     )
                 }
             }
@@ -128,7 +128,6 @@ internal fun QuranReaderDialog(
                 pushStringAnnotation(tag = "ayah", annotation = "${item.surah}:${item.ayah}")
                 append(item.arabic.trimEnd())
                 appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
-                append(" ")
                 pop()
             }
         }
@@ -319,7 +318,8 @@ internal fun QuranReaderDialog(
                                     fontSize = arabicSize.sp,
                                     lineHeight = (arabicSize * 1.85f).sp,
                                     textAlign = TextAlign.End,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl)
                                 )
                             }
                         } else {
@@ -343,11 +343,12 @@ internal fun QuranReaderDialog(
                                         fontSize = arabicSize.sp,
                                         lineHeight = (arabicSize * 1.85f).sp,
                                         textAlign = TextAlign.End,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl)
                                     )
                                     Text(
                                         item.translation,
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(top = 2.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
                                         fontSize = translationSize.sp,
                                         lineHeight = (translationSize * 1.45f).sp,
                                         textAlign = TextAlign.Start,
@@ -355,10 +356,10 @@ internal fun QuranReaderDialog(
                                             textDirection = if (language.startsWith("ur")) TextDirection.Rtl else TextDirection.ContentOrLtr
                                         )
                                     )
-                                    if (item.footnotes.isNotBlank()) {
+                                    {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.End,
+                                            horizontalArrangement = Arrangement.Start,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             IconButton(onClick = { selectedDescription = item }, modifier = Modifier.height(36.dp)) {
