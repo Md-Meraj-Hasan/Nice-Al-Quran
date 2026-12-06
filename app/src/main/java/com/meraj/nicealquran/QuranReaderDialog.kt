@@ -101,14 +101,14 @@ internal fun QuranReaderDialog(
         ayat.associate { item ->
             "ayah_${item.surah}_${item.ayah}" to InlineTextContent(
                 placeholder = Placeholder(
-                    width = 1.75.em,
-                    height = 1.75.em,
+                    width = 1.45.em,
+                    height = 1.45.em,
                     placeholderVerticalAlign = PlaceholderVerticalAlign.Center
                 )
             ) {
                 Box(
                     modifier = Modifier
-                        .size(24.dp)
+                        .size(22.dp)
                         .border(1.dp, ayahMarkerColor, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
@@ -126,8 +126,7 @@ internal fun QuranReaderDialog(
         buildAnnotatedString {
             ayat.forEach { item ->
                 pushStringAnnotation(tag = "ayah", annotation = "${item.surah}:${item.ayah}")
-                append(item.arabic)
-                append(" ")
+                append(item.arabic.trimEnd())
                 appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
                 append(" ")
                 pop()
@@ -336,8 +335,7 @@ internal fun QuranReaderDialog(
                                 ) {
                                     Text(
                                         text = buildAnnotatedString {
-                                            append(item.arabic)
-                                            append(" ")
+                                            append(item.arabic.trimEnd())
                                             appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
                                         },
                                         inlineContent = ayahInlineContent,
@@ -349,15 +347,15 @@ internal fun QuranReaderDialog(
                                     )
                                     Text(
                                         item.translation,
-                                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(top = 2.dp),
                                         fontSize = translationSize.sp,
                                         lineHeight = (translationSize * 1.45f).sp,
-                                        textAlign = if (language.startsWith("ur")) TextAlign.End else TextAlign.Start,
+                                        textAlign = TextAlign.Start,
                                         style = MaterialTheme.typography.bodyLarge.copy(
                                             textDirection = if (language.startsWith("ur")) TextDirection.Rtl else TextDirection.ContentOrLtr
                                         )
                                     )
-                                    if (descriptionVisible && item.footnotes.isNotBlank()) {
+                                    if (item.footnotes.isNotBlank()) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.End,
