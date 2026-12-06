@@ -24,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -59,6 +60,7 @@ internal fun QuranReaderDialog(
     var translationSize by remember { mutableFloatStateOf(18f) }
     var showTextSettings by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    val favouriteKeys = remember { mutableStateListOf<String>().apply { addAll(QuranBookmarkStore.all(context).map { it.key }) } }
 
     LaunchedEffect(surahNumber, paraNumber, selectedAyah, language) {
         loading = true
@@ -138,6 +140,17 @@ internal fun QuranReaderDialog(
                                     textAlign = TextAlign.End,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(onClick = {
+                                        val saved = QuranBookmarkStore.toggle(context, item.surah, item.ayah)
+                                        val key = "${item.surah}:${item.ayah}"
+                                        if (saved && key !in favouriteKeys) favouriteKeys.add(key)
+                                        if (!saved) favouriteKeys.remove(key)
+                                    }) {
+                                        Text(if ("${item.surah}:${item.ayah}" in favouriteKeys) "♥" else "♡",
+                                            fontSize = 23.sp, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
                                 if (showTranslation) {
                                     Text(
                                         item.translation,
@@ -145,7 +158,7 @@ internal fun QuranReaderDialog(
                                         fontSize = translationSize.sp,
                                         lineHeight = (translationSize * 1.45f).sp
                                     )
-                                    if (item.footnotes.isNotBlank()) {
+                                    if (descriptionVisible && item.footnotes.isNotBlank()) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.End,
