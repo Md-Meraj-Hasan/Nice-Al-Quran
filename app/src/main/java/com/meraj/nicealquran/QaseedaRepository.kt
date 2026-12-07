@@ -41,7 +41,15 @@ internal class QaseedaRepository(context: Context) {
                     "SELECT COUNT(*) FROM qaseedas WHERE title IS NOT NULL AND lyrics IS NOT NULL AND TRIM(lyrics) <> ''",
                     null
                 ).use { cursor -> cursor.moveToFirst() && cursor.getInt(0) == 10 }
-                integrityOk && tableOk && contentOk
+                val languageCountsOk = check.rawQuery(
+                    "SELECT COUNT(*) FROM qaseedas WHERE language='Urdu'",
+                    null
+                ).use { cursor -> cursor.moveToFirst() && cursor.getInt(0) == 1 } &&
+                    check.rawQuery(
+                        "SELECT COUNT(*) FROM qaseedas WHERE language='Roman Urdu'",
+                        null
+                    ).use { cursor -> cursor.moveToFirst() && cursor.getInt(0) == 9 }
+                integrityOk && tableOk && contentOk && languageCountsOk
             } finally {
                 check.close()
             }
