@@ -473,6 +473,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("MENU & TOOLS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("More", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 listOf(
+                    Triple("AlraTV", "PDF library • Dua-e-Saifi, Qaseeda, Deen-e-Ilahi and more", "AlraTV"),
                     Triple("Settings", "All reading, translation, display and audio preferences", "Settings"),
                     Triple("Dua-e-Saifi", "Arabic-only Dua-e-Saifi reading", "Dua-e-Saifi"),
                     Triple("Qaseeda", "9 Hinglish and 1 Urdu Qaseeda • offline reading", "Qaseeda"),
@@ -580,6 +581,9 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         }
                     }
                 }
+            }
+            "AlraTV" -> {
+                AlraTvPdfLibrary()
             }
             "Tools" -> {
                 Text("READING TOOLS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
@@ -698,7 +702,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
       NavigationBar {
         listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
           NavigationBarItem(
-            selected = activeSection == section || (section == "More" && activeSection in listOf("Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda")),
+            selected = activeSection == section || (section == "More" && activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda")),
             onClick = { activeSection = section },
             icon = { Text(when(section) { "Home" -> "⌂"; "Surah" -> "۞"; "Para" -> "▤"; "Favourites" -> "♡"; else -> "☰" }) },
             label = { Text(section) }
