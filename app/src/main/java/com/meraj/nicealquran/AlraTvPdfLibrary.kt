@@ -134,15 +134,17 @@ private fun AlraTvPdfDocument(assetPath: String) {
 private fun AlraTvPdfPage(renderer: PdfRenderer, pageIndex: Int) {
     val bitmap by produceState<Bitmap?>(initialValue = null, renderer, pageIndex) {
         value = withContext(Dispatchers.IO) {
-            val page = renderer.openPage(pageIndex)
-            try {
-                val width = 1200
-                val height = (width.toFloat() * page.height / page.width).toInt().coerceAtLeast(1)
-                Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
-                    page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            synchronized(renderer) {
+                val page = renderer.openPage(pageIndex)
+                try {
+                    val width = 1200
+                    val height = (width.toFloat() * page.height / page.width).toInt().coerceAtLeast(1)
+                    Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+                        page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    }
+                } finally {
+                    page.close()
                 }
-            } finally {
-                page.close()
             }
         }
     }
