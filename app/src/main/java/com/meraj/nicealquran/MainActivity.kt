@@ -91,6 +91,7 @@ private enum class TranslationLanguage(val label: String, val databaseKey: Strin
     URDU_JAWADI("Urdu — Syed Zeeshan Haider Jawadi", "ur_jawadi"),
     URDU_KARAMSHAH("Urdu — Peer Muhammad Karam Shah Al-Azhari (Zia-ul-Quran)", "ur_karamsh"),
     URDU_NAJAFI("Urdu — Muhammad Hussain Najafi", "ur_najafi"),
+    HINDI_ALRATV("Hindi — AlraTV (Quran-e-Maknoon)", "hi_alratv"),
     ENGLISH_ROWWAD("English — Rowwad Translation Center", "en"),
     ENGLISH_SAHIH("English — Saheeh International", "en_sahih"),
     ENGLISH_HILALI("English — Hilali & Khan", "en_hilali")
@@ -678,7 +679,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                                 }
                             }
                             Text(
-                                "English editions: Rowwad Translation Center, Saheeh International, and Hilali & Khan. Urdu editions: Muhammad Junagarhi (QuranEnc) and Fateh Muhammad Jalandhry (Tanzil). Tanzil translations are for non-commercial use; see source credits.",
+                                "Hindi editions: Azizul Haq Al-Omari and AlraTV (Quran-e-Maknoon; selected Surahs/Ayat). Urdu editions include Muhammad Junagarhi and other bundled editions. See source credits for details.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
