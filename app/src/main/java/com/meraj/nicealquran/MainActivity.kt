@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -37,6 +38,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -255,45 +257,109 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
 
         when (activeSection) {
             "Home" -> {
-                Card(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    verticalArrangement = Arrangement.SpaceEvenly,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF176B55))
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                "🌹 Gohar Shahi Marhaba 🌹",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                color = Color.White
+                            )
+                            Text("READ • LISTEN • REFLECT", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFE6A8))
+                        }
+                    }
                     Text(
-                        "🌹Gohar Shahi Marhaba🌹",
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+                        "Continue your Quran journey",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Card(
+                            modifier = Modifier.weight(1f).fillMaxSize().clickable { mode = ReadingMode.SURAH; activeSection = "Surah" },
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF176B55))
+                        ) {
+                            Column(
+                                Modifier.fillMaxSize().padding(16.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("۞", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFFE6A8))
+                                Text("114", style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                                Text("Surahs", fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("Read by Surah", style = MaterialTheme.typography.labelSmall, color = Color(0xFFE0F2E9))
+                            }
+                        }
+                        Card(
+                            modifier = Modifier.weight(1f).fillMaxSize().clickable { mode = ReadingMode.PARA; activeSection = "Para" },
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF315C9B))
+                        ) {
+                            Column(
+                                Modifier.fillMaxSize().padding(16.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("▤", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFFE6A8))
+                                Text("30", style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                                Text("Paras", fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("Read by Para", style = MaterialTheme.typography.labelSmall, color = Color(0xFFE3ECFF))
+                            }
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Card(
+                            modifier = Modifier.weight(1f).fillMaxSize().clickable { activeSection = "Favourites" },
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF9A4773))
+                        ) {
+                            Column(
+                                Modifier.fillMaxSize().padding(16.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("♡", style = MaterialTheme.typography.headlineLarge, color = Color.White)
+                                Text("Favourites", fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("Saved Ayat", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFE5F1))
+                            }
+                        }
+                        Card(
+                            modifier = Modifier.weight(1f).fillMaxSize().clickable { activeSection = "More" },
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFB47727))
+                        ) {
+                            Column(
+                                Modifier.fillMaxSize().padding(16.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("☷", style = MaterialTheme.typography.headlineLarge, color = Color.White)
+                                Text("More tools", fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("Audio • Settings • Dua", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFF1D6))
+                            }
+                        }
+                    }
+                    Text(
+                        "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+                        style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
-                }
-                Text("Continue your Quran journey", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text("YOUR QURAN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Card(Modifier.weight(1f).clickable { mode = ReadingMode.SURAH; activeSection = "Surah" }) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("114", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                            Text("Surahs", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                    Card(Modifier.weight(1f).clickable { mode = ReadingMode.PARA; activeSection = "Para" }) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("30", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                            Text("Paras", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Card(Modifier.weight(1f).clickable { activeSection = "Favourites" }) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text("♡", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-                            Text("Favourites", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                    Card(Modifier.weight(1f).clickable { activeSection = "More" }) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text("☷", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-                            Text("More tools", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
                 }
             }
             "Surah" -> {
