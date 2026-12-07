@@ -97,3 +97,17 @@ The resulting database is bundled in the APK under `assets/quran-content/`. No Q
 - Source listing and terms: https://tanzil.net/trans/
 - Preserve the original translation unchanged and show translator/source attribution with a link to Tanzil translations.
 - CI import validates all 6,236 ayat and exact Surah/Ayah mapping against the existing Uthmani Arabic.
+
+
+## Additional Hindi-script edition — AlraTV Quran-e-Maknoon
+
+| Language | Edition | App database key | Coverage |
+|---|---|---|---|
+| Hindi (Devanagari script) | AlraTV — Quran-e-Maknoon | `hi_alratv` | 91 source entries across 51 Surahs; 89 unique ayah keys after safe duplicate handling |
+
+- User-provided source files are kept under `app/src/main/assets/quran-content/alratv/`: the CSV, SQLite database and SQL dump.
+- The build validates SQLite integrity and requires all three source copies to match exactly before importing.
+- The source's 12 combined-ayah references are retained in row footnotes and shown at the first ayah of each combined reference; translation text is not split or rewritten.
+- The identical duplicate for 87:14 is deduplicated. The two different 33:33 source entries are both retained in source order in one displayed translation entry, with a note explaining the merge.
+- This is Hindi in Devanagari script, not Urdu in Arabic script.
+- Attribution identifies AlraTV and the Quran-e-Maknoon dataset. Confirm redistribution permission and any required credit with the source owner before public release; no licence statement was included in the supplied files.
