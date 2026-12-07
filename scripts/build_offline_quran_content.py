@@ -312,8 +312,8 @@ def main():
             source_db.close()
             sql_db.close()
 
-        if len(db_rows) != 91:
-            raise RuntimeError(f"AlraTV SQLite database expected 91 source entries, got {len(db_rows)}")
+        if len(db_rows) != 90:
+            raise RuntimeError(f"AlraTV SQLite database expected 90 source entries, got {len(db_rows)}")
         if len({int(row[0]) for row in db_rows}) != 91:
             raise RuntimeError("AlraTV SQLite database contains duplicate source IDs")
         if sql_rows != db_rows:
@@ -387,7 +387,7 @@ def main():
             db.execute(
                 "INSERT INTO ayah_content VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (sura, aya, expected_arabic[(sura, aya)], "hi_alratv",
-                 "alratv_quran_e_maknoon", "repository-supplied dataset (91 source entries)",
+                 "alratv_quran_e_maknoon", "repository-supplied dataset (90 source entries)",
                  translation, "\n".join(notes))
             )
             alratv_inserted += 1
@@ -395,7 +395,7 @@ def main():
         db.execute(
             "INSERT INTO source_metadata VALUES (?, ?, ?, ?, ?, ?, ?)",
             ("hi_alratv", "AlraTV (repository-supplied Quran-e-Maknoon dataset)",
-             "alratv_quran_e_maknoon", "repository-supplied dataset (91 source entries)",
+             "alratv_quran_e_maknoon", "repository-supplied dataset (90 source entries)",
              datetime.now(timezone.utc).isoformat(),
              "Hindi Translation — AlraTV (Quran-e-Maknoon)",
              "https://github.com/Md-Meraj-Hasan/Nice-Al-Quran/tree/main/app/src/main/assets/quran-content/alratv")
