@@ -251,74 +251,69 @@ internal fun QuranReaderDialog(
                 when {
                     loading -> Text("Loading offline ayat…", modifier = Modifier.padding(20.dp))
                     loadError != null -> Text(loadError!!, modifier = Modifier.padding(20.dp))
-                    else -> LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        // Keep each Ayah as its own lazy item. A single giant Text for an entire
-                        // Para forces Compose to relayout thousands of glyphs while scrolling.
-                        items(
-                            items = ayat,
-                            key = { "${it.surah}:${it.ayah}" },
-                            contentType = { "ayah" }
-                        ) { item ->
-                            val inlineAyahContent = remember(item.surah, item.ayah, ayahMarkerColor, arabicSize) {
-                                mapOf(
-                                    "ayah_${item.surah}_${item.ayah}" to InlineTextContent(
-                                        placeholder = Placeholder(
-                                            width = 1.22.em,
-                                            height = 1.22.em,
-                                            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
-                                        )
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxSize()
-                                                .border(1.dp, ayahMarkerColor, CircleShape),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text(
-                                                item.ayah.toString(),
-                                                fontSize = (arabicSize * 0.52f).sp,
-                                                color = ayahMarkerColor,
-                                                lineHeight = (arabicSize * 0.56f).sp,
-                                                maxLines = 1
+                    else -> if (showTranslation) {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            items(
+                                items = ayat,
+                                key = { "${it.surah}:${it.ayah}" },
+                                contentType = { "translated-ayah" }
+                            ) { item ->
+                                val inlineAyahContent = remember(item.surah, item.ayah, ayahMarkerColor, arabicSize) {
+                                    mapOf(
+                                        "ayah_${item.surah}_${item.ayah}" to InlineTextContent(
+                                            placeholder = Placeholder(
+                                                width = 0.86.em,
+                                                height = 0.86.em,
+                                                placeholderVerticalAlign = PlaceholderVerticalAlign.Center
                                             )
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .border(0.8.dp, ayahMarkerColor, CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    item.ayah.toString(),
+                                                    fontSize = (arabicSize * 0.34f).sp,
+                                                    color = ayahMarkerColor,
+                                                    lineHeight = (arabicSize * 0.38f).sp,
+                                                    maxLines = 1
+                                                )
+                                            }
                                         }
-                                    }
-                                )
-                            }
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 2.dp)
-                                    .combinedClickable(
-                                        onClick = {},
-                                        onLongClick = { selectedBookmarkAyah = item }
-                                    ),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                Text(
-                                    text = buildAnnotatedString {
-                                        // Explicit RTL marks keep the Arabic run and its trailing
-                                        // ayah-number badge in right-to-left visual order.
-                                        append("\u200F")
-                                        append(item.arabic.trimEnd())
-                                        append("\u200F")
-                                        appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
-                                        append("\u200F")
-                                    },
-                                    inlineContent = inlineAyahContent,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    fontSize = arabicSize.sp,
-                                    lineHeight = (arabicSize * 1.85f).sp,
-                                    // Physical right alignment is intentional for Arabic on every device locale.
-                                    textAlign = TextAlign.Right,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl)
-                                )
-                                if (showTranslation) {
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 2.dp)
+                                        .combinedClickable(
+                                            onClick = {},
+                                            onLongClick = { selectedBookmarkAyah = item }
+                                        ),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = buildAnnotatedString {
+                                            append("\\u200F")
+                                            append(item.arabic.trimEnd())
+                                            append("\\u200F")
+                                            appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
+                                            append("\\u200F")
+                                        },
+                                        inlineContent = inlineAyahContent,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        fontSize = arabicSize.sp,
+                                        lineHeight = (arabicSize * 1.85f).sp,
+                                        textAlign = TextAlign.Right,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl)
+                                    )
                                     Text(
                                         item.translation,
                                         modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
@@ -344,6 +339,78 @@ internal fun QuranReaderDialog(
                                         }
                                     }
                                 }
+                                androidx.compose.material3.HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                    thickness = 0.6.dp,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f)
+                                )
+                            }
+                        }
+                    } else {
+                        // Arabic-only continuous reading: all Ayat are one flowing paragraph.
+                        // The Text wraps naturally at the screen edge; no per-Ayah line breaks.
+                        val inlineAyahContent = remember(ayat, ayahMarkerColor, arabicSize) {
+                            ayat.associate { item ->
+                                "ayah_${item.surah}_${item.ayah}" to InlineTextContent(
+                                    placeholder = Placeholder(
+                                        width = 0.86.em,
+                                        height = 0.86.em,
+                                        placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+                                    )
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .border(0.8.dp, ayahMarkerColor, CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            item.ayah.toString(),
+                                            fontSize = (arabicSize * 0.34f).sp,
+                                            color = ayahMarkerColor,
+                                            lineHeight = (arabicSize * 0.38f).sp,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        val continuousArabic = remember(ayat) {
+                            buildAnnotatedString {
+                                ayat.forEach { item ->
+                                    append("\\u200F")
+                                    append(item.arabic.trimEnd())
+                                    append("\\u200F")
+                                    appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
+                                    append(" ")
+                                }
+                            }
+                        }
+                        androidx.compose.foundation.lazy.LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp)
+                        ) {
+                            item(key = "continuous-arabic-paragraph", contentType = "arabic-paragraph") {
+                                Text(
+                                    text = continuousArabic,
+                                    inlineContent = inlineAyahContent,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .combinedClickable(
+                                            onClick = {},
+                                            onLongClick = {
+                                                ayat.getOrNull(listState.firstVisibleItemIndex)?.let {
+                                                    selectedBookmarkAyah = it
+                                                }
+                                            }
+                                        )
+                                        .padding(vertical = 4.dp),
+                                    fontSize = arabicSize.sp,
+                                    lineHeight = (arabicSize * 1.85f).sp,
+                                    textAlign = TextAlign.Right,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl)
+                                )
                             }
                         }
                     }
