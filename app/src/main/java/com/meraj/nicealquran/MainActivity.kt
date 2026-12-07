@@ -240,7 +240,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
 
     Column(modifier = Modifier.fillMaxSize()) {
       Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 18.dp, vertical = if (activeSection == "Qaseeda") 2.dp else 14.dp),
+        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para" || activeSection == "AlraTV") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 18.dp, vertical = if (activeSection == "Qaseeda") 2.dp else 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
       ) {
         if (activeSection != "Qaseeda") Card(modifier = Modifier.fillMaxWidth()) {
