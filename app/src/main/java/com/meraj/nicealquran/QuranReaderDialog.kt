@@ -459,37 +459,6 @@ internal fun QuranReaderDialog(
                                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Rtl)
                                 )
                             }
-                            // Keep ayah-wise audio controls available even when translations are hidden.
-                            items(
-                                items = ayat,
-                                key = { "audio-${it.surah}-${it.ayah}" },
-                                contentType = { "ayah-audio-controls" }
-                            ) { item ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 1.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Start
-                                ) {
-                                    Text(
-                                        "Ayah ${item.ayah}",
-                                        modifier = Modifier.padding(end = 8.dp),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    IconButton(
-                                        onClick = { QuranAudioDownloads.playAyah(context, item.surah, item.ayah) },
-                                        modifier = Modifier.size(34.dp)
-                                    ) {
-                                        Text("▶", fontSize = 15.sp, color = MaterialTheme.colorScheme.primary)
-                                    }
-                                    IconButton(
-                                        onClick = { QuranAudioDownloads.enqueueAyah(context, item.surah, item.ayah) },
-                                        modifier = Modifier.size(34.dp)
-                                    ) {
-                                        Text("↓", fontSize = 18.sp, color = MaterialTheme.colorScheme.primary)
-                                    }
-                                }
-                            }
                         }
                     }
                 }
