@@ -199,6 +199,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var qaseedaError by remember { mutableStateOf<String?>(null) }
     var selectedQaseeda by remember { mutableStateOf<Qaseeda?>(null) }
     var qaseedaFontSize by remember { mutableStateOf(25f) }
+    var showQaseedaTextSettings by remember { mutableStateOf(false) }
     var audioRefresh by remember { mutableIntStateOf(0) }
     var favouriteRefresh by remember { mutableIntStateOf(0) }
     var showSavedTranslation by remember {
@@ -236,10 +237,10 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
 
     Column(modifier = Modifier.fillMaxSize()) {
       Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 18.dp, vertical = 14.dp),
+        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 18.dp, vertical = if (activeSection == "Qaseeda") 2.dp else 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
       ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        if (activeSection != "Qaseeda") Card(modifier = Modifier.fillMaxWidth()) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -254,7 +255,14 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
 
         when (activeSection) {
             "Home" -> {
-                Text("ASSALAMU ALAIKUM", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "🌹Gohar Shahi Marhaba🌹",
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    color = MaterialTheme.colorScheme.primary
+                )
                 Text("Continue your Quran journey", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Card(modifier = Modifier.fillMaxWidth().clickable { activeSection = "Surah" }) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -424,9 +432,30 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 }
             }
             "Qaseeda" -> {
-                Text("POETRY • OFFLINE READING", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        selectedQaseeda?.title ?: "Qaseeda",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = {
+                            selectedQaseeda = null
+                            showQaseedaTextSettings = false
+                        }) { Text("☷") }
+                        TextButton(onClick = { onDarkModeChange(!isDark) }) {
+                            Text(if (isDark) "☀" else "☾", color = MaterialTheme.colorScheme.primary)
+                        }
+                        TextButton(onClick = { showQaseedaTextSettings = !showQaseedaTextSettings }) { Text("Aa") }
+                    }
+                }
                 if (selectedQaseeda == null) {
-                    Text("Qaseeda", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("9 Hinglish Qaseede • 1 Urdu-lipi Qaseeda", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     when {
                         qaseedaError != null -> Text(qaseedaError!!)
@@ -445,18 +474,22 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     }
                 } else {
                     val current = selectedQaseeda!!
-                    TextButton(onClick = { selectedQaseeda = null }) { Text("← All Qaseedas") }
-                    Text(current.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text(current.writer, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Text size", style = MaterialTheme.typography.labelMedium)
-                        Text("${qaseedaFontSize.toInt()} sp", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    if (current.writer.isNotBlank()) Text(current.writer, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (showQaseedaTextSettings) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Text size", style = MaterialTheme.typography.labelMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = { qaseedaFontSize = (qaseedaFontSize - 1f).coerceAtLeast(18f) }) { Text("A−") }
+                                Text("${qaseedaFontSize.toInt()} sp", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                TextButton(onClick = { qaseedaFontSize = (qaseedaFontSize + 1f).coerceAtMost(36f) }) { Text("A+") }
+                            }
+                        }
+                        androidx.compose.material3.Slider(
+                            value = qaseedaFontSize,
+                            onValueChange = { qaseedaFontSize = it },
+                            valueRange = 18f..36f
+                        )
                     }
-                    androidx.compose.material3.Slider(
-                        value = qaseedaFontSize,
-                        onValueChange = { qaseedaFontSize = it },
-                        valueRange = 18f..36f
-                    )
                     Text(
                         current.lyrics,
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp),
