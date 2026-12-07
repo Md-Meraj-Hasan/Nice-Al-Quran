@@ -110,7 +110,7 @@ internal class QuranContentRepository(context: Context) {
                     result += QuranAyah(
                         surah = cursor.getInt(0),
                         ayah = cursor.getInt(1),
-                        arabic = cursor.getString(2).replace("\u06DE", ""),
+                        arabic = cursor.getString(2),
                         translation = cursor.getString(3),
                         footnotes = cursor.getString(4)
                     )
@@ -187,7 +187,7 @@ internal class QuranContentRepository(context: Context) {
                     result += QuranAyah(
                         surah = cursor.getInt(0),
                         ayah = cursor.getInt(1),
-                        arabic = cursor.getString(2).replace("\u06DE", ""),
+                        arabic = cursor.getString(2),
                         translation = cursor.getString(3),
                         footnotes = cursor.getString(4)
                     )
