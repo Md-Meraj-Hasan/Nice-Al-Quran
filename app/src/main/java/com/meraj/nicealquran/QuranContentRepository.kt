@@ -30,7 +30,7 @@ internal data class QuranDescription(
 /** Reads the build-time generated offline Quran dataset from the APK; never uses network access. */
 internal class QuranContentRepository(context: Context) {
     private val databaseFile: File = File(context.filesDir, "quran-content.sqlite").also { target ->
-        val expectedVersion = 2
+        val expectedVersion = 3
         val installedVersion = if (target.isFile && target.length() > 0L) {
             try {
                 val existing = SQLiteDatabase.openDatabase(
