@@ -16,7 +16,8 @@ internal data class QuranTranslation(
     val language: String,
     val title: String,
     val translation: String,
-    val source: String
+    val source: String,
+    val footnotes: String
 )
 
 internal data class QuranDescription(
@@ -165,7 +166,7 @@ internal class QuranContentRepository(context: Context) {
         try {
             val sql = """
                 SELECT a.language, COALESCE(m.title, a.translation_key),
-                       a.translation, COALESCE(m.source, '')
+                       a.translation, COALESCE(m.source, ''), a.footnotes
                 FROM ayah_content a
                 LEFT JOIN source_metadata m ON m.language = a.language
                 WHERE a.sura = ? AND a.aya = ?
@@ -178,7 +179,8 @@ internal class QuranContentRepository(context: Context) {
                         language = cursor.getString(0),
                         title = cursor.getString(1),
                         translation = cursor.getString(2),
-                        source = cursor.getString(3)
+                        source = cursor.getString(3),
+                        footnotes = cursor.getString(4)
                     )
                 }
                 return result
