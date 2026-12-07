@@ -423,7 +423,7 @@ def main():
             raise RuntimeError(f"Arabic Uthmani set incomplete: {len(expected_arabic)}")
         db.execute("CREATE INDEX idx_ayah_sura ON ayah_content(sura, aya)")
         db.execute("CREATE INDEX idx_ayah_language ON ayah_content(language, sura, aya)")
-        db.execute("PRAGMA user_version=2")
+        db.execute("PRAGMA user_version=3")
         db.commit()
         integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
         if integrity != "ok":
