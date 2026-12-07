@@ -41,7 +41,16 @@ class QuranAudioService : Service() {
                     setAudioAttributes(AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-                    setDataSource(this@QuranAudioService, Uri.parse(path))
+                    val audioUri = Uri.parse(path)
+                    // File URIs should be opened by their absolute path. This avoids
+                    // ContentResolver/DownloadManager URI lookup failures for app-owned files.
+                    if (audioUri.scheme == "file") {
+                        val localPath = audioUri.path
+                            ?: throw IllegalArgumentException("Downloaded audio file path is empty")
+                        setDataSource(localPath)
+                    } else {
+                        setDataSource(this@QuranAudioService, audioUri)
+                    }
                     setOnCompletionListener {
                         it.release()
                         player = null
@@ -56,7 +65,14 @@ class QuranAudioService : Service() {
                         true
                     }
                     setOnPreparedListener { it.start() }
-                    prepareAsync()
+                    try {
+                        prepareAsync()
+                    } catch (error: Exception) {
+                        release()
+                        player = null
+                        stopForeground(STOP_FOREGROUND_REMOVE)
+                        stopSelf()
+                    }
                 }
             }
         }
