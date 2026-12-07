@@ -73,7 +73,11 @@ internal fun QuranReaderDialog(
     var loadError by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     var showTranslation by remember { mutableStateOf(translationVisible) }
-    var selectedDescription by remember { mutableStateOf<QuranAyah?>(null) }
+    var showAllDescriptions by remember { mutableStateOf(false) }
+    var allDescriptions by remember { mutableStateOf<List<QuranDescription>>(emptyList()) }
+    var allDescriptionsLoading by remember { mutableStateOf(false) }
+    var allDescriptionsError by remember { mutableStateOf<String?>(null) }
+    var allDescriptionsAyah by remember { mutableStateOf<QuranAyah?>(null) }
     var selectedBookmarkAyah by remember { mutableStateOf<QuranAyah?>(null) }
     var showAllTranslations by remember { mutableStateOf(false) }
     var allTranslations by remember { mutableStateOf<List<QuranTranslation>>(emptyList()) }
@@ -135,6 +139,28 @@ internal fun QuranReaderDialog(
                 allTranslationsError = "All translations load nahi ho sake. Offline database check karein."
             } finally {
                 allTranslationsLoading = false
+            }
+        }
+    }
+
+
+    LaunchedEffect(showAllDescriptions, allDescriptionsAyah?.surah, allDescriptionsAyah?.ayah) {
+        val target = allDescriptionsAyah
+        if (showAllDescriptions && target != null) {
+            allDescriptionsLoading = true
+            allDescriptionsError = null
+            try {
+                allDescriptions = withContext(Dispatchers.IO) {
+                    QuranContentRepository(context).loadAllDescriptions(target.surah, target.ayah)
+                }
+                if (allDescriptions.isEmpty()) {
+                    allDescriptionsError = "Is Ayah ke liye kisi bundled translator ka description/footnote available nahi hai."
+                }
+            } catch (error: Exception) {
+                allDescriptions = emptyList()
+                allDescriptionsError = "All descriptions load nahi ho sake. Offline database check karein."
+            } finally {
+                allDescriptionsLoading = false
             }
         }
     }
@@ -331,7 +357,13 @@ internal fun QuranReaderDialog(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             IconButton(
-                                                onClick = { selectedDescription = item },
+                                                onClick = {
+                                                    allDescriptionsAyah = item
+                                                    allDescriptions = emptyList()
+                                                    allDescriptionsError = null
+                                                    allDescriptionsLoading = true
+                                                    showAllDescriptions = true
+                                                },
                                                 modifier = Modifier.height(36.dp)
                                             ) {
                                                 Text("ⓘ", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
@@ -436,25 +468,75 @@ internal fun QuranReaderDialog(
         )
     }
 
-    selectedDescription?.let { item ->
+
+    if (showAllDescriptions) {
+        val target = allDescriptionsAyah
         AlertDialog(
-            onDismissRequest = { selectedDescription = null },
-            title = { Text("Description • Ayah ${item.ayah}") },
+            onDismissRequest = { showAllDescriptions = false },
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("All descriptions", fontWeight = FontWeight.Bold)
+                    if (target != null) {
+                        Text(
+                            "Surah ${target.surah} • Ayah ${target.ayah}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            },
             text = {
-                Text(
-                    item.footnotes.ifBlank {
-                        when {
-                            language.startsWith("ur") -> "اس آیت کے منتخب اردو ترجمے کے ماخذ میں اردو تشریح یا حاشیہ شامل نہیں ہے۔"
-                            language.startsWith("hi") -> "इस आयत के चुने हुए हिंदी अनुवाद के स्रोत में विवरण उपलब्ध नहीं है।"
-                            else -> "No description or footnote is available in the selected source for this Ayah."
+                when {
+                    allDescriptionsLoading -> Text("Loading all offline descriptions…")
+                    allDescriptionsError != null -> Text(allDescriptionsError!!)
+                    else -> Column(
+                        modifier = Modifier.fillMaxWidth().height(430.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        target?.let {
+                            Text(
+                                it.arabic,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.End,
+                                fontSize = 25.sp,
+                                lineHeight = 42.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
-                    },
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 29.sp),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                        Text(
+                            "${allDescriptions.size} available descriptions",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        allDescriptions.forEachIndexed { index, description ->
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(
+                                    "${index + 1}. ${description.title}",
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    description.description,
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 27.sp),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                if (description.source.isNotBlank()) {
+                                    Text(
+                                        description.source,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (index != allDescriptions.lastIndex) {
+                                androidx.compose.material3.HorizontalDivider()
+                            }
+                        }
+                    }
+                }
             },
             confirmButton = {
-                TextButton(onClick = { selectedDescription = null }) { Text("Close") }
+                TextButton(onClick = { showAllDescriptions = false }) { Text("Close") }
             }
         )
     }
