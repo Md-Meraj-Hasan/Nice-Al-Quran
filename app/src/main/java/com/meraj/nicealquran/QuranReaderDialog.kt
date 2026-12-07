@@ -623,6 +623,13 @@ internal fun QuranReaderDialog(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
+                                if (translation.footnotes.isNotBlank()) {
+                                    Text(
+                                        translation.footnotes,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                             if (index != allTranslations.lastIndex) {
                                 androidx.compose.material3.HorizontalDivider()
