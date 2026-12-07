@@ -462,7 +462,7 @@ internal fun QuranReaderDialog(
                             // Keep ayah-wise audio controls available even when translations are hidden.
                             items(
                                 items = ayat,
-                                key = { "audio-\${it.surah}-\${it.ayah}" },
+                                key = { "audio-${it.surah}-${it.ayah}" },
                                 contentType = { "ayah-audio-controls" }
                             ) { item ->
                                 Row(
@@ -471,7 +471,7 @@ internal fun QuranReaderDialog(
                                     horizontalArrangement = Arrangement.Start
                                 ) {
                                     Text(
-                                        "Ayah \${item.ayah}",
+                                        "Ayah ${item.ayah}",
                                         modifier = Modifier.padding(end = 8.dp),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
