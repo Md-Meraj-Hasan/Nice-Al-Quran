@@ -385,6 +385,16 @@ internal fun QuranReaderDialog(
                                         ) {
                                             Text("↓", fontSize = 18.sp, color = MaterialTheme.colorScheme.primary)
                                         }
+                                        IconButton(
+                                            onClick = {
+                                                allTranslationAyahInput = item.ayah.toString()
+                                                allTranslationAyahPickerError = null
+                                                showAllTranslationAyahPicker = true
+                                            },
+                                            modifier = Modifier.size(34.dp)
+                                        ) {
+                                            Text("文", fontSize = 19.sp, color = MaterialTheme.colorScheme.primary)
+                                        }
                                         if (descriptionVisible) {
                                             IconButton(
                                                 onClick = {
