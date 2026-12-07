@@ -3,6 +3,7 @@ package com.meraj.nicealquran
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import android.util.Xml
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,12 +29,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.xmlpull.v1.XmlPullParser
 import java.io.File
+import java.util.zip.ZipFile
 
 private data class AlraTvCategory(val folder: String, val title: String)
+private data class AlraTvDocument(val assetPath: String, val title: String, val isPdf: Boolean)
 
 @Composable
 internal fun AlraTvPdfLibrary() {
@@ -47,24 +52,24 @@ internal fun AlraTvPdfLibrary() {
         )
     }
     var selectedCategory by remember { mutableStateOf<AlraTvCategory?>(null) }
-    var selectedPdf by remember { mutableStateOf<String?>(null) }
+    var selectedDocument by remember { mutableStateOf<AlraTvDocument?>(null) }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (selectedPdf != null) {
+        if (selectedDocument != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("‹  All PDFs", modifier = Modifier.clickable { selectedPdf = null }.padding(8.dp), color = MaterialTheme.colorScheme.primary)
-                Text(File(selectedPdf!!).name, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text("‹  All documents", modifier = Modifier.clickable { selectedDocument = null }.padding(8.dp), color = MaterialTheme.colorScheme.primary)
+                Text(selectedDocument!!.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
-            AlraTvPdfDocument(assetPath = selectedPdf!!)
+            if (selectedDocument!!.isPdf) AlraTvPdfDocument(assetPath = selectedDocument!!.assetPath)
+            else AlraTvDocxDocument(assetPath = selectedDocument!!.assetPath)
         } else if (selectedCategory != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("‹  AlraTV", modifier = Modifier.clickable { selectedCategory = null }.padding(8.dp), color = MaterialTheme.colorScheme.primary)
                 Text(selectedCategory!!.title, fontWeight = FontWeight.Bold)
             }
-            val paths = remember(selectedCategory) {
-                context.assets.list("ALRATV")
-                    .orEmpty()
-                    .filter { it.endsWith(".pdf", ignoreCase = true) }
+            val documents = remember(selectedCategory) {
+                context.assets.list("ALRATV").orEmpty()
+                    .filter { it.endsWith(".pdf", true) || it.endsWith(".docx", true) }
                     .filter { fileName ->
                         val name = fileName.lowercase()
                         when (selectedCategory!!.folder) {
@@ -75,33 +80,107 @@ internal fun AlraTvPdfLibrary() {
                         }
                     }
                     .sortedBy { it.lowercase() }
-                    .map { "ALRATV/$it" }
+                    .map { name -> AlraTvDocument("ALRATV/" + name, File(name).nameWithoutExtension, name.endsWith(".pdf", true)) }
             }
-            if (paths.isEmpty()) {
-                Text("Is folder mein abhi PDF nahi hai. GitHub par is category ke folder mein PDF upload karein.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Upload PDFs to: app/src/main/assets/ALRATV/", style = MaterialTheme.typography.bodySmall)
+            if (documents.isEmpty()) {
+                Text("Is category mein abhi PDF ya DOCX file nahi hai.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Upload location: app/src/main/assets/ALRATV/", style = MaterialTheme.typography.bodySmall)
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(paths) { path ->
-                        Card(Modifier.fillMaxWidth().clickable { selectedPdf = path }) {
-                            Text("▤  ${File(path).nameWithoutExtension}", Modifier.padding(16.dp), fontWeight = FontWeight.SemiBold)
+                    items(documents) { document ->
+                        Card(Modifier.fillMaxWidth().clickable { selectedDocument = document }) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(document.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                Text(if (document.isPdf) "PDF" else "DOCX", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
             }
         } else {
-            Text("ALRATV • PDF LIBRARY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("ALRATV • BOOK LIBRARY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Text("AlraTV", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Islamic books and collections • Offline PDF reading", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Islamic books • Offline PDF and Word reading", color = MaterialTheme.colorScheme.onSurfaceVariant)
             categories.forEach { category ->
                 Card(Modifier.fillMaxWidth().clickable { selectedCategory = category }) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(category.title, fontWeight = FontWeight.Bold)
-                        Text("Open PDF collection  ›", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Open document collection  ›", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AlraTvDocxDocument(assetPath: String) {
+    val context = LocalContext.current
+    var paragraphs by remember(assetPath) { mutableStateOf<List<String>>(emptyList()) }
+    var error by remember(assetPath) { mutableStateOf<String?>(null) }
+    var loading by remember(assetPath) { mutableStateOf(true) }
+
+    LaunchedEffect(assetPath) {
+        loading = true
+        val result = withContext(Dispatchers.IO) {
+            runCatching {
+                val target = File(context.cacheDir, "alratv_" + assetPath.hashCode() + ".docx")
+                context.assets.open(assetPath).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+                readDocxParagraphs(target)
+            }
+        }
+        result.onSuccess { paragraphs = it }.onFailure { error = it.message ?: "DOCX document open nahi ho saka." }
+        loading = false
+    }
+
+    when {
+        loading -> Text("Word document open ho raha hai…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        error != null -> Text(error!!)
+        paragraphs.isEmpty() -> Text("Is DOCX file mein readable text nahi mila.")
+        else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(paragraphs) { paragraph ->
+                Text(
+                    text = paragraph,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 3.dp),
+                    style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.ContentOrRtl)
+                )
+            }
+        }
+    }
+}
+
+private fun readDocxParagraphs(file: File): List<String> {
+    ZipFile(file).use { zip ->
+        val entry = zip.getEntry("word/document.xml") ?: error("DOCX ke andar document.xml nahi mili.")
+        val parser = Xml.newPullParser().apply {
+            setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
+            setInput(zip.getInputStream(entry), "UTF-8")
+        }
+        val paragraphs = mutableListOf<String>()
+        val current = StringBuilder()
+        var insideText = false
+        var event = parser.eventType
+        while (event != XmlPullParser.END_DOCUMENT) {
+            when (event) {
+                XmlPullParser.START_TAG -> when (parser.name) {
+                    "p" -> current.setLength(0)
+                    "t" -> insideText = true
+                    "tab" -> current.append('\t')
+                    "br", "cr" -> current.append('\n')
+                }
+                XmlPullParser.TEXT -> if (insideText) current.append(parser.text)
+                XmlPullParser.END_TAG -> when (parser.name) {
+                    "t" -> insideText = false
+                    "p" -> {
+                        val line = current.toString().trim()
+                        if (line.isNotEmpty()) paragraphs += line
+                        current.setLength(0)
+                    }
+                }
+            }
+            event = parser.next()
+        }
+        return paragraphs
     }
 }
 
@@ -114,7 +193,7 @@ private fun AlraTvPdfDocument(assetPath: String) {
     LaunchedEffect(assetPath) {
         val result = withContext(Dispatchers.IO) {
             runCatching {
-                val target = File(context.cacheDir, "alratv_${assetPath.hashCode()}.pdf")
+                val target = File(context.cacheDir, "alratv_" + assetPath.hashCode() + ".pdf")
                 context.assets.open(assetPath).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
                 val descriptor = ParcelFileDescriptor.open(target, ParcelFileDescriptor.MODE_READ_ONLY)
                 PdfRenderer(descriptor)
@@ -122,19 +201,15 @@ private fun AlraTvPdfDocument(assetPath: String) {
         }
         result.onSuccess { renderer = it }.onFailure { error = it.message ?: "PDF open nahi ho saka." }
     }
-    DisposableEffect(renderer) {
-        onDispose { renderer?.close() }
-    }
+    DisposableEffect(renderer) { onDispose { renderer?.close() } }
 
     when {
         error != null -> Text(error!!)
         renderer == null -> Text("PDF open ho raha hai…", color = MaterialTheme.colorScheme.onSurfaceVariant)
         else -> {
-            Text("${renderer!!.pageCount} pages", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text(renderer!!.pageCount.toString() + " pages", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(renderer!!.pageCount) { index ->
-                    AlraTvPdfPage(renderer = renderer!!, pageIndex = index)
-                }
+                items(renderer!!.pageCount) { index -> AlraTvPdfPage(renderer = renderer!!, pageIndex = index) }
             }
         }
     }
@@ -152,11 +227,9 @@ private fun AlraTvPdfPage(renderer: PdfRenderer, pageIndex: Int) {
                     Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
                         page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                     }
-                } finally {
-                    page.close()
-                }
+                } finally { page.close() }
             }
         }
     }
-    bitmap?.let { Image(bitmap = it.asImageBitmap(), contentDescription = "PDF page ${pageIndex + 1}", modifier = Modifier.fillMaxWidth()) }
+    bitmap?.let { Image(bitmap = it.asImageBitmap(), contentDescription = "PDF page " + (pageIndex + 1), modifier = Modifier.fillMaxWidth()) }
 }
