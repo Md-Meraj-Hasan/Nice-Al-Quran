@@ -62,14 +62,24 @@ internal fun AlraTvPdfLibrary() {
                 Text(selectedCategory!!.title, fontWeight = FontWeight.Bold)
             }
             val paths = remember(selectedCategory) {
-                context.assets.list("alratv/${selectedCategory!!.folder}")
-                    .orEmpty().filter { it.endsWith(".pdf", ignoreCase = true) }
+                context.assets.list("ALRATV")
+                    .orEmpty()
+                    .filter { it.endsWith(".pdf", ignoreCase = true) }
+                    .filter { fileName ->
+                        val name = fileName.lowercase()
+                        when (selectedCategory!!.folder) {
+                            "dua-e-saifi" -> name.contains("dua") || name.contains("saifi")
+                            "qaseeda" -> name.contains("qaseeda") || name.contains("qasida")
+                            "deen-e-ilahi" -> name.contains("deen") || name.contains("ilahi")
+                            else -> !(name.contains("dua") || name.contains("saifi") || name.contains("qaseeda") || name.contains("qasida") || name.contains("deen") || name.contains("ilahi"))
+                        }
+                    }
                     .sortedBy { it.lowercase() }
-                    .map { "alratv/${selectedCategory!!.folder}/$it" }
+                    .map { "ALRATV/$it" }
             }
             if (paths.isEmpty()) {
                 Text("Is folder mein abhi PDF nahi hai. GitHub par is category ke folder mein PDF upload karein.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Folder: app/src/main/assets/alratv/${selectedCategory!!.folder}/", style = MaterialTheme.typography.bodySmall)
+                Text("Upload PDFs to: app/src/main/assets/ALRATV/", style = MaterialTheme.typography.bodySmall)
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(paths) { path ->
