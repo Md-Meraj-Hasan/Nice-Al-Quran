@@ -37,42 +37,42 @@ class QuranAudioService : Service() {
                 val path = intent.getStringExtra(EXTRA_PATH) ?: return START_NOT_STICKY
                 startForeground(41, buildNotification())
                 player?.release()
-                player = MediaPlayer().apply {
-                    setAudioAttributes(AudioAttributes.Builder()
+                player = null
+                try {
+                    val mediaPlayer = MediaPlayer()
+                    player = mediaPlayer
+                    mediaPlayer.setAudioAttributes(AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                     val audioUri = Uri.parse(path)
-                    // File URIs should be opened by their absolute path. This avoids
-                    // ContentResolver/DownloadManager URI lookup failures for app-owned files.
+                    // Open app-owned file URIs directly from their real filesystem path.
                     if (audioUri.scheme == "file") {
                         val localPath = audioUri.path
                             ?: throw IllegalArgumentException("Downloaded audio file path is empty")
-                        setDataSource(localPath)
+                        mediaPlayer.setDataSource(localPath)
                     } else {
-                        setDataSource(this@QuranAudioService, audioUri)
+                        mediaPlayer.setDataSource(this@QuranAudioService, audioUri)
                     }
-                    setOnCompletionListener {
+                    mediaPlayer.setOnCompletionListener {
                         it.release()
                         player = null
                         stopForeground(STOP_FOREGROUND_REMOVE)
                         stopSelf()
                     }
-                    setOnErrorListener { mp, _, _ ->
+                    mediaPlayer.setOnErrorListener { mp, _, _ ->
                         mp.release()
                         player = null
                         stopForeground(STOP_FOREGROUND_REMOVE)
                         stopSelf()
                         true
                     }
-                    setOnPreparedListener { it.start() }
-                    try {
-                        prepareAsync()
-                    } catch (error: Exception) {
-                        release()
-                        player = null
-                        stopForeground(STOP_FOREGROUND_REMOVE)
-                        stopSelf()
-                    }
+                    mediaPlayer.setOnPreparedListener { it.start() }
+                    mediaPlayer.prepareAsync()
+                } catch (error: Exception) {
+                    player?.release()
+                    player = null
+                    if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else stopForeground(true)
+                    stopSelf()
                 }
             }
         }
