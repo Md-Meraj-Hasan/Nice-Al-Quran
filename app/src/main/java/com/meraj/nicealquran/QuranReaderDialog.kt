@@ -300,11 +300,11 @@ internal fun QuranReaderDialog(
                                 ) {
                                     Text(
                                         text = buildAnnotatedString {
-                                            append("\\u200F")
+                                            append("\u200F")
                                             append(item.arabic.trimEnd())
-                                            append("\\u200F")
+                                            append("\u200F")
                                             appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
-                                            append("\\u200F")
+                                            append("\u200F")
                                         },
                                         inlineContent = inlineAyahContent,
                                         modifier = Modifier.fillMaxWidth(),
@@ -378,9 +378,9 @@ internal fun QuranReaderDialog(
                         val continuousArabic = remember(ayat) {
                             buildAnnotatedString {
                                 ayat.forEach { item ->
-                                    append("\\u200F")
+                                    append("\u200F")
                                     append(item.arabic.trimEnd())
-                                    append("\\u200F")
+                                    append("\u200F")
                                     appendInlineContent("ayah_${item.surah}_${item.ayah}", item.ayah.toString())
                                     append(" ")
                                 }
@@ -396,14 +396,6 @@ internal fun QuranReaderDialog(
                                     inlineContent = inlineAyahContent,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .combinedClickable(
-                                            onClick = {},
-                                            onLongClick = {
-                                                ayat.getOrNull(listState.firstVisibleItemIndex)?.let {
-                                                    selectedBookmarkAyah = it
-                                                }
-                                            }
-                                        )
                                         .padding(vertical = 4.dp),
                                     fontSize = arabicSize.sp,
                                     lineHeight = (arabicSize * 1.85f).sp,
