@@ -79,6 +79,11 @@ internal fun QuranReaderDialog(
     var allDescriptionsError by remember { mutableStateOf<String?>(null) }
     var allDescriptionsAyah by remember { mutableStateOf<QuranAyah?>(null) }
     var selectedBookmarkAyah by remember { mutableStateOf<QuranAyah?>(null) }
+    var showAllTranslations by remember { mutableStateOf(false) }
+    var allTranslations by remember { mutableStateOf<List<QuranTranslation>>(emptyList()) }
+    var allTranslationsLoading by remember { mutableStateOf(false) }
+    var allTranslationsError by remember { mutableStateOf<String?>(null) }
+    var allTranslationsAyah by remember { mutableStateOf<QuranAyah?>(null) }
     val readerPrefs = remember(context) {
         context.getSharedPreferences("quran_preferences", android.content.Context.MODE_PRIVATE)
     }
@@ -114,6 +119,27 @@ internal fun QuranReaderDialog(
             loadError = "Offline Quran data is not available in this build yet. Please install the build after content verification."
         } finally {
             loading = false
+        }
+    }
+
+    LaunchedEffect(showAllTranslations, allTranslationsAyah?.surah, allTranslationsAyah?.ayah) {
+        val target = allTranslationsAyah
+        if (showAllTranslations && target != null) {
+            allTranslationsLoading = true
+            allTranslationsError = null
+            try {
+                allTranslations = withContext(Dispatchers.IO) {
+                    QuranContentRepository(context).loadAllTranslations(target.surah, target.ayah)
+                }
+                if (allTranslations.isEmpty()) {
+                    allTranslationsError = "Is Ayah ke liye koi tarjuma database mein nahi mila."
+                }
+            } catch (error: Exception) {
+                allTranslations = emptyList()
+                allTranslationsError = "All translations load nahi ho sake. Offline database check karein."
+            } finally {
+                allTranslationsLoading = false
+            }
         }
     }
 
@@ -340,6 +366,18 @@ internal fun QuranReaderDialog(
                                         ) {
                                             Text("↓", fontSize = 18.sp, color = MaterialTheme.colorScheme.primary)
                                         }
+                                        IconButton(
+                                            onClick = {
+                                                allTranslationsAyah = item
+                                                allTranslations = emptyList()
+                                                allTranslationsError = null
+                                                allTranslationsLoading = true
+                                                showAllTranslations = true
+                                            },
+                                            modifier = Modifier.size(34.dp)
+                                        ) {
+                                            Text("文", fontSize = 19.sp, color = MaterialTheme.colorScheme.primary)
+                                        }
                                         if (descriptionVisible) {
                                             IconButton(
                                                 onClick = {
@@ -522,6 +560,79 @@ internal fun QuranReaderDialog(
             },
             confirmButton = {
                 TextButton(onClick = { showAllDescriptions = false }) { Text("Close") }
+            }
+        )
+    }
+
+
+
+    if (showAllTranslations) {
+        val target = allTranslationsAyah
+        AlertDialog(
+            onDismissRequest = { showAllTranslations = false },
+            title = {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("All translations", fontWeight = FontWeight.Bold)
+                    if (target != null) {
+                        Text(
+                            "Surah ${target.surah} • Ayah ${target.ayah}",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            },
+            text = {
+                when {
+                    allTranslationsLoading -> Text("Loading all offline translations…")
+                    allTranslationsError != null -> Text(allTranslationsError!!)
+                    else -> Column(
+                        modifier = Modifier.fillMaxWidth().height(430.dp).verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        target?.let {
+                            Text(
+                                it.arabic,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.End,
+                                fontSize = 25.sp,
+                                lineHeight = 42.sp,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Text(
+                            "${allTranslations.size} available translations",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        allTranslations.forEachIndexed { index, translation ->
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(
+                                    "${index + 1}. ${translation.title}",
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    translation.translation,
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 27.sp)
+                                )
+                                if (translation.source.isNotBlank()) {
+                                    Text(
+                                        translation.source,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (index != allTranslations.lastIndex) {
+                                androidx.compose.material3.HorizontalDivider()
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showAllTranslations = false }) { Text("Close") }
             }
         )
     }
