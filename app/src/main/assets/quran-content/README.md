@@ -105,8 +105,9 @@ The resulting database is bundled in the APK under `assets/quran-content/`. No Q
 |---|---|---|---|
 | Hindi (Devanagari script) | AlraTV — Quran-e-Maknoon | `hi_alratv` | 91 source entries across 51 Surahs; 89 unique ayah keys after safe duplicate handling |
 
-- User-provided source files are kept under `app/src/main/assets/quran-content/alratv/`: the CSV, SQLite database and SQL dump.
-- The build validates SQLite integrity and requires all three source copies to match exactly before importing.
+- Only the user-provided SQLite database (`quran_e_maknoon_urdu.db`) and SQL dump (`quran_e_maknoon_urdu.sql`) under `app/src/main/assets/quran-content/alratv/` are used.
+- The SQLite database is the canonical import source. The build validates its integrity and requires the SQL dump to recreate the exact same schema and all records.
+- No CSV file is read, imported, validated, or required by the build.
 - The source's 12 combined-ayah references are retained in row footnotes and shown at the first ayah of each combined reference; translation text is not split or rewritten.
 - The identical duplicate for 87:14 is deduplicated. The two different 33:33 source entries are both retained in source order in one displayed translation entry, with a note explaining the merge.
 - This is Hindi in Devanagari script, not Urdu in Arabic script.
