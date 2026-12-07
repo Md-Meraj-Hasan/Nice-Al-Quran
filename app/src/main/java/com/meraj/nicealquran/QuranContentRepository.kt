@@ -87,27 +87,33 @@ internal class QuranContentRepository(context: Context) {
             // never reuse a neighbouring Ayah's description.
             val sql = if (ayah == null) {
                 """
-                    SELECT sura, aya, arabic_uthmani, translation,
-                           COALESCE(NULLIF(TRIM(footnotes), ''),
+                    SELECT ar.sura, ar.aya, ar.arabic_uthmani,
+                           COALESCE(tr.translation, ''),
+                           COALESCE(NULLIF(TRIM(tr.footnotes), ''),
                                (SELECT NULLIF(TRIM(en.footnotes), '') FROM ayah_content en
-                                WHERE en.sura=ayah_content.sura AND en.aya=ayah_content.aya
+                                WHERE en.sura=ar.sura AND en.aya=ar.aya
                                   AND en.language='en' LIMIT 1),
                                '') AS footnotes
-                    FROM ayah_content
-                    WHERE language=? AND sura=?
-                    ORDER BY aya
+                    FROM ayah_content ar
+                    LEFT JOIN ayah_content tr
+                      ON tr.sura=ar.sura AND tr.aya=ar.aya AND tr.language=?
+                    WHERE ar.language='ur' AND ar.sura=?
+                    ORDER BY ar.aya
                 """.trimIndent()
             } else {
                 """
-                    SELECT sura, aya, arabic_uthmani, translation,
-                           COALESCE(NULLIF(TRIM(footnotes), ''),
+                    SELECT ar.sura, ar.aya, ar.arabic_uthmani,
+                           COALESCE(tr.translation, ''),
+                           COALESCE(NULLIF(TRIM(tr.footnotes), ''),
                                (SELECT NULLIF(TRIM(en.footnotes), '') FROM ayah_content en
-                                WHERE en.sura=ayah_content.sura AND en.aya=ayah_content.aya
+                                WHERE en.sura=ar.sura AND en.aya=ar.aya
                                   AND en.language='en' LIMIT 1),
                                '') AS footnotes
-                    FROM ayah_content
-                    WHERE language=? AND sura=? AND aya=?
-                    ORDER BY aya
+                    FROM ayah_content ar
+                    LEFT JOIN ayah_content tr
+                      ON tr.sura=ar.sura AND tr.aya=ar.aya AND tr.language=?
+                    WHERE ar.language='ur' AND ar.sura=? AND ar.aya=?
+                    ORDER BY ar.aya
                 """.trimIndent()
             }
             val args = if (ayah == null) arrayOf(language, surah.toString())
@@ -204,16 +210,19 @@ internal class QuranContentRepository(context: Context) {
         val db = SQLiteDatabase.openDatabase(databaseFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
         try {
             val sql = """
-                SELECT sura, aya, arabic_uthmani, translation,
-                       COALESCE(NULLIF(TRIM(footnotes), ''),
+                SELECT ar.sura, ar.aya, ar.arabic_uthmani,
+                       COALESCE(tr.translation, ''),
+                       COALESCE(NULLIF(TRIM(tr.footnotes), ''),
                            (SELECT NULLIF(TRIM(en.footnotes), '') FROM ayah_content en
-                            WHERE en.sura=ayah_content.sura AND en.aya=ayah_content.aya AND en.language='en' LIMIT 1),
+                            WHERE en.sura=ar.sura AND en.aya=ar.aya AND en.language='en' LIMIT 1),
                            '') AS footnotes
-                FROM ayah_content
-                WHERE language=?
-                  AND (sura > ? OR (sura = ? AND aya >= ?))
-                  AND (sura < ? OR (sura = ? AND aya < ?))
-                ORDER BY sura, aya
+                FROM ayah_content ar
+                LEFT JOIN ayah_content tr
+                  ON tr.sura=ar.sura AND tr.aya=ar.aya AND tr.language=?
+                WHERE ar.language='ur'
+                  AND (ar.sura > ? OR (ar.sura = ? AND ar.aya >= ?))
+                  AND (ar.sura < ? OR (ar.sura = ? AND ar.aya < ?))
+                ORDER BY ar.sura, ar.aya
             """.trimIndent()
             val args = arrayOf(
                 language, start.first.toString(), start.first.toString(), start.second.toString(),
