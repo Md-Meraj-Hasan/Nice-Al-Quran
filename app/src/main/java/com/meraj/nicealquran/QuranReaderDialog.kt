@@ -196,6 +196,20 @@ internal fun QuranReaderDialog(
                         Text(if (selectedAyah == null) "Continuous reading • Uthmani" else "Ayah $selectedAyah", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (surahNumber != null) {
+                            IconButton(
+                                onClick = {
+                                    if (selectedAyah != null) {
+                                        QuranAudioDownloads.playAyah(context, surahNumber, selectedAyah)
+                                    } else {
+                                        QuranAudioDownloads.playSurah(context, surahNumber)
+                                    }
+                                },
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Text("▶", fontSize = 16.sp, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
                         IconButton(
                             onClick = {
                                 val target = if (selectedAyah != null) {
@@ -357,14 +371,26 @@ internal fun QuranReaderDialog(
                                             textDirection = if (language.startsWith("ur")) TextDirection.Rtl else TextDirection.ContentOrLtr
                                         )
                                     )
-                                    if (descriptionVisible && item.footnotes.isNotBlank()) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.End,
-                                            verticalAlignment = Alignment.CenterVertically
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.End,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        IconButton(
+                                            onClick = { QuranAudioDownloads.playAyah(context, item.surah, item.ayah) },
+                                            modifier = Modifier.size(34.dp)
                                         ) {
-                                            IconButton(onClick = { selectedDescription = item }, modifier = Modifier.height(36.dp)) {
-                                                Text("ⓘ", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                                            Text("▶", fontSize = 15.sp, color = MaterialTheme.colorScheme.primary)
+                                        }
+                                        IconButton(
+                                            onClick = { QuranAudioDownloads.enqueueAyah(context, item.surah, item.ayah) },
+                                            modifier = Modifier.size(34.dp)
+                                        ) {
+                                            Text("↓", fontSize = 18.sp, color = MaterialTheme.colorScheme.primary)
+                                        }
+                                        if (descriptionVisible && item.footnotes.isNotBlank()) {
+                                            IconButton(onClick = { selectedDescription = item }, modifier = Modifier.size(34.dp)) {
+                                                Text("ⓘ", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
                                             }
                                         }
                                     }
