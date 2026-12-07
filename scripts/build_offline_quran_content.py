@@ -6,9 +6,11 @@ All source strings and footnotes are stored unchanged.
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import sys
 import time
@@ -264,6 +266,159 @@ def main():
         inserted += 6236
         print("Validated Zia-ul-Quran: 6236 ayat; DB and SQL dump match exactly")
 
+
+        # User-provided AlraTV Quran-e-Maknoon Hindi-script translation.
+        # CSV, SQLite source and SQL dump must agree exactly before importing.
+        alratv_dir = ROOT / "app" / "src" / "main" / "assets" / "quran-content" / "alratv"
+        alratv_csv_path = alratv_dir / "quran_e_maknoon_urdu.csv"
+        alratv_db_path = alratv_dir / "quran_e_maknoon_urdu.db"
+        alratv_sql_path = alratv_dir / "quran_e_maknoon_urdu.sql"
+        for source_path in (alratv_csv_path, alratv_db_path, alratv_sql_path):
+            if not source_path.is_file():
+                raise RuntimeError(f"AlraTV source file is missing: {source_path.relative_to(ROOT)}")
+
+        with alratv_csv_path.open("r", encoding="utf-8-sig", newline="") as stream:
+            csv_reader = csv.DictReader(stream)
+            required_columns = {
+                "id", "narrator", "surah_name_en", "surah_name_hi",
+                "surah_number", "ayat_number", "reference", "tarjuma"
+            }
+            if set(csv_reader.fieldnames or []) != required_columns:
+                raise RuntimeError(f"AlraTV CSV columns mismatch: {csv_reader.fieldnames}")
+            alratv_rows = list(csv_reader)
+
+        if len(alratv_rows) != 91:
+            raise RuntimeError(f"AlraTV CSV expected 91 source entries, got {len(alratv_rows)}")
+
+        expected_source_rows = [
+            (
+                int(row["id"]), row["narrator"], row["surah_name_en"],
+                row["surah_name_hi"], int(row["surah_number"]),
+                row["ayat_number"], row["reference"], row["tarjuma"]
+            )
+            for row in alratv_rows
+        ]
+
+        source_db = sqlite3.connect(f"file:{alratv_db_path}?mode=ro", uri=True)
+        sql_db = sqlite3.connect(":memory:")
+        try:
+            db_integrity = source_db.execute("PRAGMA integrity_check").fetchone()[0]
+            if db_integrity != "ok":
+                raise RuntimeError(f"AlraTV SQLite integrity_check failed: {db_integrity}")
+            expected_columns = [
+                "id", "narrator", "surah_name_en", "surah_name_hi",
+                "surah_number", "ayat_number", "reference", "tarjuma"
+            ]
+            db_columns = [
+                row[1] for row in source_db.execute("PRAGMA table_info(quran_verses)")
+            ]
+            if db_columns != expected_columns:
+                raise RuntimeError(f"AlraTV SQLite schema mismatch: {db_columns}")
+            db_rows = source_db.execute(
+                "SELECT id, narrator, surah_name_en, surah_name_hi, surah_number, "
+                "ayat_number, reference, tarjuma FROM quran_verses ORDER BY id"
+            ).fetchall()
+
+            sql_db.executescript(alratv_sql_path.read_text(encoding="utf-8-sig"))
+            sql_integrity = sql_db.execute("PRAGMA integrity_check").fetchone()[0]
+            if sql_integrity != "ok":
+                raise RuntimeError(f"AlraTV SQL dump integrity_check failed: {sql_integrity}")
+            sql_columns = [
+                row[1] for row in sql_db.execute("PRAGMA table_info(quran_verses)")
+            ]
+            if sql_columns != expected_columns:
+                raise RuntimeError(f"AlraTV SQL schema mismatch: {sql_columns}")
+            sql_rows = sql_db.execute(
+                "SELECT id, narrator, surah_name_en, surah_name_hi, surah_number, "
+                "ayat_number, reference, tarjuma FROM quran_verses ORDER BY id"
+            ).fetchall()
+        finally:
+            source_db.close()
+            sql_db.close()
+
+        if db_rows != expected_source_rows:
+            raise RuntimeError("AlraTV CSV and SQLite database do not match exactly")
+        if sql_rows != expected_source_rows:
+            raise RuntimeError("AlraTV CSV and SQL dump do not match exactly")
+
+        # Keep combined-ayah references at their starting ayah.
+        # Deduplicate identical repeats; preserve both distinct 33:33 entries.
+        alratv_grouped = {}
+        for row in alratv_rows:
+            sura = int(row["surah_number"])
+            ayah_ref = row["ayat_number"].strip()
+            match = re.fullmatch(r"([0-9]+)(?:-([0-9]+))?", ayah_ref)
+            if not match:
+                raise RuntimeError(f"AlraTV invalid ayah reference: {sura}:{ayah_ref}")
+            first_ayah = int(match.group(1))
+            last_ayah = int(match.group(2) or first_ayah)
+            if not 1 <= sura <= 114 or not 1 <= first_ayah <= last_ayah <= AYAH_COUNTS[sura - 1]:
+                raise RuntimeError(f"AlraTV ayah reference outside Quran: {sura}:{ayah_ref}")
+            if (sura, first_ayah) not in expected_arabic:
+                raise RuntimeError(f"AlraTV reference has no Arabic key: {sura}:{first_ayah}")
+
+            translation = row["tarjuma"].strip()
+            if not translation:
+                raise RuntimeError(f"AlraTV empty translation at {sura}:{ayah_ref}")
+            key = (sura, first_ayah)
+            entry = alratv_grouped.setdefault(key, {
+                "translations": [], "references": [], "ids": []
+            })
+            if translation not in entry["translations"]:
+                entry["translations"].append(translation)
+            entry["references"].append(row["reference"].strip())
+            entry["ids"].append(int(row["id"]))
+
+        alratv_inserted = 0
+        for (sura, aya), entry in sorted(alratv_grouped.items()):
+            translation = "\n\n".join(entry["translations"])
+            range_refs = [
+                row["reference"].strip()
+                for row in alratv_rows
+                if int(row["surah_number"]) == sura
+                and int(row["ayat_number"].split("-")[0]) == aya
+                and "-" in row["ayat_number"]
+            ]
+            notes = []
+            if range_refs:
+                notes.append(
+                    "Original AlraTV combined-ayah reference: " +
+                    "; ".join(dict.fromkeys(range_refs)) +
+                    ". This combined translation is displayed at its starting ayah."
+                )
+            if len(entry["translations"]) > 1:
+                notes.append(
+                    "The source contains two different entries for this same ayah; "
+                    "both original texts are preserved below, in source order."
+                )
+            elif len(entry["ids"]) > 1:
+                notes.append(
+                    "The source repeats this ayah with identical text; the duplicate "
+                    "was deduplicated to avoid showing the same translation twice."
+                )
+            db.execute(
+                "INSERT INTO ayah_content VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (sura, aya, expected_arabic[(sura, aya)], "hi_alratv",
+                 "alratv_quran_e_maknoon", "repository-supplied dataset (91 source entries)",
+                 translation, "\n".join(notes))
+            )
+            alratv_inserted += 1
+
+        db.execute(
+            "INSERT INTO source_metadata VALUES (?, ?, ?, ?, ?, ?, ?)",
+            ("hi_alratv", "AlraTV (repository-supplied Quran-e-Maknoon dataset)",
+             "alratv_quran_e_maknoon", "repository-supplied dataset (91 source entries)",
+             datetime.now(timezone.utc).isoformat(),
+             "Hindi Translation — AlraTV (Quran-e-Maknoon)",
+             "https://github.com/Md-Meraj-Hasan/Nice-Al-Quran/tree/main/app/src/main/assets/quran-content/alratv")
+        )
+        inserted += alratv_inserted
+        print(
+            f"Validated AlraTV Hindi: {len(alratv_rows)} source entries, "
+            f"{alratv_inserted} unique ayah keys, {len(set(int(r['surah_number']) for r in alratv_rows))} Surahs; "
+            "CSV, SQLite and SQL copies match"
+        )
+
         if len(expected_arabic) != 6236:
             raise RuntimeError(f"Arabic Uthmani set incomplete: {len(expected_arabic)}")
         db.execute("CREATE INDEX idx_ayah_sura ON ayah_content(sura, aya)")
@@ -274,7 +429,15 @@ def main():
         if integrity != "ok":
             raise RuntimeError(f"SQLite integrity_check failed: {integrity}")
         counts = db.execute("SELECT language, COUNT(*) FROM ayah_content GROUP BY language ORDER BY language").fetchall()
-        if counts != [("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236), ("hi", 6236), ("ur", 6236), ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236), ("ur_jalandhry", 6236), ("ur_jawadi", 6236), ("ur_karamsh", 6236), ("ur_maududi", 6236), ("ur_najafi", 6236), ("ur_qadri", 6236)]:
+        expected_counts = [
+            ("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236),
+            ("hi", 6236), ("hi_alratv", 89), ("ur", 6236),
+            ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236),
+            ("ur_jalandhry", 6236), ("ur_jawadi", 6236),
+            ("ur_karamsh", 6236), ("ur_maududi", 6236),
+            ("ur_najafi", 6236), ("ur_qadri", 6236)
+        ]
+        if counts != expected_counts:
             raise RuntimeError(f"Final language row counts incorrect: {counts}")
     finally:
         db.close()
