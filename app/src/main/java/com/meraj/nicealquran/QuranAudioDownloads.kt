@@ -107,14 +107,18 @@ internal object QuranAudioDownloads {
     fun completedUri(context: Context, surah: Int): Uri? {
         val file = surahFile(context, surah)
         if (!file.exists() || file.length() <= 0L) return null
-        return downloadedUri(context, surahKey(surah)) ?: Uri.fromFile(file)
+        // Prefer the real saved file path. DownloadManager content URIs can become stale
+        // after app/process restores even while the downloaded file is still present.
+        return Uri.fromFile(file)
     }
 
     fun completedAyahUri(context: Context, surah: Int, ayah: Int): Uri? {
         globalAyahNumber(surah, ayah)
         val file = ayahFile(context, surah, ayah)
         if (!file.exists() || file.length() <= 0L) return null
-        return downloadedUri(context, ayahKey(surah, ayah)) ?: Uri.fromFile(file)
+        // Play the file that is actually on disk rather than depending on a DownloadManager
+        // content URI/record that may no longer be available.
+        return Uri.fromFile(file)
     }
 
     fun isQueued(context: Context, surah: Int): Boolean =
