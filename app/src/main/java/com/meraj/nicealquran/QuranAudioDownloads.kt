@@ -125,9 +125,29 @@ internal object QuranAudioDownloads {
         hasActiveDownload(context, surahKey(surah))
 
     fun playSurah(context: Context, surah: Int) {
-        val uri = completedUri(context, surah)
-            ?: Uri.parse("$BASE/audio-surah/128/$RECITER/$surah.mp3")
-        play(context, uri)
+        // Prefer a single downloaded Surah file. If the user downloaded Ayat one by one,
+        // play those local files in order as one continuous Surah instead.
+        val fullSurah = completedUri(context, surah)
+        if (fullSurah != null) {
+            play(context, fullSurah)
+            return
+        }
+        val ayahFiles = (1..ayahCounts[surah - 1]).map { ayahFile(context, surah, it) }
+        if (ayahFiles.all { it.exists() && it.length() > 0L }) {
+            playQueue(context, ayahFiles.map { Uri.fromFile(it) })
+            return
+        }
+        // If the complete set of local Ayat is not available, retain the normal
+        // whole-Surah stream fallback.
+        play(context, Uri.parse("$BASE/audio-surah/128/$RECITER/$surah.mp3"))
+    }
+
+    private fun playQueue(context: Context, uris: List<Uri>) {
+        val intent = Intent(context, QuranAudioService::class.java)
+            .setAction(QuranAudioService.ACTION_PLAY)
+            .putStringArrayListExtra(QuranAudioService.EXTRA_QUEUE, ArrayList(uris.map(Uri::toString)))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
+        else context.startService(intent)
     }
 
     fun playAyah(context: Context, surah: Int, ayah: Int) {
