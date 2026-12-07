@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +35,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +55,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -84,6 +87,10 @@ internal fun QuranReaderDialog(
     var allTranslationsLoading by remember { mutableStateOf(false) }
     var allTranslationsError by remember { mutableStateOf<String?>(null) }
     var allTranslationsAyah by remember { mutableStateOf<QuranAyah?>(null) }
+    var showAllTranslationAyahPicker by remember { mutableStateOf(false) }
+    var allTranslationAyahInput by remember { mutableStateOf(selectedAyah?.toString() ?: "") }
+    var allTranslationAyahPickerError by remember { mutableStateOf<String?>(null) }
+    val readerScope = rememberCoroutineScope()
     val readerPrefs = remember(context) {
         context.getSharedPreferences("quran_preferences", android.content.Context.MODE_PRIVATE)
     }
@@ -208,23 +215,11 @@ internal fun QuranReaderDialog(
                         }
                         IconButton(
                             onClick = {
-                                val target = if (selectedAyah != null) {
-                                    ayat.firstOrNull { it.ayah == selectedAyah }
-                                } else {
-                                    ayat.getOrNull(listState.firstVisibleItemIndex)
-                                }
-                                if (target == null) {
-                                    allTranslationsError = "Pehle kisi Ayah par jaiye."
-                                    allTranslations = emptyList()
-                                    allTranslationsAyah = null
-                                    showAllTranslations = true
-                                } else {
-                                    allTranslationsAyah = target
-                                    allTranslations = emptyList()
-                                    allTranslationsError = null
-                                    allTranslationsLoading = true
-                                    showAllTranslations = true
-                                }
+                                allTranslationAyahInput = selectedAyah?.toString()
+                                    ?: ayat.getOrNull(listState.firstVisibleItemIndex)?.ayah?.toString()
+                                    ?: "1"
+                                allTranslationAyahPickerError = null
+                                showAllTranslationAyahPicker = true
                             }
                         ) {
                             Text("文", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
@@ -572,6 +567,70 @@ internal fun QuranReaderDialog(
             },
             confirmButton = {
                 TextButton(onClick = { showAllDescriptions = false }) { Text("Close") }
+            }
+        )
+    }
+
+    if (showAllTranslationAyahPicker) {
+        AlertDialog(
+            onDismissRequest = { showAllTranslationAyahPicker = false },
+            title = { Text("Select Ayah number") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Current Surah: $title",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = allTranslationAyahInput,
+                        onValueChange = {
+                            allTranslationAyahInput = it.filter(Char::isDigit).take(4)
+                            allTranslationAyahPickerError = null
+                        },
+                        label = { Text("Ayah number") },
+                        singleLine = true
+                    )
+                    if (allTranslationAyahPickerError != null) {
+                        Text(
+                            allTranslationAyahPickerError!!,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val number = allTranslationAyahInput.toIntOrNull()
+                    if (number == null || number < 1) {
+                        allTranslationAyahPickerError = "Sahi Ayah number enter kijiye."
+                    } else if (surahNumber == null) {
+                        allTranslationAyahPickerError = "Ayah number select karne ke liye Surah-wise reader kholiye."
+                    } else {
+                        readerScope.launch {
+                            allTranslationAyahPickerError = null
+                            val target = withContext(Dispatchers.IO) {
+                                QuranContentRepository(context)
+                                    .loadSurah(surahNumber, language, number)
+                                    .firstOrNull()
+                            }
+                            if (target == null) {
+                                allTranslationAyahPickerError = "Is Surah mein Ayah $number available nahi hai."
+                            } else {
+                                allTranslationsAyah = target
+                                allTranslations = emptyList()
+                                allTranslationsError = null
+                                allTranslationsLoading = true
+                                showAllTranslationAyahPicker = false
+                                showAllTranslations = true
+                            }
+                        }
+                    }
+                }) { Text("Show translations") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAllTranslationAyahPicker = false }) { Text("Cancel") }
             }
         )
     }
