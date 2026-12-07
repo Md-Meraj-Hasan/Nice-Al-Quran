@@ -466,6 +466,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("TILAWAT • OFFLINE AUDIO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Mishary Alafasy", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text("Download a Surah once, then play it offline. Downloads are optional and start only when you tap Download.")
+                Text("Recitation: Mishary Rashid Alafasy • Audio provided by Al Quran Cloud.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { QuranAudioDownloads.stop(context) }) { Text("Stop playback") }
                     OutlinedButton(onClick = { activeSection = "Downloads"; audioRefresh++ }) { Text("My downloads") }
