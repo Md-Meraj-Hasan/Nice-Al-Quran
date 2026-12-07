@@ -8,31 +8,79 @@ import android.os.Build
 import android.os.Environment
 import java.io.File
 
+/**
+ * Mishary Rashid Alafasy audio streams when it is not yet downloaded.
+ * Completed surah/ayah files are reused from local app storage after restarts.
+ */
 internal object QuranAudioDownloads {
     private const val PREFS = "nice_quran_audio_downloads"
-    private fun key(surah: Int) = "surah_$surah"
+    private const val RECITER = "ar.alafasy"
+    private const val BASE = "https://cdn.islamic.network/quran"
+    private fun surahKey(surah: Int) = "surah_$surah"
+    private fun ayahKey(surah: Int, ayah: Int) = "ayah_${surah}_${ayah}"
+
+    private val ayahCounts = intArrayOf(
+        7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+        112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,
+        54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,
+        14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,
+        29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,
+        11,8,3,9,5,4,7,3,6,3,5,4,5,6
+    )
+
+    private fun musicDirectory(context: Context): File =
+        (context.getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: File(context.filesDir, "music"))
+            .apply { if (!exists()) mkdirs() }
+
+    private fun surahFile(context: Context, surah: Int) =
+        File(musicDirectory(context), "quran_surah_%03d_alafasy.mp3".format(surah))
+
+    private fun ayahFile(context: Context, surah: Int, ayah: Int) =
+        File(musicDirectory(context), "quran_ayah_%03d_%03d_alafasy.mp3".format(surah, ayah))
+
+    private fun globalAyahNumber(surah: Int, ayah: Int): Int {
+        require(surah in 1..114 && ayah in 1..ayahCounts[surah - 1])
+        return ayahCounts.take(surah - 1).sum() + ayah
+    }
 
     fun enqueue(context: Context, surah: Int): Long {
         require(surah in 1..114)
-        val fileName = "quran_surah_%03d_alafasy.mp3".format(surah)
-        val target = File(context.getExternalFilesDir(Environment.DIRECTORY_MUSIC), fileName)
+        val target = surahFile(context, surah)
         if (target.exists() && target.length() > 0L) return -1L
         val request = DownloadManager.Request(
-            Uri.parse("https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/$surah.mp3")
-        ).setTitle("Surah $surah recitation")
-            .setDescription("Downloading Mishary Rashid Alafasy recitation")
+            Uri.parse("$BASE/audio-surah/128/$RECITER/$surah.mp3")
+        ).setTitle("Surah $surah • Mishary Alafasy")
+            .setDescription("Saving recitation for offline playback")
             .setMimeType("audio/mpeg")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_MUSIC, fileName)
+            .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_MUSIC, target.name)
             .setAllowedOverMetered(true)
             .setAllowedOverRoaming(false)
         val id = (context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(key(surah), id).apply()
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(surahKey(surah), id).apply()
         return id
     }
 
-    fun completedUri(context: Context, surah: Int): Uri? {
-        val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(key(surah), -1L)
+    fun enqueueAyah(context: Context, surah: Int, ayah: Int): Long {
+        val global = globalAyahNumber(surah, ayah)
+        val target = ayahFile(context, surah, ayah)
+        if (target.exists() && target.length() > 0L) return -1L
+        val request = DownloadManager.Request(
+            Uri.parse("$BASE/audio/128/$RECITER/$global.mp3")
+        ).setTitle("Surah $surah • Ayah $ayah")
+            .setDescription("Mishary Alafasy • saving ayah for offline playback")
+            .setMimeType("audio/mpeg")
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+            .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_MUSIC, target.name)
+            .setAllowedOverMetered(true)
+            .setAllowedOverRoaming(false)
+        val id = (context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(ayahKey(surah, ayah), id).apply()
+        return id
+    }
+
+    private fun downloadedUri(context: Context, key: String): Uri? {
+        val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(key, -1L)
         if (id < 0L) return null
         val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         manager.query(DownloadManager.Query().setFilterById(id)).use { cursor ->
@@ -43,8 +91,34 @@ internal object QuranAudioDownloads {
         return manager.getUriForDownloadedFile(id)
     }
 
+    fun completedUri(context: Context, surah: Int): Uri? {
+        val file = surahFile(context, surah)
+        if (!file.exists() || file.length() <= 0L) return null
+        return downloadedUri(context, surahKey(surah)) ?: Uri.fromFile(file)
+    }
+
+    fun completedAyahUri(context: Context, surah: Int, ayah: Int): Uri? {
+        globalAyahNumber(surah, ayah)
+        val file = ayahFile(context, surah, ayah)
+        if (!file.exists() || file.length() <= 0L) return null
+        return downloadedUri(context, ayahKey(surah, ayah)) ?: Uri.fromFile(file)
+    }
+
     fun isQueued(context: Context, surah: Int): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(key(surah), -1L) >= 0L
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(surahKey(surah), -1L) >= 0L
+
+    fun playSurah(context: Context, surah: Int) {
+        val uri = completedUri(context, surah)
+            ?: Uri.parse("$BASE/audio-surah/128/$RECITER/$surah.mp3")
+        play(context, uri)
+    }
+
+    fun playAyah(context: Context, surah: Int, ayah: Int) {
+        val global = globalAyahNumber(surah, ayah)
+        val uri = completedAyahUri(context, surah, ayah)
+            ?: Uri.parse("$BASE/audio/128/$RECITER/$global.mp3")
+        play(context, uri)
+    }
 
     fun play(context: Context, uri: Uri) {
         val intent = Intent(context, QuranAudioService::class.java)
