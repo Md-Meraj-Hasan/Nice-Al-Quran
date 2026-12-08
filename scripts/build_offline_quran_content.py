@@ -314,8 +314,12 @@ def main():
 
         if len(db_rows) != 90:
             raise RuntimeError(f"AlraTV SQLite database expected 90 source entries, got {len(db_rows)}")
-        if len({int(row[0]) for row in db_rows}) != 91:
-            raise RuntimeError("AlraTV SQLite database contains duplicate source IDs")
+        unique_source_ids = {int(row[0]) for row in db_rows}
+        if len(unique_source_ids) != len(db_rows):
+            raise RuntimeError(
+                f"AlraTV SQLite database contains duplicate source IDs "
+                f"({len(db_rows)} rows, {len(unique_source_ids)} unique IDs)"
+            )
         if sql_rows != db_rows:
             raise RuntimeError("AlraTV SQL dump does not exactly match the SQLite database")
 
