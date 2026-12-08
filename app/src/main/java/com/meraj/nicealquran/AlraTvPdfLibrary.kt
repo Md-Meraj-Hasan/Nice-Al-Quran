@@ -190,6 +190,7 @@ internal fun AlraTvPdfLibrary(
             }
         }
     }
+}
 
 /** Recursively scans the complete assets/ALRATV tree; nested folders are not skipped. */
 private fun findAlraTvDocuments(
