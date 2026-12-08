@@ -2,6 +2,7 @@ package com.meraj.nicealquran
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -238,12 +239,21 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
         }
     }
 
+    BackHandler(enabled = !showReader && (activeSection != "Home" || selectedQaseeda != null)) {
+        when {
+            selectedQaseeda != null -> { selectedQaseeda = null; showQaseedaTextSettings = false }
+            activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda") -> activeSection = "More"
+            activeSection == "More" -> activeSection = "Home"
+            else -> activeSection = "Home"
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
       Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para" || activeSection == "AlraTV") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 18.dp, vertical = if (activeSection == "Qaseeda") 2.dp else 14.dp),
+        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para" || activeSection == "AlraTV") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = if (activeSection == "AlraTV") 0.dp else 18.dp, vertical = if (activeSection in listOf("Qaseeda", "AlraTV")) 0.dp else 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
       ) {
-        if (activeSection != "Qaseeda") Card(modifier = Modifier.fillMaxWidth()) {
+        if (activeSection !in listOf("Qaseeda", "AlraTV")) Card(modifier = Modifier.fillMaxWidth()) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -583,7 +593,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 }
             }
             "AlraTV" -> {
-                AlraTvPdfLibrary()
+                AlraTvPdfLibrary(isDark = isDark, onDarkModeChange = onDarkModeChange, onBack = { activeSection = "More" })
             }
             "Tools" -> {
                 Text("READING TOOLS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
