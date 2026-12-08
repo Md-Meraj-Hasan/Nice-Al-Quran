@@ -100,7 +100,7 @@ internal fun AlraTvPdfLibrary() {
                     when (selectedCategory!!.key) {
                         "all" -> true
                         "dua-e-saifi" -> key.contains("dua") || key.contains("saifi")
-                        "qaseeda" -> key.contains("qaseeda") || key.contains("qasida")
+                        "qaseeda" -> key.contains("qaseeda") || key.contains("qasida") || key.contains("rukhsar")
                         "deen-e-ilahi" -> key.contains("deen") || key.contains("ilahi")
                         else -> !(key.contains("dua") || key.contains("saifi") ||
                             key.contains("qaseeda") || key.contains("qasida") ||
