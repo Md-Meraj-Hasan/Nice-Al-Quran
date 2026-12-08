@@ -116,23 +116,35 @@ internal fun RukhsarRiazReaderDialog(
                         Text(if (isUrdu) "Urdu Lipi • Offline" else "Hinglish • Offline",
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { searchVisible = !searchVisible; search = "" }) {
-                            Text("⌕", fontSize = 23.sp, color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.height(1.dp))
+                }
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text("TOOLS", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(onClick = { searchVisible = !searchVisible; search = "" }) {
+                            Text("⌕  Search")
                         }
-                        IconButton(onClick = {
+                        TextButton(onClick = {
                             if (selected != null) {
                                 val key = selected!!.id.toString()
                                 bookmarkIds = if (key in bookmarkIds) bookmarkIds - key else bookmarkIds + key
                                 prefs.edit().putStringSet("bookmarks", bookmarkIds).apply()
                             } else showBookmarks = !showBookmarks
                         }) {
-                            Text(if ((selected?.id?.toString() ?: "") in bookmarkIds) "♥" else "♡", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                            Text(if (selected?.id?.toString() in bookmarkIds) "♥  Saved" else "♡  Saved")
                         }
-                        IconButton(onClick = { onDarkModeChange(!isDark) }) {
-                            Text(if (isDark) "☀" else "☾", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                        TextButton(onClick = { onDarkModeChange(!isDark) }) {
+                            Text(if (isDark) "☀  Day" else "☾  Night")
                         }
-                        TextButton(onClick = { textSettings = !textSettings }) { Text("Aa") }
+                        TextButton(onClick = { textSettings = !textSettings }) { Text("Aa  Size") }
                     }
                 }
                 if (searchVisible) {
@@ -195,8 +207,6 @@ internal fun RukhsarRiazReaderDialog(
                                             style = MaterialTheme.typography.titleMedium.copy(
                                                 textDirection = if (isUrdu) TextDirection.Rtl else TextDirection.ContentOrLtr
                                             ))
-                                        if (isUrdu) Text(item.romanTitle, style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text(item.formType, style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary)
                                     }
@@ -228,8 +238,6 @@ internal fun RukhsarRiazReaderDialog(
                                             textDirection = if (isUrdu) TextDirection.Rtl else TextDirection.ContentOrLtr
                                         ),
                                         color = MaterialTheme.colorScheme.onSurface)
-                                    if (isUrdu) Text(verse.romanText, style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
