@@ -189,6 +189,8 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var selectedSurah by remember { mutableStateOf<Surah?>(null) }
     var selectedPara by remember { mutableStateOf<Para?>(null) }
     var showReader by remember { mutableStateOf(false) }
+    var showRukhsarReader by remember { mutableStateOf(false) }
+    var rukhsarUrdu by remember { mutableStateOf(true) }
     var activeSection by remember { mutableStateOf("Home") }
     val context = LocalContext.current
     var favouriteAyat by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
@@ -383,7 +385,8 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     Triple("Settings", "All reading, translation, display and audio preferences", "Settings"),
                     Triple("Tilawat & Audio", "Recitation and offline audio", "Audio"),
                     Triple("Reading tools", "Search, bookmarks and reading utilities", "Tools"),
-                    Triple("Downloads", "Manage downloaded recitations", "Downloads")
+                    Triple("Downloads", "Manage downloaded recitations", "Downloads"),
+                    Triple("Rukhsar-e-Riaz", "Urdu Lipi aur Hinglish mein offline reading", "Rukhsar-e-Riaz")
                 ).forEach { item ->
                     Card(Modifier.fillMaxWidth().clickable { activeSection = item.third }) {
                         Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -404,6 +407,25 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         Text("Search and bookmark tools", fontWeight = FontWeight.SemiBold)
                         Text("These tools are listed in the menu, but their search and persistent bookmark functions are not implemented yet.",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            "Rukhsar-e-Riaz" -> {
+                Text("RUKHSAR-E-RIAZ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Choose reading language", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                listOf("Urdu Lipi" to true, "Hinglish" to false).forEach { option ->
+                    Card(Modifier.fillMaxWidth().clickable {
+                        rukhsarUrdu = option.second
+                        showRukhsarReader = true
+                    }) {
+                        Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(option.first, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                                Text(if (option.second) "اردو رسم الخط میں مطالعہ" else "Roman Urdu mein reading",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text("›", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                        }
                     }
                 }
             }
@@ -512,7 +534,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
       NavigationBar {
         listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
           NavigationBarItem(
-            selected = activeSection == section || (section == "More" && activeSection in listOf("Settings", "Audio", "Tools", "Downloads")),
+            selected = activeSection == section || (section == "More" && activeSection in listOf("Settings", "Audio", "Tools", "Downloads", "Rukhsar-e-Riaz")),
             onClick = { activeSection = section },
             icon = { Text(when(section) { "Home" -> "⌂"; "Surah" -> "۞"; "Para" -> "▤"; "Favourites" -> "♡"; else -> "☰" }) },
             label = { Text(section) }
@@ -534,6 +556,15 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             isDark = isDark,
             onDarkModeChange = onDarkModeChange,
             onDismiss = { showReader = false; favouriteRefresh++ }
+        )
+    }
+
+    if (showRukhsarReader) {
+        RukhsarRiazReaderDialog(
+            isUrdu = rukhsarUrdu,
+            isDark = isDark,
+            onDarkModeChange = onDarkModeChange,
+            onDismiss = { showRukhsarReader = false }
         )
     }
 
