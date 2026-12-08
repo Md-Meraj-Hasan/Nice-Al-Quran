@@ -127,7 +127,7 @@ internal fun RukhsarRiazReaderDialog(
                                 prefs.edit().putStringSet("bookmarks", bookmarkIds).apply()
                             } else showBookmarks = !showBookmarks
                         }) {
-                            Text(if (selected?.id?.toString() in bookmarkIds) "♥" else "♡", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                            Text(if ((selected?.id?.toString() ?: "") in bookmarkIds) "♥" else "♡", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
                         }
                         IconButton(onClick = { onDarkModeChange(!isDark) }) {
                             Text(if (isDark) "☀" else "☾", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
