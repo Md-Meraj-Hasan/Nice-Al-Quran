@@ -17,35 +17,35 @@ internal data class RukhsarCouplet(
     val urduText: String
 )
 
-/** Installs and validates the bundled Rukhsar-e-Riaz SQLite database for offline reading. */
+/**
+ * Installs the current APK-bundled database before every reader session.
+ * This deliberately refreshes an older private copy after an app update, so
+ * corrected UTF-8 content cannot remain hidden behind a previously valid DB.
+ */
 internal class RukhsarRiazRepository(context: Context) {
     private val dbFile = File(context.filesDir, "rukhsar_e_riaz.sqlite").also { target ->
-        val validExisting = target.isFile && target.length() > 0L && runCatching {
-            SQLiteDatabase.openDatabase(target.absolutePath, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-                isValid(db)
-            }
-        }.getOrDefault(false)
-        if (!validExisting) {
-            target.parentFile?.mkdirs()
-            val temp = File(target.parentFile, target.name + ".new")
-            if (temp.exists()) temp.delete()
-            context.assets.open("rukhsar_e_riaz/rukhsar_e_riaz.db").use { input ->
-                temp.outputStream().use { output -> input.copyTo(output) }
-            }
-            val checked = SQLiteDatabase.openDatabase(temp.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
-            val ok = try { isValid(checked) } finally { checked.close() }
-            if (!ok) {
-                temp.delete()
-                throw IllegalStateException("Rukhsar-e-Riaz database failed integrity/schema validation")
-            }
-            if (target.exists() && !target.delete()) {
-                temp.delete()
-                throw IllegalStateException("Unable to replace old Rukhsar-e-Riaz database")
-            }
-            if (!temp.renameTo(target)) {
-                temp.delete()
-                throw IllegalStateException("Unable to install Rukhsar-e-Riaz database")
-            }
+        target.parentFile?.mkdirs()
+        val temp = File(target.parentFile, target.name + ".new")
+        if (temp.exists()) temp.delete()
+
+        context.assets.open("rukhsar_e_riaz/rukhsar_e_riaz.db").use { input ->
+            temp.outputStream().use { output -> input.copyTo(output) }
+        }
+
+        val checked = SQLiteDatabase.openDatabase(temp.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        val valid = try { isValid(checked) } finally { checked.close() }
+        if (!valid) {
+            temp.delete()
+            throw IllegalStateException("Rukhsar-e-Riaz bundled database failed integrity/schema validation")
+        }
+
+        if (target.exists() && !target.delete()) {
+            temp.delete()
+            throw IllegalStateException("Unable to replace old Rukhsar-e-Riaz database")
+        }
+        if (!temp.renameTo(target)) {
+            temp.delete()
+            throw IllegalStateException("Unable to install updated Rukhsar-e-Riaz database")
         }
     }
 
@@ -54,11 +54,13 @@ internal class RukhsarRiazRepository(context: Context) {
             it.moveToFirst() && it.getString(0) == "ok"
         }
         if (!integrity) return false
+
         val tables = mutableSetOf<String>()
         db.rawQuery("SELECT name FROM sqlite_master WHERE type='table'", null).use { c ->
             while (c.moveToNext()) tables += c.getString(0)
         }
         if (!tables.containsAll(setOf("books", "kalaam", "ashaar"))) return false
+
         fun columns(table: String): Set<String> {
             val result = mutableSetOf<String>()
             db.rawQuery("PRAGMA table_info($table)", null).use { c ->
@@ -66,8 +68,11 @@ internal class RukhsarRiazRepository(context: Context) {
             }
             return result
         }
-        return columns("kalaam").containsAll(setOf("kalaam_id", "book_id", "title_roman", "title_urdu", "form_type")) &&
-            columns("ashaar").containsAll(setOf("kalaam_id", "couplet_number", "roman_urdu", "urdu_script"))
+        return columns("kalaam").containsAll(
+            setOf("kalaam_id", "book_id", "title_roman", "title_urdu", "form_type")
+        ) && columns("ashaar").containsAll(
+            setOf("kalaam_id", "couplet_number", "roman_urdu", "urdu_script")
+        )
     }
 
     fun loadKalaam(): List<RukhsarKalaam> = openDb().use { db ->
@@ -76,7 +81,9 @@ internal class RukhsarRiazRepository(context: Context) {
             null
         ).use { c ->
             buildList {
-                while (c.moveToNext()) add(RukhsarKalaam(c.getInt(0), c.getString(1), c.getString(2), c.getString(3)))
+                while (c.moveToNext()) add(
+                    RukhsarKalaam(c.getInt(0), c.getString(1), c.getString(2), c.getString(3))
+                )
             }
         }
     }
