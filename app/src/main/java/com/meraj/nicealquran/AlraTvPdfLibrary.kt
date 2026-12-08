@@ -217,19 +217,41 @@ private fun AlraTvPdfDocument(assetPath: String) {
 
 @Composable
 private fun AlraTvPdfPage(renderer: PdfRenderer, pageIndex: Int) {
+    var pageError by remember(renderer, pageIndex) { mutableStateOf<String?>(null) }
     val bitmap by produceState<Bitmap?>(initialValue = null, renderer, pageIndex) {
         value = withContext(Dispatchers.IO) {
-            synchronized(renderer) {
-                val page = renderer.openPage(pageIndex)
-                try {
-                    val width = 1200
-                    val height = (width.toFloat() * page.height / page.width).toInt().coerceAtLeast(1)
-                    Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
-                        page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            runCatching {
+                synchronized(renderer) {
+                    val page = renderer.openPage(pageIndex)
+                    try {
+                        // Bound each page bitmap to avoid exhausting memory on long/high-resolution PDFs.
+                        val sourceWidth = page.width.coerceAtLeast(1)
+                        val sourceHeight = page.height.coerceAtLeast(1)
+                        val maxDimensionScale = minOf(1000f / sourceWidth, 1600f / sourceHeight, 1f)
+                        val maxPixelScale = kotlin.math.sqrt(1_200_000f / (sourceWidth.toFloat() * sourceHeight))
+                        val scale = minOf(maxDimensionScale, maxPixelScale).coerceAtLeast(0.05f)
+                        val width = (sourceWidth * scale).toInt().coerceAtLeast(1)
+                        val height = (sourceHeight * scale).toInt().coerceAtLeast(1)
+                        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { pageBitmap ->
+                            page.render(pageBitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        }
+                    } finally {
+                        page.close()
                     }
-                } finally { page.close() }
-            }
+                }
+            }.onFailure { throwable ->
+                pageError = throwable.message ?: "Is PDF page ko render nahi kiya ja saka."
+            }.getOrNull()
         }
     }
-    bitmap?.let { Image(bitmap = it.asImageBitmap(), contentDescription = "PDF page " + (pageIndex + 1), modifier = Modifier.fillMaxWidth()) }
+    when {
+        bitmap != null -> {
+            DisposableEffect(bitmap) {
+                onDispose { bitmap?.recycle() }
+            }
+            Image(bitmap = bitmap!!.asImageBitmap(), contentDescription = "PDF page " + (pageIndex + 1), modifier = Modifier.fillMaxWidth())
+        }
+        pageError != null -> Text("Page " + (pageIndex + 1) + ": " + pageError!!, color = MaterialTheme.colorScheme.error)
+        else -> Text("Page " + (pageIndex + 1) + " load ho raha hai…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
