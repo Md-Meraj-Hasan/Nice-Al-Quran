@@ -418,7 +418,7 @@ private fun AlraTvPdfDocument(assetPath: String, zoom: Float) {
 @Composable
 private fun AlraTvPdfPage(session: AlraTvPdfSession, pageIndex: Int, zoom: Float) {
     var pageError by remember(session, pageIndex) { mutableStateOf<String?>(null) }
-    val bitmap by produceState<Bitmap?>(initialValue = null, session, pageIndex) {
+    val bitmap by produceState<Bitmap?>(initialValue = null, session, pageIndex, zoom) {
         value = withContext(Dispatchers.IO) {
             runCatching { session.renderPage(pageIndex, zoom) }
                 .onFailure { failure ->
