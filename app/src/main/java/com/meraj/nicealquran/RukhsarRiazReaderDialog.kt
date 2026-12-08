@@ -53,6 +53,7 @@ internal fun RukhsarRiazReaderDialog(
 ) {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("rukhsar_riaz_reader", android.content.Context.MODE_PRIVATE) }
+    var repository by remember { mutableStateOf<RukhsarRiazRepository?>(null) }
     var kalaam by remember { mutableStateOf<List<RukhsarKalaam>>(emptyList()) }
     var couplets by remember { mutableStateOf<List<RukhsarCouplet>>(emptyList()) }
     var selected by remember { mutableStateOf<RukhsarKalaam?>(null) }
@@ -69,16 +70,19 @@ internal fun RukhsarRiazReaderDialog(
     LaunchedEffect(Unit) {
         loading = true
         try {
-            kalaam = withContext(Dispatchers.IO) { RukhsarRiazRepository(context).loadKalaam() }
+            val repo = withContext(Dispatchers.IO) { RukhsarRiazRepository(context) }
+            repository = repo
+            kalaam = withContext(Dispatchers.IO) { repo.loadKalaam() }
             if (kalaam.isEmpty()) error = "Is database mein abhi koi kalaam nahi mila."
         } catch (e: Exception) {
             error = e.message ?: "Rukhsar-e-Riaz database load nahi ho saka."
         } finally { loading = false }
     }
-    LaunchedEffect(selected?.id) {
+    LaunchedEffect(selected?.id, repository) {
         val item = selected ?: return@LaunchedEffect
+        val repo = repository ?: return@LaunchedEffect
         try {
-            couplets = withContext(Dispatchers.IO) { RukhsarRiazRepository(context).loadAshaar(item.id) }
+            couplets = withContext(Dispatchers.IO) { repo.loadAshaar(item.id) }
             if (couplets.isEmpty()) error = "Is kalaam ka text database mein nahi mila." else error = null
         } catch (e: Exception) {
             couplets = emptyList()
