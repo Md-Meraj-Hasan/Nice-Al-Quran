@@ -342,12 +342,19 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                             colors = CardDefaults.cardColors(containerColor = Color(0xFF9A4773))
                         ) {
                             Column(
-                                Modifier.fillMaxSize().padding(16.dp),
+                                Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 16.dp),
                                 verticalArrangement = Arrangement.Center,
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text("♡", style = MaterialTheme.typography.headlineLarge, color = Color.White)
-                                Text("Favourites", fontWeight = FontWeight.Bold, color = Color.White)
+                                Text(
+                                    "Favourites",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                                 Text("Saved Ayat", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFE5F1))
                             }
                         }
