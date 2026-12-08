@@ -219,7 +219,7 @@ private fun findAlraTvDocuments(
                 lower.endsWith(".pdf") || lower.endsWith(".docx") -> {
                     found += AlraTvDocument(
                         assetPath = child,
-                        title = entry.substringBeforeLast('.').replace('_', ' '),
+                        title = entry,
                         isPdf = lower.endsWith(".pdf")
                     )
                 }
