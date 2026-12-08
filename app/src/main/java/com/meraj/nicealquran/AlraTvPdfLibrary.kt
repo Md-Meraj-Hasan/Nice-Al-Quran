@@ -37,7 +37,7 @@ import org.xmlpull.v1.XmlPullParser
 import java.io.File
 import java.util.zip.ZipFile
 
-private data class AlraTvCategory(val folder: String, val title: String)
+private data class AlraTvCategory(val key: String, val title: String)
 private data class AlraTvDocument(val assetPath: String, val title: String, val isPdf: Boolean)
 
 @Composable
@@ -45,6 +45,7 @@ internal fun AlraTvPdfLibrary() {
     val context = LocalContext.current
     val categories = remember {
         listOf(
+            AlraTvCategory("all", "All Documents"),
             AlraTvCategory("dua-e-saifi", "Dua-e-Saifi"),
             AlraTvCategory("qaseeda", "Qaseeda"),
             AlraTvCategory("deen-e-ilahi", "Deen-e-Ilahi"),
@@ -53,64 +54,142 @@ internal fun AlraTvPdfLibrary() {
     }
     var selectedCategory by remember { mutableStateOf<AlraTvCategory?>(null) }
     var selectedDocument by remember { mutableStateOf<AlraTvDocument?>(null) }
+    var allDocuments by remember { mutableStateOf<List<AlraTvDocument>>(emptyList()) }
+    var scanError by remember { mutableStateOf<String?>(null) }
+    var scanning by remember { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        scanning = true
+        val result = withContext(Dispatchers.IO) {
+            runCatching { findAlraTvDocuments(context.assets, "ALRATV") }
+        }
+        result.onSuccess { allDocuments = it }
+            .onFailure { scanError = it.message ?: "ALRATV folder scan nahi ho saka." }
+        scanning = false
+    }
 
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (selectedDocument != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("‹  All documents", modifier = Modifier.clickable { selectedDocument = null }.padding(8.dp), color = MaterialTheme.colorScheme.primary)
-                Text(selectedDocument!!.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(
+                    "‹  All documents",
+                    modifier = Modifier.clickable { selectedDocument = null }.padding(8.dp),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    selectedDocument!!.title,
+                    modifier = Modifier.weight(1f),
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
             }
             if (selectedDocument!!.isPdf) AlraTvPdfDocument(assetPath = selectedDocument!!.assetPath)
             else AlraTvDocxDocument(assetPath = selectedDocument!!.assetPath)
         } else if (selectedCategory != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("‹  AlraTV", modifier = Modifier.clickable { selectedCategory = null }.padding(8.dp), color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "‹  AlraTV",
+                    modifier = Modifier.clickable { selectedCategory = null }.padding(8.dp),
+                    color = MaterialTheme.colorScheme.primary
+                )
                 Text(selectedCategory!!.title, fontWeight = FontWeight.Bold)
             }
-            val documents = remember(selectedCategory) {
-                context.assets.list("ALRATV").orEmpty()
-                    .filter { it.endsWith(".pdf", true) || it.endsWith(".docx", true) }
-                    .filter { fileName ->
-                        val name = fileName.lowercase()
-                        when (selectedCategory!!.folder) {
-                            "dua-e-saifi" -> name.contains("dua") || name.contains("saifi")
-                            "qaseeda" -> name.contains("qaseeda") || name.contains("qasida")
-                            "deen-e-ilahi" -> name.contains("deen") || name.contains("ilahi")
-                            else -> !(name.contains("dua") || name.contains("saifi") || name.contains("qaseeda") || name.contains("qasida") || name.contains("deen") || name.contains("ilahi"))
-                        }
+            val documents = remember(selectedCategory, allDocuments) {
+                allDocuments.filter { document ->
+                    val key = (document.assetPath + " " + document.title).lowercase()
+                    when (selectedCategory!!.key) {
+                        "all" -> true
+                        "dua-e-saifi" -> key.contains("dua") || key.contains("saifi")
+                        "qaseeda" -> key.contains("qaseeda") || key.contains("qasida")
+                        "deen-e-ilahi" -> key.contains("deen") || key.contains("ilahi")
+                        else -> !(key.contains("dua") || key.contains("saifi") ||
+                            key.contains("qaseeda") || key.contains("qasida") ||
+                            key.contains("deen") || key.contains("ilahi"))
                     }
-                    .sortedBy { it.lowercase() }
-                    .map { name -> AlraTvDocument("ALRATV/" + name, File(name).nameWithoutExtension, name.endsWith(".pdf", true)) }
+                }
             }
-            if (documents.isEmpty()) {
-                Text("Is category mein abhi PDF ya DOCX file nahi hai.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Upload location: app/src/main/assets/ALRATV/", style = MaterialTheme.typography.bodySmall)
-            } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(documents) { document ->
-                        Card(Modifier.fillMaxWidth().clickable { selectedDocument = document }) {
-                            Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(document.title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                                Text(if (document.isPdf) "PDF" else "DOCX", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            when {
+                scanning -> Text("PDF aur DOCX files scan ho rahi hain…")
+                scanError != null -> Text(scanError!!, color = MaterialTheme.colorScheme.error)
+                documents.isEmpty() -> Text(
+                    "Is category mein abhi PDF ya DOCX file nahi mili.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                else -> {
+                    Text("${documents.size} documents", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary)
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(documents, key = { it.assetPath }) { document ->
+                            Card(Modifier.fillMaxWidth().clickable { selectedDocument = document }) {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(16.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(document.title, modifier = Modifier.weight(1f),
+                                        fontWeight = FontWeight.SemiBold)
+                                    Text(if (document.isPdf) "PDF" else "DOCX",
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
                     }
                 }
             }
         } else {
-            Text("ALRATV • BOOK LIBRARY", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text("ALRATV • BOOK LIBRARY", style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary)
             Text("AlraTV", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Islamic books • Offline PDF and Word reading", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Islamic books • Offline PDF and Word reading",
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (scanning) {
+                Text("PDF aur DOCX files scan ho rahi hain…")
+            } else if (scanError != null) {
+                Text(scanError!!, color = MaterialTheme.colorScheme.error)
+            } else {
+                Text("${allDocuments.count { it.isPdf }} PDF • ${allDocuments.count { !it.isPdf }} DOCX",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary)
+            }
             categories.forEach { category ->
                 Card(Modifier.fillMaxWidth().clickable { selectedCategory = category }) {
-                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(category.title, fontWeight = FontWeight.Bold)
-                        Text("Open document collection  ›", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Open document collection  ›", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
         }
     }
+}
+
+/** Recursively scans the complete assets/ALRATV tree; nested folders are not skipped. */
+private fun findAlraTvDocuments(
+    assets: android.content.res.AssetManager,
+    directory: String
+): List<AlraTvDocument> {
+    val found = mutableListOf<AlraTvDocument>()
+    fun visit(path: String) {
+        val entries = assets.list(path).orEmpty()
+        for (entry in entries) {
+            val child = "$path/$entry"
+            val lower = entry.lowercase()
+            when {
+                lower.endsWith(".pdf") || lower.endsWith(".docx") -> {
+                    found += AlraTvDocument(
+                        assetPath = child,
+                        title = entry.substringBeforeLast('.').replace('_', ' '),
+                        isPdf = lower.endsWith(".pdf")
+                    )
+                }
+                else -> visit(child)
+            }
+        }
+    }
+    visit(directory)
+    return found.distinctBy { it.assetPath }.sortedBy { it.title.lowercase() }
 }
 
 @Composable
@@ -122,19 +201,24 @@ private fun AlraTvDocxDocument(assetPath: String) {
 
     LaunchedEffect(assetPath) {
         loading = true
+        error = null
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val target = File(context.cacheDir, "alratv_" + assetPath.hashCode() + ".docx")
-                context.assets.open(assetPath).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+                context.assets.open(assetPath).use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                }
                 readDocxParagraphs(target)
             }
         }
-        result.onSuccess { paragraphs = it }.onFailure { error = it.message ?: "DOCX document open nahi ho saka." }
+        result.onSuccess { paragraphs = it }
+            .onFailure { error = it.message ?: "DOCX document open nahi ho saka." }
         loading = false
     }
 
     when {
-        loading -> Text("Word document open ho raha hai…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        loading -> Text("Word document open ho raha hai…",
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         error != null -> Text(error!!)
         paragraphs.isEmpty() -> Text("Is DOCX file mein readable text nahi mila.")
         else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -184,74 +268,134 @@ private fun readDocxParagraphs(file: File): List<String> {
     }
 }
 
+/**
+ * PdfRenderer and its pageCount/render calls share one lock. Disposal can therefore
+ * never close the renderer while a page is being opened or rendered.
+ */
+private class AlraTvPdfSession(private val renderer: PdfRenderer) {
+    private var closed = false
+
+    @Synchronized
+    fun pageCount(): Int {
+        check(!closed) { "PDF viewer band ho chuka hai. PDF dobara open karein." }
+        return renderer.pageCount
+    }
+
+    @Synchronized
+    fun renderPage(index: Int): Bitmap {
+        check(!closed) { "PDF viewer band ho chuka hai. PDF dobara open karein." }
+        val page = renderer.openPage(index)
+        try {
+            val sourceWidth = page.width.coerceAtLeast(1)
+            val sourceHeight = page.height.coerceAtLeast(1)
+            val dimensionScale = minOf(1000f / sourceWidth, 1600f / sourceHeight, 1f)
+            val pixelScale = kotlin.math.sqrt(1_200_000f / (sourceWidth.toFloat() * sourceHeight))
+            val scale = minOf(dimensionScale, pixelScale).coerceAtLeast(0.05f)
+            val width = (sourceWidth * scale).toInt().coerceAtLeast(1)
+            val height = (sourceHeight * scale).toInt().coerceAtLeast(1)
+            return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+                page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            }
+        } finally {
+            page.close()
+        }
+    }
+
+    @Synchronized
+    fun close() {
+        if (!closed) {
+            closed = true
+            renderer.close()
+        }
+    }
+}
+
 @Composable
 private fun AlraTvPdfDocument(assetPath: String) {
     val context = LocalContext.current
-    var renderer by remember(assetPath) { mutableStateOf<PdfRenderer?>(null) }
+    var session by remember(assetPath) { mutableStateOf<AlraTvPdfSession?>(null) }
+    var pageCount by remember(assetPath) { mutableStateOf(0) }
     var error by remember(assetPath) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(assetPath) {
+        session = null
+        pageCount = 0
+        error = null
         val result = withContext(Dispatchers.IO) {
             runCatching {
                 val target = File(context.cacheDir, "alratv_" + assetPath.hashCode() + ".pdf")
-                context.assets.open(assetPath).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+                context.assets.open(assetPath).use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                }
                 val descriptor = ParcelFileDescriptor.open(target, ParcelFileDescriptor.MODE_READ_ONLY)
-                PdfRenderer(descriptor)
+                try {
+                    AlraTvPdfSession(PdfRenderer(descriptor))
+                } catch (failure: Throwable) {
+                    descriptor.close()
+                    throw failure
+                }
             }
         }
-        result.onSuccess { renderer = it }.onFailure { error = it.message ?: "PDF open nahi ho saka." }
+        result.onSuccess { opened ->
+            session = opened
+            try {
+                pageCount = withContext(Dispatchers.IO) { opened.pageCount() }
+                if (pageCount <= 0) error = "Is PDF mein koi page nahi mila."
+            } catch (failure: Exception) {
+                opened.close()
+                session = null
+                error = failure.message ?: "PDF pages read nahi ho sake."
+            }
+        }.onFailure { failure ->
+            error = failure.message ?: "PDF open nahi ho saka."
+        }
     }
-    DisposableEffect(renderer) { onDispose { renderer?.close() } }
+
+    DisposableEffect(session) {
+        onDispose { session?.close() }
+    }
 
     when {
-        error != null -> Text(error!!)
-        renderer == null -> Text("PDF open ho raha hai…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
+        session == null -> Text("PDF open ho raha hai…",
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         else -> {
-            Text(renderer!!.pageCount.toString() + " pages", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text("$pageCount pages", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary)
             LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(renderer!!.pageCount) { index -> AlraTvPdfPage(renderer = renderer!!, pageIndex = index) }
+                items(pageCount, key = { it }) { index ->
+                    AlraTvPdfPage(session = session!!, pageIndex = index)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun AlraTvPdfPage(renderer: PdfRenderer, pageIndex: Int) {
-    var pageError by remember(renderer, pageIndex) { mutableStateOf<String?>(null) }
-    val bitmap by produceState<Bitmap?>(initialValue = null, renderer, pageIndex) {
+private fun AlraTvPdfPage(session: AlraTvPdfSession, pageIndex: Int) {
+    var pageError by remember(session, pageIndex) { mutableStateOf<String?>(null) }
+    val bitmap by produceState<Bitmap?>(initialValue = null, session, pageIndex) {
         value = withContext(Dispatchers.IO) {
-            runCatching {
-                synchronized(renderer) {
-                    val page = renderer.openPage(pageIndex)
-                    try {
-                        // Bound each page bitmap to avoid exhausting memory on long/high-resolution PDFs.
-                        val sourceWidth = page.width.coerceAtLeast(1)
-                        val sourceHeight = page.height.coerceAtLeast(1)
-                        val maxDimensionScale = minOf(1000f / sourceWidth, 1600f / sourceHeight, 1f)
-                        val maxPixelScale = kotlin.math.sqrt(1_200_000f / (sourceWidth.toFloat() * sourceHeight))
-                        val scale = minOf(maxDimensionScale, maxPixelScale).coerceAtLeast(0.05f)
-                        val width = (sourceWidth * scale).toInt().coerceAtLeast(1)
-                        val height = (sourceHeight * scale).toInt().coerceAtLeast(1)
-                        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { pageBitmap ->
-                            page.render(pageBitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                        }
-                    } finally {
-                        page.close()
-                    }
+            runCatching { session.renderPage(pageIndex) }
+                .onFailure { failure ->
+                    pageError = failure.message ?: "Is PDF page ko render nahi kiya ja saka."
                 }
-            }.onFailure { throwable ->
-                pageError = throwable.message ?: "Is PDF page ko render nahi kiya ja saka."
-            }.getOrNull()
+                .getOrNull()
         }
     }
+
     when {
         bitmap != null -> {
             DisposableEffect(bitmap) {
                 onDispose { bitmap?.recycle() }
             }
-            Image(bitmap = bitmap!!.asImageBitmap(), contentDescription = "PDF page " + (pageIndex + 1), modifier = Modifier.fillMaxWidth())
+            Image(bitmap = bitmap!!.asImageBitmap(),
+                contentDescription = "PDF page ${pageIndex + 1}",
+                modifier = Modifier.fillMaxWidth())
         }
-        pageError != null -> Text("Page " + (pageIndex + 1) + ": " + pageError!!, color = MaterialTheme.colorScheme.error)
-        else -> Text("Page " + (pageIndex + 1) + " load ho raha hai…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        pageError != null -> Text("Page ${pageIndex + 1}: " + pageError!!,
+            color = MaterialTheme.colorScheme.error)
+        else -> Text("Page ${pageIndex + 1} load ho raha hai…",
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
