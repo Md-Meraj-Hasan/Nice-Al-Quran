@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.util.Xml
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,9 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser
@@ -41,7 +45,11 @@ private data class AlraTvCategory(val key: String, val title: String)
 private data class AlraTvDocument(val assetPath: String, val title: String, val isPdf: Boolean)
 
 @Composable
-internal fun AlraTvPdfLibrary() {
+internal fun AlraTvPdfLibrary(
+    isDark: Boolean,
+    onDarkModeChange: (Boolean) -> Unit,
+    onBack: () -> Unit
+) {
     val context = LocalContext.current
     val categories = remember {
         listOf(
@@ -57,6 +65,16 @@ internal fun AlraTvPdfLibrary() {
     var allDocuments by remember { mutableStateOf<List<AlraTvDocument>>(emptyList()) }
     var scanError by remember { mutableStateOf<String?>(null) }
     var scanning by remember { mutableStateOf(true) }
+    var showTextTools by remember { mutableStateOf(false) }
+    var documentTextSize by remember { mutableFloatStateOf(20f) }
+
+    BackHandler(enabled = true) {
+        when {
+            selectedDocument != null -> selectedDocument = null
+            selectedCategory != null -> selectedCategory = null
+            else -> onBack()
+        }
+    }
 
     LaunchedEffect(Unit) {
         scanning = true
@@ -68,102 +86,109 @@ internal fun AlraTvPdfLibrary() {
         scanning = false
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (selectedDocument != null) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(
-                    "‹  All documents",
-                    modifier = Modifier.clickable { selectedDocument = null }.padding(8.dp),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    selectedDocument!!.title,
-                    modifier = Modifier.weight(1f),
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
-                )
-            }
-            if (selectedDocument!!.isPdf) AlraTvPdfDocument(assetPath = selectedDocument!!.assetPath)
-            else AlraTvDocxDocument(assetPath = selectedDocument!!.assetPath)
-        } else if (selectedCategory != null) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(
-                    "‹  AlraTV",
-                    modifier = Modifier.clickable { selectedCategory = null }.padding(8.dp),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(selectedCategory!!.title, fontWeight = FontWeight.Bold)
-            }
-            val documents = remember(selectedCategory, allDocuments) {
-                allDocuments.filter { document ->
-                    val key = (document.assetPath + " " + document.title).lowercase()
-                    when (selectedCategory!!.key) {
-                        "all" -> true
-                        "dua-e-saifi" -> key.contains("dua") || key.contains("saifi")
-                        "qaseeda" -> key.contains("qaseeda") || key.contains("qasida") || key.contains("rukhsar")
-                        "deen-e-ilahi" -> key.contains("deen") || key.contains("ilahi")
-                        else -> !(key.contains("dua") || key.contains("saifi") ||
-                            key.contains("qaseeda") || key.contains("qasida") ||
-                            key.contains("deen") || key.contains("ilahi"))
-                    }
+    if (selectedDocument != null) {
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text("‹", modifier = Modifier.clickable { selectedDocument = null }.padding(10.dp),
+                    color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text(selectedDocument!!.title, modifier = Modifier.weight(1f),
+                    fontWeight = FontWeight.SemiBold, maxLines = 1)
+                IconButton(onClick = { onDarkModeChange(!isDark) }) {
+                    Text(if (isDark) "☀" else "☾", color = MaterialTheme.colorScheme.primary)
+                }
+                IconButton(onClick = { showTextTools = !showTextTools }) {
+                    Text("Aa", color = MaterialTheme.colorScheme.primary)
                 }
             }
-            when {
-                scanning -> Text("PDF aur DOCX files scan ho rahi hain…")
-                scanError != null -> Text(scanError!!, color = MaterialTheme.colorScheme.error)
-                documents.isEmpty() -> Text(
-                    "Is category mein abhi PDF ya DOCX file nahi mili.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                else -> {
-                    Text("${documents.size} documents", style = MaterialTheme.typography.labelSmall,
+            if (showTextTools && !selectedDocument!!.isPdf) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { documentTextSize = (documentTextSize - 1f).coerceAtLeast(14f) }) { Text("A−") }
+                    Text("${documentTextSize.toInt()} sp", style = MaterialTheme.typography.labelSmall)
+                    TextButton(onClick = { documentTextSize = (documentTextSize + 1f).coerceAtMost(36f) }) { Text("A+") }
+                }
+            }
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (selectedDocument!!.isPdf) {
+                    AlraTvPdfDocument(assetPath = selectedDocument!!.assetPath)
+                } else {
+                    AlraTvDocxDocument(assetPath = selectedDocument!!.assetPath, textSize = documentTextSize)
+                }
+            }
+        }
+    } else {
+        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (selectedCategory != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("‹  AlraTV", modifier = Modifier.clickable { selectedCategory = null }.padding(8.dp),
                         color = MaterialTheme.colorScheme.primary)
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(documents, key = { it.assetPath }) { document ->
-                            Card(Modifier.fillMaxWidth().clickable { selectedDocument = document }) {
-                                Row(
-                                    Modifier.fillMaxWidth().padding(16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(document.title, modifier = Modifier.weight(1f),
-                                        fontWeight = FontWeight.SemiBold)
-                                    Text(if (document.isPdf) "PDF" else "DOCX",
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.Bold)
+                    Text(selectedCategory!!.title, fontWeight = FontWeight.Bold)
+                }
+                val documents = remember(selectedCategory, allDocuments) {
+                    allDocuments.filter { document ->
+                        val key = (document.assetPath + " " + document.title).lowercase()
+                        when (selectedCategory!!.key) {
+                            "all" -> true
+                            "dua-e-saifi" -> key.contains("dua") || key.contains("saifi")
+                            "qaseeda" -> key.contains("qaseeda") || key.contains("qasida") || key.contains("rukhsar")
+                            "deen-e-ilahi" -> key.contains("deen") || key.contains("ilahi")
+                            else -> !(key.contains("dua") || key.contains("saifi") ||
+                                key.contains("qaseeda") || key.contains("qasida") ||
+                                key.contains("deen") || key.contains("ilahi"))
+                        }
+                    }
+                }
+                when {
+                    scanning -> Text("PDF aur DOCX files scan ho rahi hain…")
+                    scanError != null -> Text(scanError!!, color = MaterialTheme.colorScheme.error)
+                    documents.isEmpty() -> Text("Is category mein abhi PDF ya DOCX file nahi mili.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else -> {
+                        Text("${documents.size} documents", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary)
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(documents, key = { it.assetPath }) { document ->
+                                Card(Modifier.fillMaxWidth().clickable { selectedDocument = document }) {
+                                    Row(Modifier.fillMaxWidth().padding(16.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(document.title, modifier = Modifier.weight(1f),
+                                            fontWeight = FontWeight.SemiBold)
+                                        Text(if (document.isPdf) "PDF" else "DOCX",
+                                            color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
-        } else {
-            Text("ALRATV • BOOK LIBRARY", style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary)
-            Text("AlraTV", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Islamic books • Offline PDF and Word reading",
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (scanning) {
-                Text("PDF aur DOCX files scan ho rahi hain…")
-            } else if (scanError != null) {
-                Text(scanError!!, color = MaterialTheme.colorScheme.error)
             } else {
-                Text("${allDocuments.count { it.isPdf }} PDF • ${allDocuments.count { !it.isPdf }} DOCX",
-                    style = MaterialTheme.typography.labelSmall,
+                Text("ALRATV • BOOK LIBRARY", style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary)
-            }
-            categories.forEach { category ->
-                Card(Modifier.fillMaxWidth().clickable { selectedCategory = category }) {
-                    Column(Modifier.fillMaxWidth().padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(category.title, fontWeight = FontWeight.Bold)
-                        Text("Open document collection  ›", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("AlraTV", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Islamic books • Offline PDF and Word reading",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (scanning) Text("PDF aur DOCX files scan ho rahi hain…")
+                else if (scanError != null) Text(scanError!!, color = MaterialTheme.colorScheme.error)
+                else Text("${allDocuments.count { it.isPdf }} PDF • ${allDocuments.count { !it.isPdf }} DOCX",
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                categories.forEach { category ->
+                    Card(Modifier.fillMaxWidth().clickable { selectedCategory = category }) {
+                        Column(Modifier.fillMaxWidth().padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(category.title, fontWeight = FontWeight.Bold)
+                            Text("Open document collection  ›", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
             }
         }
     }
-}
 
 /** Recursively scans the complete assets/ALRATV tree; nested folders are not skipped. */
 private fun findAlraTvDocuments(
@@ -193,7 +218,7 @@ private fun findAlraTvDocuments(
 }
 
 @Composable
-private fun AlraTvDocxDocument(assetPath: String) {
+private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
     val context = LocalContext.current
     var paragraphs by remember(assetPath) { mutableStateOf<List<String>>(emptyList()) }
     var error by remember(assetPath) { mutableStateOf<String?>(null) }
@@ -226,7 +251,7 @@ private fun AlraTvDocxDocument(assetPath: String) {
                 Text(
                     text = paragraph,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 3.dp),
-                    style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.ContentOrRtl)
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = textSize.sp, textDirection = TextDirection.ContentOrRtl)
                 )
             }
         }
