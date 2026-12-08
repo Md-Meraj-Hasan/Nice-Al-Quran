@@ -351,8 +351,12 @@ private fun AlraTvPdfDocument(assetPath: String) {
         }
     }
 
-    DisposableEffect(session) {
-        onDispose { session?.close() }
+    // Capture the exact session for this effect. Reading the mutable state
+    // inside onDispose can otherwise close the newly opened session when the
+    // previous effect is disposed during recomposition.
+    val activeSession = session
+    DisposableEffect(activeSession) {
+        onDispose { activeSession?.close() }
     }
 
     when {
