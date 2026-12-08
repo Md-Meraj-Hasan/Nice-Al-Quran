@@ -194,6 +194,8 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var selectedSurah by remember { mutableStateOf<Surah?>(null) }
     var selectedPara by remember { mutableStateOf<Para?>(null) }
     var showReader by remember { mutableStateOf(false) }
+    var showRukhsarReader by remember { mutableStateOf(false) }
+    var rukhsarUrdu by remember { mutableStateOf(true) }
     var activeSection by remember { mutableStateOf("Home") }
     val context = LocalContext.current
     var favouriteAyat by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
@@ -242,7 +244,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     BackHandler(enabled = !showReader && (activeSection != "Home" || selectedQaseeda != null)) {
         when {
             selectedQaseeda != null -> { selectedQaseeda = null; showQaseedaTextSettings = false }
-            activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda") -> activeSection = "More"
+            activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda", "Rukhsar-e-Riaz") -> activeSection = "More"
             activeSection == "More" -> activeSection = "Home"
             else -> activeSection = "Home"
         }
@@ -496,13 +498,33 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     Triple("Qaseeda", "9 Hinglish and 1 Urdu Qaseeda • offline reading", "Qaseeda"),
                     Triple("Tilawat & Audio", "Recitation and offline audio", "Audio"),
                     Triple("Reading tools", "Search, bookmarks and reading utilities", "Tools"),
-                    Triple("Downloads", "Manage downloaded recitations", "Downloads")
+                    Triple("Downloads", "Manage downloaded recitations", "Downloads"),
+                    Triple("Rukhsar-e-Riaz", "39 Kalaam • Urdu Lipi aur Hinglish offline reading", "Rukhsar-e-Riaz")
                 ).forEach { item ->
                     Card(Modifier.fillMaxWidth().clickable { activeSection = item.third }) {
                         Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(item.first, fontWeight = FontWeight.Bold)
                                 Text(item.second, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text("›", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
+            "Rukhsar-e-Riaz" -> {
+                Text("RUKHSAR-E-RIAZ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Choose reading language", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                listOf("Urdu Lipi" to true, "Hinglish" to false).forEach { option ->
+                    Card(Modifier.fillMaxWidth().clickable {
+                        rukhsarUrdu = option.second
+                        showRukhsarReader = true
+                    }) {
+                        Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(option.first, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                                Text(if (option.second) "اردو رسم الخط میں مطالعہ" else "Roman Urdu mein reading",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text("›", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
                         }
@@ -691,7 +713,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         if (translationVisible) {
                             Text("Translation language", fontWeight = FontWeight.SemiBold)
                             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                TranslationLanguage.entries.forEach { item ->
+                                TranslationLanguage.entries.sortedBy { if (it == TranslationLanguage.HINDI_ALRATV) 0 else 1 }.forEach { item ->
                                     if (language == item) {
                                         Button(onClick = { language = item }, modifier = Modifier.fillMaxWidth()) { Text(item.label) }
                                     } else {
@@ -719,13 +741,22 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
       NavigationBar {
         listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
           NavigationBarItem(
-            selected = activeSection == section || (section == "More" && activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda")),
+            selected = activeSection == section || (section == "More" && activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda", "Rukhsar-e-Riaz")),
             onClick = { activeSection = section },
             icon = { Text(when(section) { "Home" -> "⌂"; "Surah" -> "۞"; "Para" -> "▤"; "Favourites" -> "♡"; else -> "☰" }) },
             label = { Text(section) }
           )
         }
       }
+    }
+
+    if (showRukhsarReader) {
+        RukhsarRiazReaderDialog(
+            isUrdu = rukhsarUrdu,
+            isDark = isDark,
+            onDarkModeChange = onDarkModeChange,
+            onDismiss = { showRukhsarReader = false }
+        )
     }
 
     if (showReader) {
