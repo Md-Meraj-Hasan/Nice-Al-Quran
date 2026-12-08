@@ -139,7 +139,7 @@ internal fun RukhsarRiazReaderDialog(
                                 prefs.edit().putStringSet("bookmarks", bookmarkIds).apply()
                             } else showBookmarks = !showBookmarks
                         }) {
-                            Text(if (selected?.id?.toString() in bookmarkIds) "♥  Saved" else "♡  Saved")
+                            Text(if ((selected?.id?.toString() ?: "") in bookmarkIds) "♥  Saved" else "♡  Saved")
                         }
                         TextButton(onClick = { onDarkModeChange(!isDark) }) {
                             Text(if (isDark) "☀  Day" else "☾  Night")
