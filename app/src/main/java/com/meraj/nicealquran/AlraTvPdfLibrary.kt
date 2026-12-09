@@ -305,7 +305,7 @@ private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
             items(paragraphs) { paragraph ->
                 Text(
                     text = paragraph,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 3.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = textSize.sp, textDirection = TextDirection.ContentOrRtl)
                 )
             }
@@ -510,7 +510,7 @@ private fun AlraTvPdfPage(session: AlraTvPdfSession, pageIndex: Int) {
                 onDispose { pageBitmap.recycle() }
             }
             BoxWithConstraints(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).horizontalScroll(rememberScrollState()),
                 contentAlignment = androidx.compose.ui.Alignment.TopCenter
             ) {
                 Image(bitmap = pageBitmap.asImageBitmap(),
