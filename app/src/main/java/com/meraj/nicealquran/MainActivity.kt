@@ -2,6 +2,7 @@ package com.meraj.nicealquran
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -37,10 +39,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -88,6 +92,7 @@ private enum class TranslationLanguage(val label: String, val databaseKey: Strin
     URDU_JAWADI("Urdu — Syed Zeeshan Haider Jawadi", "ur_jawadi"),
     URDU_KARAMSHAH("Urdu — Peer Muhammad Karam Shah Al-Azhari (Zia-ul-Quran)", "ur_karamsh"),
     URDU_NAJAFI("Urdu — Muhammad Hussain Najafi", "ur_najafi"),
+    HINDI_ALRATV("Hindi — AlraTV (Quran-e-Maknoon)", "hi_alratv"),
     ENGLISH_ROWWAD("English — Rowwad Translation Center", "en"),
     ENGLISH_SAHIH("English — Saheeh International", "en_sahih"),
     ENGLISH_HILALI("English — Hilali & Khan", "en_hilali")
@@ -189,9 +194,18 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var selectedSurah by remember { mutableStateOf<Surah?>(null) }
     var selectedPara by remember { mutableStateOf<Para?>(null) }
     var showReader by remember { mutableStateOf(false) }
+    var showRukhsarReader by remember { mutableStateOf(false) }
+    var rukhsarUrdu by remember { mutableStateOf(true) }
     var activeSection by remember { mutableStateOf("Home") }
     val context = LocalContext.current
     var favouriteAyat by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
+    var duaESaifiLines by remember { mutableStateOf<List<DuaESaifiLine>>(emptyList()) }
+    var duaESaifiError by remember { mutableStateOf<String?>(null) }
+    var qaseedas by remember { mutableStateOf<List<Qaseeda>>(emptyList()) }
+    var qaseedaError by remember { mutableStateOf<String?>(null) }
+    var selectedQaseeda by remember { mutableStateOf<Qaseeda?>(null) }
+    var qaseedaFontSize by remember { mutableStateOf(25f) }
+    var showQaseedaTextSettings by remember { mutableStateOf(false) }
     var audioRefresh by remember { mutableIntStateOf(0) }
     var favouriteRefresh by remember { mutableIntStateOf(0) }
     var showSavedTranslation by remember {
@@ -207,14 +221,41 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 }
             }
         }
+        if (activeSection == "Dua-e-Saifi") {
+            duaESaifiError = null
+            try {
+                duaESaifiLines = withContext(Dispatchers.IO) { DuaESaifiRepository(context).loadLines() }
+                if (duaESaifiLines.isEmpty()) duaESaifiError = "Database mein Arabic text nahi mila."
+            } catch (error: Exception) {
+                duaESaifiError = error.message ?: "Dua-e-Saifi database load nahi ho saka."
+            }
+        }
+        if (activeSection == "Qaseeda") {
+            qaseedaError = null
+            try {
+                qaseedas = withContext(Dispatchers.IO) { QaseedaRepository(context).loadQaseedas() }
+                if (qaseedas.size != 10) qaseedaError = "Qaseeda database mein 10 entries expected thi; ${qaseedas.size} mili."
+            } catch (error: Exception) {
+                qaseedaError = error.message ?: "Qaseeda database load nahi ho saka."
+            }
+        }
+    }
+
+    BackHandler(enabled = !showReader && (activeSection != "Home" || selectedQaseeda != null)) {
+        when {
+            selectedQaseeda != null -> { selectedQaseeda = null; showQaseedaTextSettings = false }
+            activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda", "Rukhsar-e-Riaz") -> activeSection = "More"
+            activeSection == "More" -> activeSection = "Home"
+            else -> activeSection = "Home"
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
       Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = 18.dp, vertical = 14.dp),
+        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para" || activeSection == "AlraTV") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = if (activeSection == "AlraTV") 0.dp else 18.dp, vertical = if (activeSection in listOf("Qaseeda", "AlraTV")) 0.dp else 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
       ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        if (activeSection !in listOf("Qaseeda", "AlraTV")) Card(modifier = Modifier.fillMaxWidth()) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -229,45 +270,116 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
 
         when (activeSection) {
             "Home" -> {
-                Text("ASSALAMU ALAIKUM", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text("Continue your Quran journey", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Card(modifier = Modifier.fillMaxWidth().clickable { activeSection = "Surah" }) {
-                    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Start reading", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            Text("Surah • Ayah • Para", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Text("اقرأ  ›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-                    }
-                }
-                Text("YOUR QURAN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Card(Modifier.weight(1f).clickable { mode = ReadingMode.SURAH; activeSection = "Surah" }) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("114", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                            Text("Surahs", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                    Card(Modifier.weight(1f).clickable { mode = ReadingMode.PARA; activeSection = "Para" }) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("30", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                            Text("Paras", fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Card(Modifier.weight(1f).clickable { activeSection = "Favourites" }) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text("♡", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-                            Text("Favourites", fontWeight = FontWeight.SemiBold)
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    verticalArrangement = Arrangement.SpaceEvenly,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF176B55))
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Text(
+                                "🌹 Gohar Shahi Marhaba 🌹",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                color = Color.White
+                            )
+                            Text("READ • LISTEN • REFLECT", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFE6A8))
                         }
                     }
-                    Card(Modifier.weight(1f).clickable { activeSection = "More" }) {
-                        Column(Modifier.padding(16.dp)) {
-                            Text("☷", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-                            Text("More tools", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Continue your Quran journey",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Card(
+                            modifier = Modifier.weight(1f).fillMaxSize().clickable { mode = ReadingMode.SURAH; activeSection = "Surah" },
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF176B55))
+                        ) {
+                            Column(
+                                Modifier.fillMaxSize().padding(16.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("۞", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFFE6A8))
+                                Text("114", style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                                Text("Surahs", fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("Read by Surah", style = MaterialTheme.typography.labelSmall, color = Color(0xFFE0F2E9))
+                            }
+                        }
+                        Card(
+                            modifier = Modifier.weight(1f).fillMaxSize().clickable { mode = ReadingMode.PARA; activeSection = "Para" },
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF315C9B))
+                        ) {
+                            Column(
+                                Modifier.fillMaxSize().padding(16.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("▤", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFFE6A8))
+                                Text("30", style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                                Text("Paras", fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("Read by Para", style = MaterialTheme.typography.labelSmall, color = Color(0xFFE3ECFF))
+                            }
                         }
                     }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Card(
+                            modifier = Modifier.weight(1f).fillMaxSize().clickable { activeSection = "Favourites" },
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF9A4773))
+                        ) {
+                            Column(
+                                Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 16.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("♡", style = MaterialTheme.typography.headlineLarge, color = Color.White)
+                                Text(
+                                    "Favourites",
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                                Text("Saved Ayat", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFE5F1))
+                            }
+                        }
+                        Card(
+                            modifier = Modifier.weight(1f).fillMaxSize().clickable { activeSection = "More" },
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFFB47727))
+                        ) {
+                            Column(
+                                Modifier.fillMaxSize().padding(16.dp),
+                                verticalArrangement = Arrangement.Center,
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text("☷", style = MaterialTheme.typography.headlineLarge, color = Color.White)
+                                Text("More tools", fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("Audio • Settings • Dua", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFF1D6))
+                            }
+                        }
+                    }
+                    Text(
+                        "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
             "Surah" -> {
@@ -380,10 +492,14 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("MENU & TOOLS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("More", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 listOf(
+                    Triple("AlraTV", "PDF library • Dua-e-Saifi, Qaseeda, Deen-e-Ilahi and more", "AlraTV"),
                     Triple("Settings", "All reading, translation, display and audio preferences", "Settings"),
+                    Triple("Dua-e-Saifi", "Arabic-only Dua-e-Saifi reading", "Dua-e-Saifi"),
+                    Triple("Qaseeda", "9 Hinglish and 1 Urdu Qaseeda • offline reading", "Qaseeda"),
                     Triple("Tilawat & Audio", "Recitation and offline audio", "Audio"),
                     Triple("Reading tools", "Search, bookmarks and reading utilities", "Tools"),
-                    Triple("Downloads", "Manage downloaded recitations", "Downloads")
+                    Triple("Downloads", "Manage downloaded recitations", "Downloads"),
+                    Triple("Rukhsar-e-Riaz", "39 Kalaam • Urdu Lipi aur Hinglish offline reading", "Rukhsar-e-Riaz")
                 ).forEach { item ->
                     Card(Modifier.fillMaxWidth().clickable { activeSection = item.third }) {
                         Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -395,6 +511,118 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         }
                     }
                 }
+            }
+            "Rukhsar-e-Riaz" -> {
+                Text("RUKHSAR-E-RIAZ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Choose reading language", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                listOf("Urdu Lipi" to true, "Hinglish" to false).forEach { option ->
+                    Card(Modifier.fillMaxWidth().clickable {
+                        rukhsarUrdu = option.second
+                        showRukhsarReader = true
+                    }) {
+                        Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(option.first, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                                Text(if (option.second) "اردو رسم الخط میں مطالعہ" else "Roman Urdu mein reading",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Text("›", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+            }
+            "Qaseeda" -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        selectedQaseeda?.title ?: "Qaseeda",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = {
+                            selectedQaseeda = null
+                            showQaseedaTextSettings = false
+                        }) { Text("☷") }
+                        TextButton(onClick = { onDarkModeChange(!isDark) }) {
+                            Text(if (isDark) "☀" else "☾", color = MaterialTheme.colorScheme.primary)
+                        }
+                        TextButton(onClick = { showQaseedaTextSettings = !showQaseedaTextSettings }) { Text("Aa") }
+                    }
+                }
+                if (selectedQaseeda == null) {
+                    Text("9 Hinglish Qaseede • 1 Urdu-lipi Qaseeda", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    when {
+                        qaseedaError != null -> Text(qaseedaError!!)
+                        qaseedas.isEmpty() -> Text("Qaseede load ho rahe hain…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        else -> qaseedas.forEach { item ->
+                            Card(Modifier.fillMaxWidth().clickable { selectedQaseeda = item }) {
+                                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(item.title, fontWeight = FontWeight.SemiBold)
+                                        Text(if (item.isUrduScript) "اردو • Urdu script" else "Hinglish • Roman Urdu", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    Text("›", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    val current = selectedQaseeda!!
+                    if (current.writer.isNotBlank()) Text(current.writer, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (showQaseedaTextSettings) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text("Text size", style = MaterialTheme.typography.labelMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onClick = { qaseedaFontSize = (qaseedaFontSize - 1f).coerceAtLeast(18f) }) { Text("A−") }
+                                Text("${qaseedaFontSize.toInt()} sp", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                TextButton(onClick = { qaseedaFontSize = (qaseedaFontSize + 1f).coerceAtMost(36f) }) { Text("A+") }
+                            }
+                        }
+                        androidx.compose.material3.Slider(
+                            value = qaseedaFontSize,
+                            onValueChange = { qaseedaFontSize = it },
+                            valueRange = 18f..36f
+                        )
+                    }
+                    Text(
+                        current.lyrics,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp),
+                        textAlign = if (current.isUrduScript) androidx.compose.ui.text.style.TextAlign.End else androidx.compose.ui.text.style.TextAlign.Start,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = qaseedaFontSize.sp, lineHeight = (qaseedaFontSize * 1.65f).sp),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            "Dua-e-Saifi" -> {
+                Text("DUA • ARABIC TILAWAT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text("Dua-e-Saifi", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Arabic text only • No translation", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                when {
+                    duaESaifiError != null -> Text(duaESaifiError!!)
+                    duaESaifiLines.isEmpty() -> Text("Dua-e-Saifi load ho raha hai…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else -> {
+                        Text("${duaESaifiLines.size} Arabic lines", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        duaESaifiLines.forEach { line ->
+                            Text(
+                                line.arabicText,
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        }
+                    }
+                }
+            }
+            "AlraTV" -> {
+                AlraTvPdfLibrary(isDark = isDark, onDarkModeChange = onDarkModeChange, onBack = { activeSection = "More" })
             }
             "Tools" -> {
                 Text("READING TOOLS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
@@ -432,6 +660,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("TILAWAT • OFFLINE AUDIO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Mishary Alafasy", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text("Download a Surah once, then play it offline. Downloads are optional and start only when you tap Download.")
+                Text("Recitation: Mishary Rashid Alafasy • Audio provided by Al Quran Cloud.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { QuranAudioDownloads.stop(context) }) { Text("Stop playback") }
                     OutlinedButton(onClick = { activeSection = "Downloads"; audioRefresh++ }) { Text("My downloads") }
@@ -484,7 +713,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         if (translationVisible) {
                             Text("Translation language", fontWeight = FontWeight.SemiBold)
                             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                TranslationLanguage.entries.forEach { item ->
+                                TranslationLanguage.entries.sortedBy { if (it == TranslationLanguage.HINDI_ALRATV) 0 else 1 }.forEach { item ->
                                     if (language == item) {
                                         Button(onClick = { language = item }, modifier = Modifier.fillMaxWidth()) { Text(item.label) }
                                     } else {
@@ -493,7 +722,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                                 }
                             }
                             Text(
-                                "English editions: Rowwad Translation Center, Saheeh International, and Hilali & Khan. Urdu editions: Muhammad Junagarhi (QuranEnc) and Fateh Muhammad Jalandhry (Tanzil). Tanzil translations are for non-commercial use; see source credits.",
+                                "Hindi editions: Azizul Haq Al-Omari and AlraTV (Quran-e-Maknoon; selected Surahs/Ayat). Urdu editions include Muhammad Junagarhi and other bundled editions. See source credits for details.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -512,13 +741,22 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
       NavigationBar {
         listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
           NavigationBarItem(
-            selected = activeSection == section || (section == "More" && activeSection in listOf("Settings", "Audio", "Tools", "Downloads")),
+            selected = activeSection == section || (section == "More" && activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda", "Rukhsar-e-Riaz")),
             onClick = { activeSection = section },
             icon = { Text(when(section) { "Home" -> "⌂"; "Surah" -> "۞"; "Para" -> "▤"; "Favourites" -> "♡"; else -> "☰" }) },
             label = { Text(section) }
           )
         }
       }
+    }
+
+    if (showRukhsarReader) {
+        RukhsarRiazReaderDialog(
+            isUrdu = rukhsarUrdu,
+            isDark = isDark,
+            onDarkModeChange = onDarkModeChange,
+            onDismiss = { showRukhsarReader = false }
+        )
     }
 
     if (showReader) {

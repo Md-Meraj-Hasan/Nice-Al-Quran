@@ -14,6 +14,8 @@ import android.os.IBinder
 
 class QuranAudioService : Service() {
     private var player: MediaPlayer? = null
+    private var queue: List<String> = emptyList()
+    private var queueIndex = 0
     private val channelId = "quran_audio_playback"
 
     override fun onCreate() {
@@ -27,40 +29,82 @@ class QuranAudioService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
-                player?.release()
-                player = null
-                if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else stopForeground(true)
-                stopSelf()
+                stopPlayback()
                 return START_NOT_STICKY
             }
             ACTION_PLAY -> {
-                val path = intent.getStringExtra(EXTRA_PATH) ?: return START_NOT_STICKY
+                val requestedQueue = intent.getStringArrayListExtra(EXTRA_QUEUE)
+                queue = when {
+                    !requestedQueue.isNullOrEmpty() -> requestedQueue.toList()
+                    !intent.getStringExtra(EXTRA_PATH).isNullOrBlank() -> listOf(intent.getStringExtra(EXTRA_PATH)!!)
+                    else -> emptyList()
+                }
+                queueIndex = 0
+                if (queue.isEmpty()) return START_NOT_STICKY
                 startForeground(41, buildNotification())
                 player?.release()
-                player = MediaPlayer().apply {
-                    setAudioAttributes(AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-                    setDataSource(this@QuranAudioService, Uri.parse(path))
-                    setOnCompletionListener {
-                        it.release()
-                        player = null
-                        stopForeground(STOP_FOREGROUND_REMOVE)
-                        stopSelf()
-                    }
-                    setOnErrorListener { mp, _, _ ->
-                        mp.release()
-                        player = null
-                        stopForeground(STOP_FOREGROUND_REMOVE)
-                        stopSelf()
-                        true
-                    }
-                    setOnPreparedListener { it.start() }
-                    prepareAsync()
-                }
+                player = null
+                playCurrentItem()
             }
         }
         return START_NOT_STICKY
+    }
+
+    private fun playCurrentItem() {
+        if (queueIndex !in queue.indices) {
+            stopPlayback()
+            return
+        }
+        player?.release()
+        player = null
+        try {
+            val mediaPlayer = MediaPlayer()
+            player = mediaPlayer
+            mediaPlayer.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            val audioUri = Uri.parse(queue[queueIndex])
+            // Open app-owned file URIs directly from their real filesystem path.
+            if (audioUri.scheme == "file") {
+                val localPath = audioUri.path
+                    ?: throw IllegalArgumentException("Downloaded audio file path is empty")
+                mediaPlayer.setDataSource(localPath)
+            } else {
+                mediaPlayer.setDataSource(this@QuranAudioService, audioUri)
+            }
+            mediaPlayer.setOnCompletionListener {
+                it.release()
+                if (player === it) player = null
+                queueIndex++
+                playCurrentItem()
+            }
+            mediaPlayer.setOnErrorListener { mp, _, _ ->
+                mp.release()
+                if (player === mp) player = null
+                queueIndex++
+                playCurrentItem()
+                true
+            }
+            mediaPlayer.setOnPreparedListener { it.start() }
+            mediaPlayer.prepareAsync()
+        } catch (error: Exception) {
+            player?.release()
+            player = null
+            queueIndex++
+            playCurrentItem()
+        }
+    }
+
+    private fun stopPlayback() {
+        player?.release()
+        player = null
+        queue = emptyList()
+        queueIndex = 0
+        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE) else stopForeground(true)
+        stopSelf()
     }
 
     private fun buildNotification(): Notification {
@@ -71,7 +115,7 @@ class QuranAudioService : Service() {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             Notification.Builder(this, channelId) else Notification.Builder(this)
         return builder.setContentTitle("Nice Al-Qur'an")
-            .setContentText("Playing downloaded Quran recitation")
+            .setContentText("Playing Quran recitation")
             .setSmallIcon(android.R.drawable.ic_media_play)
             .addAction(android.R.drawable.ic_media_pause, "Stop", stopIntent)
             .setOngoing(true).build()
@@ -83,5 +127,6 @@ class QuranAudioService : Service() {
         const val ACTION_PLAY = "com.meraj.nicealquran.PLAY"
         const val ACTION_STOP = "com.meraj.nicealquran.STOP"
         const val EXTRA_PATH = "audio_path"
+        const val EXTRA_QUEUE = "audio_queue"
     }
 }
