@@ -233,16 +233,20 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
         modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para" || activeSection == "AlraTV") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = if (activeSection == "AlraTV") 0.dp else 18.dp, vertical = if (activeSection in listOf("AlraTV")) 0.dp else 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
       ) {
-        if (activeSection !in listOf("AlraTV")) Card(modifier = Modifier.fillMaxWidth()) {
+        if (activeSection !in listOf("AlraTV")) Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E8)),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE8D8B5))
+        ) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("﷽", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.secondary)
-                Text("Nice Al-Qur'an", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("﷽", style = MaterialTheme.typography.headlineMedium, color = Color(0xFFB58A3A))
+                Text("Nice Al-Qur'an", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color(0xFF174F3D))
                 Text("THE HOLY QURAN • READ & REFLECT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+                Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", style = MaterialTheme.typography.titleLarge, color = Color(0xFF176B55))
             }
         }
 
@@ -299,7 +303,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                         }
                         Card(
                             modifier = Modifier.weight(1f).fillMaxSize().clickable { mode = ReadingMode.PARA; activeSection = "Para" },
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF315C9B))
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF367C78))
                         ) {
                             Column(
                                 Modifier.fillMaxSize().padding(16.dp),
@@ -319,7 +323,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     ) {
                         Card(
                             modifier = Modifier.weight(1f).fillMaxSize().clickable { activeSection = "Favourites" },
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFF9A4773))
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF356B61))
                         ) {
                             Column(
                                 Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 16.dp),
@@ -335,12 +339,12 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                                     maxLines = 1,
                                     softWrap = false
                                 )
-                                Text("Saved Ayat", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFE5F1))
+                                Text("Saved Ayat", style = MaterialTheme.typography.labelSmall, color = Color(0xFFDDEFE7))
                             }
                         }
                         Card(
                             modifier = Modifier.weight(1f).fillMaxSize().clickable { activeSection = "More" },
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFB47727))
+                            colors = CardDefaults.cardColors(containerColor = Color(0xFF9A7436))
                         ) {
                             Column(
                                 Modifier.fillMaxSize().padding(16.dp),
