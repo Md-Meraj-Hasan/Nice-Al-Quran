@@ -165,9 +165,15 @@ internal class QuranContentRepository(context: Context) {
             db.close()
         }
     }
-    /** Returns every bundled translation for one exact ayah, in one offline query. */
+    /** Returns all exact-Ayah translations in preferred source order, entirely offline. */
     fun loadAllTranslations(surah: Int, ayah: Int): List<QuranTranslation> {
         require(surah in 1..114 && ayah >= 1)
+        val preferred = buildList {
+            // ALRATV Quran-e-Maknoon contains selected Ayat (some entries cover a range).
+            runCatching { loadAlraTvTranslation(surah, ayah) }.getOrNull()?.let(::add)
+            // Peer Muhammad Karam Shah's Zia-ul-Quran is a full Urdu Ayah-by-Ayah edition.
+            runCatching { loadPeerKarimTranslation(surah, ayah) }.getOrNull()?.let(::add)
+        }
         val db = SQLiteDatabase.openDatabase(databaseFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
         try {
             val sql = """
@@ -179,7 +185,8 @@ internal class QuranContentRepository(context: Context) {
                 ORDER BY a.language
             """.trimIndent()
             db.rawQuery(sql, arrayOf(surah.toString(), ayah.toString())).use { cursor ->
-                val result = ArrayList<QuranTranslation>(cursor.count)
+                val result = ArrayList<QuranTranslation>(preferred.size + cursor.count)
+                result.addAll(preferred)
                 while (cursor.moveToNext()) {
                     result += QuranTranslation(
                         language = cursor.getString(0),
@@ -194,6 +201,80 @@ internal class QuranContentRepository(context: Context) {
         } finally {
             db.close()
         }
+    }
+
+    private fun bundledDatabase(assetPath: String, fileName: String): File {
+        val target = File(context.filesDir, fileName)
+        if (!target.isFile || target.length() == 0L) {
+            context.assets.open(assetPath).use { input ->
+                target.parentFile?.mkdirs()
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+        return target
+    }
+
+    private fun loadAlraTvTranslation(surah: Int, ayah: Int): QuranTranslation? {
+        val file = bundledDatabase(
+            "quran-content/alratv/quran_e_maknoon_urdu.db",
+            "quran-e-maknoon-alratv.sqlite"
+        )
+        val db = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        try {
+            db.rawQuery(
+                "SELECT ayat_number, reference, tarjuma FROM quran_verses WHERE surah_number = ?",
+                arrayOf(surah.toString())
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val ayatSpec = cursor.getString(0).trim()
+                    val numbers = Regex("\\d+").findAll(ayatSpec).mapNotNull { it.value.toIntOrNull() }.toList()
+                    val matches = if ('-' in ayatSpec && numbers.size >= 2) {
+                        ayah in numbers.first()..numbers.last()
+                    } else {
+                        ayah in numbers
+                    }
+                    if (matches) {
+                        return QuranTranslation(
+                            language = "hi_alratv",
+                            title = "ALRATV — Quran-e-Maknoon (Hindi)",
+                            translation = cursor.getString(2),
+                            source = cursor.getString(1),
+                            footnotes = ""
+                        )
+                    }
+                }
+            }
+        } finally {
+            db.close()
+        }
+        return null
+    }
+
+    private fun loadPeerKarimTranslation(surah: Int, ayah: Int): QuranTranslation? {
+        val file = bundledDatabase(
+            "quran-content/peer-karim/zia_ul_quran.db",
+            "zia-ul-quran-peer-karim.sqlite"
+        )
+        val db = SQLiteDatabase.openDatabase(file.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        try {
+            db.rawQuery(
+                "SELECT translation_ur FROM quran_karam_shah WHERE surah = ? AND ayah = ? LIMIT 1",
+                arrayOf(surah.toString(), ayah.toString())
+            ).use { cursor ->
+                if (cursor.moveToFirst()) {
+                    return QuranTranslation(
+                        language = "ur_karamsh",
+                        title = "Peer Muhammad Karam Shah — Zia-ul-Quran (Urdu)",
+                        translation = cursor.getString(0),
+                        source = "Zia-ul-Quran",
+                        footnotes = ""
+                    )
+                }
+            }
+        } finally {
+            db.close()
+        }
+        return null
     }
 
     fun loadPara(para: Int, language: String): List<QuranAyah> {
