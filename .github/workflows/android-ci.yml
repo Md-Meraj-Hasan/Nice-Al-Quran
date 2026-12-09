@@ -41,7 +41,22 @@ jobs:
       - name: Install DOCX layout renderer and Urdu/Arabic fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y libreoffice-writer fonts-noto-core fonts-noto-extra fonts-noto-ui-core fonts-indic
+          sudo apt-get install -y libreoffice-writer fontconfig fonts-noto-core fonts-noto-extra fonts-noto-ui-core fonts-indic
+          mkdir -p "$HOME/.local/share/fonts" "$HOME/.config/fontconfig/conf.d"
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf" \
+            --output "$HOME/.local/share/fonts/NotoNastaliqUrdu.ttf"
+          cat > "$HOME/.config/fontconfig/conf.d/99-jameel-noori-fallback.conf" <<'EOF'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <alias>
+              <family>Jameel Noori Nastaleeq</family>
+              <prefer><family>Noto Nastaliq Urdu</family></prefer>
+            </alias>
+          </fontconfig>
+          EOF
+          fc-cache --force --verbose
+          fc-match "Jameel Noori Nastaleeq" | grep -qi "Noto Nastaliq Urdu"
       - name: Render DOCX files with original page styling
         run: python3 scripts/render_docx_assets.py
       - name: Build debug APK
