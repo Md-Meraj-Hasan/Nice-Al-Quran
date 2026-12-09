@@ -658,7 +658,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             selected = activeSection == section || (section == "More" && activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Rukhsar-e-Riaz")),
             onClick = { activeSection = section },
             icon = { Text(when(section) { "Home" -> "⌂"; "Surah" -> "۞"; "Para" -> "▤"; "Favourites" -> "♡"; else -> "☰" }) },
-            label = { Text(section) }
+            label = { Text(section, fontSize = 10.sp, maxLines = 1, softWrap = false, letterSpacing = (-0.2).sp) }
           )
         }
       }
