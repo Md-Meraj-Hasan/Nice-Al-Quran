@@ -81,7 +81,7 @@ def main() -> None:
             # The DOCX may request Jameel Noori Nastaleeq, which is not installed
             # on many Android devices. Bundle the CI fallback font and map that
             # family name to it so Urdu shaping remains stable in WebView.
-            html = re.sub(r"Jameel\\s+Noori\\s+Nastaleeq", "Noto Nastaliq Urdu",
+            html = re.sub(r"Jameel\s+Noori\s+Nastaleeq", "Noto Nastaliq Urdu",
                           html, flags=re.IGNORECASE)
             bundled_font = Path.home() / ".local" / "share" / "fonts" / "NotoNastaliqUrdu.ttf"
             if bundled_font.is_file():
