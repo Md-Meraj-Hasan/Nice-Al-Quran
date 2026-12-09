@@ -39,7 +39,7 @@ RESPONSIVE_HEAD = """
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
-  :lang(ur), [lang^="ur"], [dir="rtl"] {
+  :lang(ur), [lang^="ur"] {
     font-family: "Noto Nastaliq Urdu", serif;
     direction: rtl;
     unicode-bidi: isolate;
