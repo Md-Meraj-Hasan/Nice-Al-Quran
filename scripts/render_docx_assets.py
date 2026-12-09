@@ -19,7 +19,17 @@ RESPONSIVE_HEAD = """
     box-sizing: border-box !important;
   }
   *, *::before, *::after { box-sizing: border-box !important; }
-  body { padding: 12px !important; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  @font-face {
+    font-family: "Noto Nastaliq Urdu";
+    src: url("NotoNastaliqUrdu.ttf") format("truetype");
+    font-weight: 100 900;
+  }
+  body {
+    padding: 12px !important;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    font-family: "Noto Naskh Arabic", "Noto Nastaliq Urdu", serif;
+  }
   table { max-width: 100% !important; width: 100% !important; box-sizing: border-box !important; }
   td, th { max-width: 100% !important; overflow-wrap: break-word; word-break: normal; }
   img, svg, video, object { max-width: 100% !important; height: auto !important; }
@@ -68,6 +78,16 @@ def main() -> None:
             html = rendered.read_text(encoding="utf-8", errors="replace")
             if len(html.strip()) < 100 or "<html" not in html.lower():
                 raise RuntimeError(f"Generated HTML is invalid or empty: {source.name}")
+            # The DOCX may request Jameel Noori Nastaleeq, which is not installed
+            # on many Android devices. Bundle the CI fallback font and map that
+            # family name to it so Urdu shaping remains stable in WebView.
+            html = re.sub(r"Jameel\\s+Noori\\s+Nastaleeq", "Noto Nastaliq Urdu",
+                          html, flags=re.IGNORECASE)
+            bundled_font = Path.home() / ".local" / "share" / "fonts" / "NotoNastaliqUrdu.ttf"
+            if bundled_font.is_file():
+                shutil.copy2(bundled_font, destination.parent / "NotoNastaliqUrdu.ttf")
+            else:
+                raise RuntimeError("Noto Nastaliq Urdu fallback font is missing from the CI runner.")
             destination.write_text(inject_responsive_head(html), encoding="utf-8")
 
             # Keep LibreOffice sidecar folders/files beside the HTML so embedded
