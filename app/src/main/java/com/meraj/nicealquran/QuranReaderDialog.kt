@@ -279,7 +279,7 @@ internal fun QuranReaderDialog(
                     else -> if (showTranslation) {
                         LazyColumn(
                             state = listState,
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp),
+                            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             items(
@@ -451,7 +451,7 @@ internal fun QuranReaderDialog(
                                     inlineContent = inlineAyahContent,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
                                     fontSize = arabicSize.sp,
                                     lineHeight = (arabicSize * 1.85f).sp,
                                     textAlign = TextAlign.Right,
