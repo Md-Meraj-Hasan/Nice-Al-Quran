@@ -32,8 +32,8 @@ RESPONSIVE_HEAD = """
 def inject_responsive_head(html: str) -> str:
     if 'id="alratv-responsive-document"' in html.lower():
         return html
-    if re.search(r"<head(?:\\s[^>]*)?>", html, re.IGNORECASE):
-        return re.sub(r"(<head(?:\\s[^>]*)?>)", r"\\1" + RESPONSIVE_HEAD,
+    if re.search(r"<head(?:\s[^>]*)?>", html, re.IGNORECASE):
+        return re.sub(r"(<head(?:\s[^>]*)?>)", r"\1" + RESPONSIVE_HEAD,
                       html, count=1, flags=re.IGNORECASE)
     return RESPONSIVE_HEAD + html
 
