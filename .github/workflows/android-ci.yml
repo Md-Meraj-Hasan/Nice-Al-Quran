@@ -62,6 +62,7 @@ jobs:
           fc-cache --force --verbose
           fc-match "Jameel Noori Nastaleeq" | grep -qi "Noto Nastaliq Urdu"
       # Continuous DOCX HTML assets include responsive CSS and the bundled Urdu fallback font.
+      # Preview font filenames are kept in sync with scripts/render_docx_assets.py.
       - name: Export DOCX files as continuous responsive HTML
         run: python3 scripts/render_docx_assets.py
       - name: Build debug APK
