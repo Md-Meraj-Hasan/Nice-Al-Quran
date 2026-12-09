@@ -26,7 +26,7 @@ EXPECTED = {
     "hi": ("hi", "hindi_omari", "1.1.5", "Hindi Translation — Azizul Haq Al-Omari"),
     # Each edition has its own database key for offline switching.
     "ur": ("ur", "urdu_junagarhi", "1.1.3", "Urdu Translation — Muhammad Junagarhi"),
-    "en": ("en", "english_rwwad", "1.0.21", "English Translation — Rowwad Translation Center"),
+    "en": ("en", "english_rwwad", "1.0.22", "English Translation — Rowwad Translation Center"),
     "en_sahih": ("en", "english_saheeh", "1.1.2", "English Translation — Saheeh International / Noor International Center"),
     "en_hilali": ("en", "english_hilali_khan", "1.1.3", "English Translation — Taqi-ud-Din al-Hilali and Muhammad Muhsin Khan"),
 }
