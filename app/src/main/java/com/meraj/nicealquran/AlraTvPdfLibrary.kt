@@ -281,7 +281,6 @@ private fun findAlraTvDocuments(
 
 @Composable
 private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
-    val context = LocalContext.current
     if (assetPath.isBlank()) {
         Text("DOCX ka responsive HTML preview APK mein nahi mila. Naya build install karein.",
             color = MaterialTheme.colorScheme.error)
