@@ -295,7 +295,7 @@ private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
                 settings.allowFileAccess = true
                 settings.useWideViewPort = false
                 settings.loadWithOverviewMode = false
-                settings.textZoom = textSize.toInt().coerceIn(70, 180)
+                settings.textZoom = (textSize / 20f * 100f).toInt().coerceIn(70, 180)
                 isHorizontalScrollBarEnabled = false
                 isVerticalScrollBarEnabled = true
                 overScrollMode = android.view.View.OVER_SCROLL_NEVER
@@ -304,7 +304,7 @@ private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
             }
         },
         update = { webView ->
-            webView.settings.textZoom = textSize.toInt().coerceIn(70, 180)
+            webView.settings.textZoom = (textSize / 20f * 100f).toInt().coerceIn(70, 180)
         }
     )
 }
