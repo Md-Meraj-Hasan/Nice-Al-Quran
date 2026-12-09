@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -107,22 +109,40 @@ internal fun AlraTvPdfLibrary(
                 IconButton(onClick = { onDarkModeChange(!isDark) }) {
                     Text(if (isDark) "☀" else "☾", color = MaterialTheme.colorScheme.primary)
                 }
-                IconButton(onClick = { showTextTools = !showTextTools }) {
-                    Text("Aa", color = MaterialTheme.colorScheme.primary)
-                }
-            }
-            if (showTextTools) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.End) {
-                    if (selectedDocument!!.isPdf) {
-                        TextButton(onClick = { pdfZoom = (pdfZoom - 0.1f).coerceAtLeast(0.7f) }) { Text("A−") }
-                        Text("${(pdfZoom * 100).toInt()}%", style = MaterialTheme.typography.labelSmall)
-                        TextButton(onClick = { pdfZoom = (pdfZoom + 0.1f).coerceAtMost(2.5f) }) { Text("A+") }
-                    } else {
-                        TextButton(onClick = { documentTextSize = (documentTextSize - 1f).coerceAtLeast(14f) }) { Text("A−") }
-                        Text("${documentTextSize.toInt()} sp", style = MaterialTheme.typography.labelSmall)
-                        TextButton(onClick = { documentTextSize = (documentTextSize + 1f).coerceAtMost(36f) }) { Text("A+") }
+                Box {
+                    IconButton(onClick = { showTextTools = !showTextTools }) {
+                        Text("Aa", color = MaterialTheme.colorScheme.primary)
+                    }
+                    DropdownMenu(
+                        expanded = showTextTools,
+                        onDismissRequest = { showTextTools = false }
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 8.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                        ) {
+                            if (selectedDocument!!.isPdf) {
+                                TextButton(onClick = {
+                                    pdfZoom = (pdfZoom - 0.1f).coerceAtLeast(0.7f)
+                                    showTextTools = false
+                                }) { Text("A−") }
+                                Text("${(pdfZoom * 100).toInt()}%", style = MaterialTheme.typography.labelSmall)
+                                TextButton(onClick = {
+                                    pdfZoom = (pdfZoom + 0.1f).coerceAtMost(2.5f)
+                                    showTextTools = false
+                                }) { Text("A+") }
+                            } else {
+                                TextButton(onClick = {
+                                    documentTextSize = (documentTextSize - 1f).coerceAtLeast(14f)
+                                    showTextTools = false
+                                }) { Text("A−") }
+                                Text("${documentTextSize.toInt()} sp", style = MaterialTheme.typography.labelSmall)
+                                TextButton(onClick = {
+                                    documentTextSize = (documentTextSize + 1f).coerceAtMost(36f)
+                                    showTextTools = false
+                                }) { Text("A+") }
+                            }
+                        }
                     }
                 }
             }
@@ -404,7 +424,7 @@ private fun AlraTvPdfDocument(assetPath: String, zoom: Float) {
         session == null -> Text("PDF open ho raha hai…",
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         else -> {
-            Text("$pageCount pages", style = MaterialTheme.typography.labelSmall,
+            Text("$pageCount", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary)
             LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(pageCount, key = { it }) { index ->
