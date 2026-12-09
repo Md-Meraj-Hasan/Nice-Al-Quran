@@ -26,12 +26,12 @@ RESPONSIVE_HEAD = """
   }
   @font-face {
     font-family: "Amiri";
-    src: url("Amiri.ttf") format("truetype");
+    src: url("Amiri-Regular.ttf") format("truetype");
     font-weight: 400;
   }
   @font-face {
     font-family: "Noto Sans Devanagari";
-    src: url("NotoSansDevanagari.ttf") format("truetype");
+    src: url("NotoSansDevanagari[wdth,wght].ttf") format("truetype");
     font-weight: 100 900;
   }
   body {
@@ -105,8 +105,8 @@ def main() -> None:
             font_dir = Path.home() / ".local" / "share" / "fonts"
             required_fonts = {
                 "NotoNastaliqUrdu.ttf": "Noto Nastaliq Urdu",
-                "Amiri.ttf": "Amiri",
-                "NotoSansDevanagari.ttf": "Noto Sans Devanagari",
+                "Amiri-Regular.ttf": "Amiri",
+                "NotoSansDevanagari[wdth,wght].ttf": "Noto Sans Devanagari",
             }
             for filename, family in required_fonts.items():
                 font_path = font_dir / filename
