@@ -73,7 +73,7 @@ internal fun RukhsarRiazReaderDialog(
             val repo = withContext(Dispatchers.IO) { RukhsarRiazRepository(context) }
             repository = repo
             kalaam = withContext(Dispatchers.IO) { repo.loadKalaam() }
-            if (kalaam.size != 39) error = "Database mein 39 kalaam expected the; ${kalaam.size} mile."
+            // Kalaam count is data-driven; new entries must never be blocked by a fixed total.
         } catch (e: Exception) {
             error = e.message ?: "Rukhsar-e-Riaz database load nahi ho saka."
         } finally { loading = false }
