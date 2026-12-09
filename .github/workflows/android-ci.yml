@@ -45,6 +45,10 @@ jobs:
           mkdir -p "$HOME/.local/share/fonts" "$HOME/.config/fontconfig/conf.d"
           curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf" \
             --output "$HOME/.local/share/fonts/NotoNastaliqUrdu.ttf"
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/amiri/Amiri%5Bwght%5D.ttf" \
+            --output "$HOME/.local/share/fonts/Amiri.ttf"
+          curl --fail --location --retry 3 "https://raw.githubusercontent.com/google/fonts/main/ofl/notosansdevanagari/NotoSansDevanagari%5Bwght%5D.ttf" \
+            --output "$HOME/.local/share/fonts/NotoSansDevanagari.ttf"
           cat > "$HOME/.config/fontconfig/conf.d/99-jameel-noori-fallback.conf" <<'EOF'
           <?xml version="1.0"?>
           <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
