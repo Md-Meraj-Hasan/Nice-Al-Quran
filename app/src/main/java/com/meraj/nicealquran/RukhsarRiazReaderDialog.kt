@@ -233,7 +233,7 @@ internal fun RukhsarRiazReaderDialog(
                                     }
                                 )) {
                                     Text(if (isUrdu) verse.urduText.ifBlank { "اردو متن دستیاب نہیں" } else verse.romanText,
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                                         fontSize = textSize.sp,
                                         lineHeight = (textSize * 1.55f).sp,
                                         textAlign = if (isUrdu) TextAlign.Right else TextAlign.Start,
