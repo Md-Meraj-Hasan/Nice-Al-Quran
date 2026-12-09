@@ -499,7 +499,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     Triple("Tilawat & Audio", "Recitation and offline audio", "Audio"),
                     Triple("Reading tools", "Search, bookmarks and reading utilities", "Tools"),
                     Triple("Downloads", "Manage downloaded recitations", "Downloads"),
-                    Triple("Rukhsar-e-Riaz", "39 Kalaam • Urdu Lipi aur Hinglish offline reading", "Rukhsar-e-Riaz")
+                    Triple("Rukhsar-e-Riaz", "All Kalaam • Urdu Lipi aur Hinglish offline reading", "Rukhsar-e-Riaz")
                 ).forEach { item ->
                     Card(Modifier.fillMaxWidth().clickable { activeSection = item.third }) {
                         Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
