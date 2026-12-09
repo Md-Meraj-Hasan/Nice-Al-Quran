@@ -201,11 +201,6 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var favouriteAyat by remember { mutableStateOf<List<QuranAyah>>(emptyList()) }
     var duaESaifiLines by remember { mutableStateOf<List<DuaESaifiLine>>(emptyList()) }
     var duaESaifiError by remember { mutableStateOf<String?>(null) }
-    var qaseedas by remember { mutableStateOf<List<Qaseeda>>(emptyList()) }
-    var qaseedaError by remember { mutableStateOf<String?>(null) }
-    var selectedQaseeda by remember { mutableStateOf<Qaseeda?>(null) }
-    var qaseedaFontSize by remember { mutableStateOf(25f) }
-    var showQaseedaTextSettings by remember { mutableStateOf(false) }
     var audioRefresh by remember { mutableIntStateOf(0) }
     var favouriteRefresh by remember { mutableIntStateOf(0) }
     var showSavedTranslation by remember {
@@ -230,29 +225,12 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 duaESaifiError = error.message ?: "Dua-e-Saifi database load nahi ho saka."
             }
         }
-        if (activeSection == "Qaseeda") {
-            qaseedaError = null
-            try {
-                qaseedas = withContext(Dispatchers.IO) { QaseedaRepository(context).loadQaseedas() }
-                if (qaseedas.size != 10) qaseedaError = "Qaseeda database mein 10 entries expected thi; ${qaseedas.size} mili."
-            } catch (error: Exception) {
-                qaseedaError = error.message ?: "Qaseeda database load nahi ho saka."
-            }
-        }
     }
 
-    BackHandler(enabled = !showReader && (activeSection != "Home" || selectedQaseeda != null)) {
-        when {
-            selectedQaseeda != null -> { selectedQaseeda = null; showQaseedaTextSettings = false }
-            activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda", "Rukhsar-e-Riaz") -> activeSection = "More"
-            activeSection == "More" -> activeSection = "Home"
-            else -> activeSection = "Home"
-        }
-    }
 
     Column(modifier = Modifier.fillMaxSize()) {
       Column(
-        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para" || activeSection == "AlraTV") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = if (activeSection == "AlraTV") 0.dp else 18.dp, vertical = if (activeSection in listOf("Qaseeda", "AlraTV")) 0.dp else 14.dp),
+        modifier = Modifier.weight(1f).fillMaxWidth().then(if (activeSection == "Home" || activeSection == "Surah" || activeSection == "Para" || activeSection == "AlraTV") Modifier else Modifier.verticalScroll(rememberScrollState())).padding(horizontal = if (activeSection == "AlraTV") 0.dp else 18.dp, vertical = if (activeSection in listOf("AlraTV")) 0.dp else 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
       ) {
         if (activeSection !in listOf("Qaseeda", "AlraTV")) Card(modifier = Modifier.fillMaxWidth()) {
@@ -492,10 +470,9 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("MENU & TOOLS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("More", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 listOf(
-                    Triple("AlraTV", "PDF library • Dua-e-Saifi, Qaseeda, Deen-e-Ilahi and more", "AlraTV"),
+                    Triple("AlraTV", "PDF library • Dua-e-Saifi, Deen-e-Ilahi and more", "AlraTV"),
                     Triple("Settings", "All reading, translation, display and audio preferences", "Settings"),
                     Triple("Dua-e-Saifi", "Arabic-only Dua-e-Saifi reading", "Dua-e-Saifi"),
-                    Triple("Qaseeda", "9 Hinglish and 1 Urdu Qaseeda • offline reading", "Qaseeda"),
                     Triple("Tilawat & Audio", "Recitation and offline audio", "Audio"),
                     Triple("Reading tools", "Search, bookmarks and reading utilities", "Tools"),
                     Triple("Downloads", "Manage downloaded recitations", "Downloads"),
@@ -531,74 +508,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                     }
                 }
             }
-            "Qaseeda" -> {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        selectedQaseeda?.title ?: "Qaseeda",
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = {
-                            selectedQaseeda = null
-                            showQaseedaTextSettings = false
-                        }) { Text("☷") }
-                        TextButton(onClick = { onDarkModeChange(!isDark) }) {
-                            Text(if (isDark) "☀" else "☾", color = MaterialTheme.colorScheme.primary)
-                        }
-                        TextButton(onClick = { showQaseedaTextSettings = !showQaseedaTextSettings }) { Text("Aa") }
-                    }
-                }
-                if (selectedQaseeda == null) {
-                    Text("9 Hinglish Qaseede • 1 Urdu-lipi Qaseeda", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    when {
-                        qaseedaError != null -> Text(qaseedaError!!)
-                        qaseedas.isEmpty() -> Text("Qaseede load ho rahe hain…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        else -> qaseedas.forEach { item ->
-                            Card(Modifier.fillMaxWidth().clickable { selectedQaseeda = item }) {
-                                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(item.title, fontWeight = FontWeight.SemiBold)
-                                        Text(if (item.isUrduScript) "اردو • Urdu script" else "Hinglish • Roman Urdu", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                    Text("›", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    val current = selectedQaseeda!!
-                    if (current.writer.isNotBlank()) Text(current.writer, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (showQaseedaTextSettings) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text("Text size", style = MaterialTheme.typography.labelMedium)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(onClick = { qaseedaFontSize = (qaseedaFontSize - 1f).coerceAtLeast(18f) }) { Text("A−") }
-                                Text("${qaseedaFontSize.toInt()} sp", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                                TextButton(onClick = { qaseedaFontSize = (qaseedaFontSize + 1f).coerceAtMost(36f) }) { Text("A+") }
-                            }
-                        }
-                        androidx.compose.material3.Slider(
-                            value = qaseedaFontSize,
-                            onValueChange = { qaseedaFontSize = it },
-                            valueRange = 18f..36f
-                        )
-                    }
-                    Text(
-                        current.lyrics,
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 24.dp),
-                        textAlign = if (current.isUrduScript) androidx.compose.ui.text.style.TextAlign.End else androidx.compose.ui.text.style.TextAlign.Start,
-                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = qaseedaFontSize.sp, lineHeight = (qaseedaFontSize * 1.65f).sp),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
+
             "Dua-e-Saifi" -> {
                 Text("DUA • ARABIC TILAWAT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("Dua-e-Saifi", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -741,7 +651,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
       NavigationBar {
         listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
           NavigationBarItem(
-            selected = activeSection == section || (section == "More" && activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Qaseeda", "Rukhsar-e-Riaz")),
+            selected = activeSection == section || (section == "More" && activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads", "Dua-e-Saifi", "Rukhsar-e-Riaz")),
             onClick = { activeSection = section },
             icon = { Text(when(section) { "Home" -> "⌂"; "Surah" -> "۞"; "Para" -> "▤"; "Favourites" -> "♡"; else -> "☰" }) },
             label = { Text(section) }
