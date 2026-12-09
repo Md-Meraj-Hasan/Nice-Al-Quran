@@ -30,13 +30,12 @@ RESPONSIVE_HEAD = """
 
 
 def inject_responsive_head(html: str) -> str:
-    if re.search(r'id=["\\']alratv-responsive-document["\\']', html, re.IGNORECASE):
+    if 'id="alratv-responsive-document"' in html.lower():
         return html
     if re.search(r"<head(?:\\s[^>]*)?>", html, re.IGNORECASE):
         return re.sub(r"(<head(?:\\s[^>]*)?>)", r"\\1" + RESPONSIVE_HEAD,
                       html, count=1, flags=re.IGNORECASE)
     return RESPONSIVE_HEAD + html
-
 
 def main() -> None:
     office = shutil.which("soffice") or shutil.which("libreoffice")
