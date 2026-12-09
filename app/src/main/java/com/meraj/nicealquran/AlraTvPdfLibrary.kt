@@ -45,6 +45,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +56,7 @@ import java.util.zip.ZipFile
 
 private data class AlraTvCategory(val key: String, val title: String)
 private data class AlraTvDocument(val assetPath: String, val title: String, val isPdf: Boolean)
+private data class AlraTvDocxParagraph(val text: String, val alignment: TextAlign, val isRtl: Boolean)
 
 @Composable
 internal fun AlraTvPdfLibrary(
@@ -275,7 +277,7 @@ private fun findAlraTvDocuments(
 @Composable
 private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
     val context = LocalContext.current
-    var paragraphs by remember(assetPath) { mutableStateOf<List<String>>(emptyList()) }
+    var paragraphs by remember(assetPath) { mutableStateOf<List<AlraTvDocxParagraph>>(emptyList()) }
     var error by remember(assetPath) { mutableStateOf<String?>(null) }
     var loading by remember(assetPath) { mutableStateOf(true) }
 
@@ -304,30 +306,57 @@ private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
         else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(paragraphs) { paragraph ->
                 Text(
-                    text = paragraph,
+                    text = paragraph.text,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = textSize.sp, textDirection = TextDirection.ContentOrRtl)
+                    textAlign = paragraph.alignment,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = textSize.sp,
+                        textDirection = if (paragraph.isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+                    )
                 )
             }
         }
     }
 }
 
-private fun readDocxParagraphs(file: File): List<String> {
+private fun readDocxParagraphs(file: File): List<AlraTvDocxParagraph> {
     ZipFile(file).use { zip ->
         val entry = zip.getEntry("word/document.xml") ?: error("DOCX ke andar document.xml nahi mili.")
         val parser = Xml.newPullParser().apply {
             setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
             setInput(zip.getInputStream(entry), "UTF-8")
         }
-        val paragraphs = mutableListOf<String>()
+        val paragraphs = mutableListOf<AlraTvDocxParagraph>()
         val current = StringBuilder()
         var insideText = false
+        var alignment = TextAlign.Start
+        var isRtl = false
         var event = parser.eventType
         while (event != XmlPullParser.END_DOCUMENT) {
             when (event) {
                 XmlPullParser.START_TAG -> when (parser.name) {
-                    "p" -> current.setLength(0)
+                    "p" -> {
+                        current.setLength(0)
+                        alignment = TextAlign.Start
+                        isRtl = false
+                    }
+                    "jc" -> {
+                        val value = parser.getAttributeValue(
+                            "http://schemas.openxmlformats.org/wordprocessingml/2006/main", "val"
+                        ) ?: (0 until parser.attributeCount).firstNotNullOfOrNull { index ->
+                            if (parser.getAttributeName(index) == "val") parser.getAttributeValue(index) else null
+                        }
+                        alignment = when (value?.lowercase()) {
+                            "center" -> TextAlign.Center
+                            "right" -> TextAlign.Right
+                            "left" -> TextAlign.Left
+                            "both", "distribute" -> TextAlign.Justify
+                            "end" -> TextAlign.End
+                            "start" -> TextAlign.Start
+                            else -> alignment
+                        }
+                    }
+                    "bidi" -> isRtl = true
                     "t" -> insideText = true
                     "tab" -> current.append('\t')
                     "br", "cr" -> current.append('\n')
@@ -337,7 +366,7 @@ private fun readDocxParagraphs(file: File): List<String> {
                     "t" -> insideText = false
                     "p" -> {
                         val line = current.toString().trim()
-                        if (line.isNotEmpty()) paragraphs += line
+                        if (line.isNotEmpty()) paragraphs += AlraTvDocxParagraph(line, alignment, isRtl)
                         current.setLength(0)
                     }
                 }
@@ -348,10 +377,6 @@ private fun readDocxParagraphs(file: File): List<String> {
     }
 }
 
-/**
- * PdfRenderer and its pageCount/render calls share one lock. Disposal can therefore
- * never close the renderer while a page is being opened or rendered.
- */
 private class AlraTvPdfSession(private val renderer: PdfRenderer) {
     private var closed = false
 
