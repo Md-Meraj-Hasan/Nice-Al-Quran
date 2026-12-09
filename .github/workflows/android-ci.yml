@@ -57,7 +57,7 @@ jobs:
           EOF
           fc-cache --force --verbose
           fc-match "Jameel Noori Nastaleeq" | grep -qi "Noto Nastaliq Urdu"
-      - name: Render DOCX files with original page styling
+      - name: Export DOCX files as continuous responsive HTML
         run: python3 scripts/render_docx_assets.py
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
