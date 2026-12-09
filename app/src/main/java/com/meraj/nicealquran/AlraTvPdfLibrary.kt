@@ -3,22 +3,21 @@ package com.meraj.nicealquran
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
-import android.util.Xml
+import android.webkit.WebView
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -44,24 +43,19 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.xmlpull.v1.XmlPullParser
 import java.io.File
-import java.util.zip.ZipFile
 
 private data class AlraTvCategory(val key: String, val title: String)
 private data class AlraTvDocument(
     val assetPath: String,
     val title: String,
     val isPdf: Boolean,
-    val renderedPdfAssetPath: String? = null
+    val renderedHtmlAssetPath: String? = null
 )
-private data class AlraTvDocxParagraph(val text: String, val alignment: TextAlign, val isRtl: Boolean)
 
 @Composable
 internal fun AlraTvPdfLibrary(
@@ -134,7 +128,7 @@ internal fun AlraTvPdfLibrary(
                             Modifier.padding(horizontal = 8.dp),
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                         ) {
-                            if (selectedDocument!!.isPdf || selectedDocument!!.renderedPdfAssetPath != null) {
+                            if (selectedDocument!!.isPdf) {
                                 TextButton(onClick = {
                                     pdfZoom = (pdfZoom - 0.1f).coerceAtLeast(0.7f)
                                     showTextTools = false
@@ -160,9 +154,9 @@ internal fun AlraTvPdfLibrary(
                 }
             }
             androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (selectedDocument!!.isPdf || selectedDocument!!.renderedPdfAssetPath != null) {
+                if (selectedDocument!!.isPdf) {
                     AlraTvPdfDocument(
-                        assetPath = selectedDocument!!.renderedPdfAssetPath ?: selectedDocument!!.assetPath,
+                        assetPath = selectedDocument!!.assetPath,
                         zoom = pdfZoom,
                         offsetX = pdfOffsetX,
                         offsetY = pdfOffsetY,
@@ -173,7 +167,10 @@ internal fun AlraTvPdfLibrary(
                         }
                     )
                 } else {
-                    AlraTvDocxDocument(assetPath = selectedDocument!!.assetPath, textSize = documentTextSize)
+                    AlraTvDocxDocument(
+                        assetPath = selectedDocument!!.renderedHtmlAssetPath ?: "",
+                        textSize = documentTextSize
+                    )
                 }
             }
         }
@@ -269,8 +266,8 @@ private fun findAlraTvDocuments(
                         assetPath = child,
                         title = entry,
                         isPdf = lower.endsWith(".pdf"),
-                        renderedPdfAssetPath = if (lower.endsWith(".docx")) {
-                            "ALRATV_RENDERED/${child.removePrefix("$directory/").substringBeforeLast('.')}.pdf"
+                        renderedHtmlAssetPath = if (lower.endsWith(".docx")) {
+                            "ALRATV_RENDERED/${child.removePrefix("$directory/").substringBeforeLast('.')}.html"
                         } else null
                     )
                 }
@@ -285,104 +282,32 @@ private fun findAlraTvDocuments(
 @Composable
 private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
     val context = LocalContext.current
-    var paragraphs by remember(assetPath) { mutableStateOf<List<AlraTvDocxParagraph>>(emptyList()) }
-    var error by remember(assetPath) { mutableStateOf<String?>(null) }
-    var loading by remember(assetPath) { mutableStateOf(true) }
-
-    LaunchedEffect(assetPath) {
-        loading = true
-        error = null
-        val result = withContext(Dispatchers.IO) {
-            runCatching {
-                val target = File(context.cacheDir, "alratv_" + assetPath.hashCode() + ".docx")
-                context.assets.open(assetPath).use { input ->
-                    target.outputStream().use { output -> input.copyTo(output) }
-                }
-                readDocxParagraphs(target)
-            }
-        }
-        result.onSuccess { paragraphs = it }
-            .onFailure { error = it.message ?: "DOCX document open nahi ho saka." }
-        loading = false
+    if (assetPath.isBlank()) {
+        Text("DOCX ka responsive HTML preview APK mein nahi mila. Naya build install karein.",
+            color = MaterialTheme.colorScheme.error)
+        return
     }
-
-    when {
-        loading -> Text("Word document open ho raha hai…",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        error != null -> Text(error!!)
-        paragraphs.isEmpty() -> Text("Is DOCX file mein readable text nahi mila.")
-        else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(paragraphs) { paragraph ->
-                Text(
-                    text = paragraph.text,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp),
-                    textAlign = paragraph.alignment,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = textSize.sp,
-                        textDirection = if (paragraph.isRtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
-                    )
-                )
+    AndroidView(
+        modifier = Modifier.fillMaxSize().clipToBounds(),
+        factory = { viewContext ->
+            WebView(viewContext).apply {
+                settings.javaScriptEnabled = false
+                settings.domStorageEnabled = false
+                settings.allowFileAccess = true
+                settings.useWideViewPort = false
+                settings.loadWithOverviewMode = false
+                settings.textZoom = textSize.toInt().coerceIn(70, 180)
+                isHorizontalScrollBarEnabled = false
+                isVerticalScrollBarEnabled = true
+                overScrollMode = android.view.View.OVER_SCROLL_NEVER
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                loadUrl("file:///android_asset/$assetPath")
             }
+        },
+        update = { webView ->
+            webView.settings.textZoom = textSize.toInt().coerceIn(70, 180)
         }
-    }
-}
-
-private fun readDocxParagraphs(file: File): List<AlraTvDocxParagraph> {
-    ZipFile(file).use { zip ->
-        val entry = zip.getEntry("word/document.xml") ?: error("DOCX ke andar document.xml nahi mili.")
-        val parser = Xml.newPullParser().apply {
-            setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
-            setInput(zip.getInputStream(entry), "UTF-8")
-        }
-        val paragraphs = mutableListOf<AlraTvDocxParagraph>()
-        val current = StringBuilder()
-        var insideText = false
-        var alignment = TextAlign.Start
-        var isRtl = false
-        var event = parser.eventType
-        while (event != XmlPullParser.END_DOCUMENT) {
-            when (event) {
-                XmlPullParser.START_TAG -> when (parser.name) {
-                    "p" -> {
-                        current.setLength(0)
-                        alignment = TextAlign.Start
-                        isRtl = false
-                    }
-                    "jc" -> {
-                        val value = parser.getAttributeValue(
-                            "http://schemas.openxmlformats.org/wordprocessingml/2006/main", "val"
-                        ) ?: (0 until parser.attributeCount).firstNotNullOfOrNull { index ->
-                            if (parser.getAttributeName(index) == "val") parser.getAttributeValue(index) else null
-                        }
-                        alignment = when (value?.lowercase()) {
-                            "center" -> TextAlign.Center
-                            "right" -> TextAlign.Right
-                            "left" -> TextAlign.Left
-                            "both", "distribute" -> TextAlign.Justify
-                            "end" -> TextAlign.End
-                            "start" -> TextAlign.Start
-                            else -> alignment
-                        }
-                    }
-                    "bidi" -> isRtl = true
-                    "t" -> insideText = true
-                    "tab" -> current.append('\t')
-                    "br", "cr" -> current.append('\n')
-                }
-                XmlPullParser.TEXT -> if (insideText) current.append(parser.text)
-                XmlPullParser.END_TAG -> when (parser.name) {
-                    "t" -> insideText = false
-                    "p" -> {
-                        val line = current.toString().trim()
-                        if (line.isNotEmpty()) paragraphs += AlraTvDocxParagraph(line, alignment, isRtl)
-                        current.setLength(0)
-                    }
-                }
-            }
-            event = parser.next()
-        }
-        return paragraphs
-    }
+    )
 }
 
 private class AlraTvPdfSession(private val renderer: PdfRenderer) {
@@ -490,7 +415,7 @@ private fun AlraTvPdfDocument(
             val currentOffsetX by androidx.compose.runtime.rememberUpdatedState(offsetX)
             val currentOffsetY by androidx.compose.runtime.rememberUpdatedState(offsetY)
             Box(
-                Modifier.fillMaxSize().pointerInput(Unit) {
+                Modifier.fillMaxSize().clipToBounds().pointerInput(Unit) {
                     detectTransformGestures { centroid, pan, zoomChange, _ ->
                         val oldZoom = currentZoom
                         val newZoom = (oldZoom * zoomChange).coerceIn(0.7f, 4f)
@@ -542,15 +467,13 @@ private fun AlraTvPdfPage(session: AlraTvPdfSession, pageIndex: Int) {
             DisposableEffect(pageBitmap) {
                 onDispose { pageBitmap.recycle() }
             }
-            BoxWithConstraints(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp).horizontalScroll(rememberScrollState()),
-                contentAlignment = androidx.compose.ui.Alignment.TopCenter
-            ) {
-                Image(bitmap = pageBitmap.asImageBitmap(),
-                    contentDescription = "PDF page ${pageIndex + 1}",
-                    contentScale = ContentScale.FillWidth,
-                    modifier = Modifier.width(maxWidth))
-            }
+            Image(
+                bitmap = pageBitmap.asImageBitmap(),
+                contentDescription = "PDF page ${pageIndex + 1}",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                    .aspectRatio(pageBitmap.width.toFloat() / pageBitmap.height.toFloat())
+            )
         }
         pageError != null -> Text("Page ${pageIndex + 1}: " + pageError!!,
             color = MaterialTheme.colorScheme.error)
