@@ -7,6 +7,7 @@ import android.util.Xml
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -76,6 +80,8 @@ internal fun AlraTvPdfLibrary(
     var showTextTools by remember { mutableStateOf(false) }
     var documentTextSize by remember { mutableFloatStateOf(20f) }
     var pdfZoom by remember { mutableFloatStateOf(1f) }
+    var pdfOffsetX by remember { mutableFloatStateOf(0f) }
+    var pdfOffsetY by remember { mutableFloatStateOf(0f) }
 
     BackHandler(enabled = true) {
         when {
@@ -128,7 +134,7 @@ internal fun AlraTvPdfLibrary(
                                 }) { Text("A−") }
                                 Text("${(pdfZoom * 100).toInt()}%", style = MaterialTheme.typography.labelSmall)
                                 TextButton(onClick = {
-                                    pdfZoom = (pdfZoom + 0.1f).coerceAtMost(2.5f)
+                                    pdfZoom = (pdfZoom + 0.1f).coerceAtMost(4f)
                                     showTextTools = false
                                 }) { Text("A+") }
                             } else {
@@ -148,7 +154,17 @@ internal fun AlraTvPdfLibrary(
             }
             androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (selectedDocument!!.isPdf) {
-                    AlraTvPdfDocument(assetPath = selectedDocument!!.assetPath, zoom = pdfZoom)
+                    AlraTvPdfDocument(
+                        assetPath = selectedDocument!!.assetPath,
+                        zoom = pdfZoom,
+                        offsetX = pdfOffsetX,
+                        offsetY = pdfOffsetY,
+                        onTransform = { newZoom, newOffsetX, newOffsetY ->
+                            pdfZoom = newZoom
+                            pdfOffsetX = newOffsetX
+                            pdfOffsetY = newOffsetY
+                        }
+                    )
                 } else {
                     AlraTvDocxDocument(assetPath = selectedDocument!!.assetPath, textSize = documentTextSize)
                 }
@@ -186,7 +202,12 @@ internal fun AlraTvPdfLibrary(
                             color = MaterialTheme.colorScheme.primary)
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(documents, key = { it.assetPath }) { document ->
-                                Card(Modifier.fillMaxWidth().clickable { selectedDocument = document }) {
+                                Card(Modifier.fillMaxWidth().clickable {
+                                    selectedDocument = document
+                                    pdfZoom = 1f
+                                    pdfOffsetX = 0f
+                                    pdfOffsetY = 0f
+                                }) {
                                     Row(Modifier.fillMaxWidth().padding(16.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(document.title, modifier = Modifier.weight(1f),
@@ -371,7 +392,13 @@ private class AlraTvPdfSession(private val renderer: PdfRenderer) {
 }
 
 @Composable
-private fun AlraTvPdfDocument(assetPath: String, zoom: Float) {
+private fun AlraTvPdfDocument(
+    assetPath: String,
+    zoom: Float,
+    offsetX: Float,
+    offsetY: Float,
+    onTransform: (Float, Float, Float) -> Unit
+) {
     val context = LocalContext.current
     var session by remember(assetPath) { mutableStateOf<AlraTvPdfSession?>(null) }
     var pageCount by remember(assetPath) { mutableStateOf(0) }
@@ -426,9 +453,37 @@ private fun AlraTvPdfDocument(assetPath: String, zoom: Float) {
         else -> {
             Text("$pageCount", style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary)
-            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(pageCount, key = { it }) { index ->
-                    AlraTvPdfPage(session = session!!, pageIndex = index, zoom = zoom)
+            val currentZoom by androidx.compose.runtime.rememberUpdatedState(zoom)
+            val currentOffsetX by androidx.compose.runtime.rememberUpdatedState(offsetX)
+            val currentOffsetY by androidx.compose.runtime.rememberUpdatedState(offsetY)
+            Box(
+                Modifier.fillMaxSize().pointerInput(Unit) {
+                    detectTransformGestures { centroid, pan, zoomChange, _ ->
+                        val oldZoom = currentZoom
+                        val newZoom = (oldZoom * zoomChange).coerceIn(0.7f, 4f)
+                        val ratio = newZoom / oldZoom
+                        val centerX = size.width / 2f
+                        val centerY = size.height / 2f
+                        val relativeX = centroid.x - centerX
+                        val relativeY = centroid.y - centerY
+                        val newOffsetX = relativeX + pan.x + (currentOffsetX - relativeX) * ratio
+                        val newOffsetY = relativeY + pan.y + (currentOffsetY - relativeY) * ratio
+                        onTransform(newZoom, newOffsetX, newOffsetY)
+                    }
+                }
+            ) {
+                LazyColumn(
+                    Modifier.fillMaxSize().graphicsLayer {
+                        scaleX = zoom
+                        scaleY = zoom
+                        translationX = offsetX
+                        translationY = offsetY
+                    },
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(pageCount, key = { it }) { index ->
+                        AlraTvPdfPage(session = session!!, pageIndex = index)
+                    }
                 }
             }
         }
@@ -436,11 +491,11 @@ private fun AlraTvPdfDocument(assetPath: String, zoom: Float) {
 }
 
 @Composable
-private fun AlraTvPdfPage(session: AlraTvPdfSession, pageIndex: Int, zoom: Float) {
+private fun AlraTvPdfPage(session: AlraTvPdfSession, pageIndex: Int) {
     var pageError by remember(session, pageIndex) { mutableStateOf<String?>(null) }
-    val bitmap by produceState<Bitmap?>(initialValue = null, session, pageIndex, zoom) {
+    val bitmap by produceState<Bitmap?>(initialValue = null, session, pageIndex) {
         value = withContext(Dispatchers.IO) {
-            runCatching { session.renderPage(pageIndex, zoom) }
+            runCatching { session.renderPage(pageIndex, 1f) }
                 .onFailure { failure ->
                     pageError = failure.message ?: "Is PDF page ko render nahi kiya ja saka."
                 }
@@ -461,7 +516,7 @@ private fun AlraTvPdfPage(session: AlraTvPdfSession, pageIndex: Int, zoom: Float
                 Image(bitmap = pageBitmap.asImageBitmap(),
                     contentDescription = "PDF page ${pageIndex + 1}",
                     contentScale = ContentScale.FillWidth,
-                    modifier = Modifier.width(maxWidth * zoom))
+                    modifier = Modifier.width(maxWidth))
             }
         }
         pageError != null -> Text("Page ${pageIndex + 1}: " + pageError!!,
