@@ -222,23 +222,21 @@ internal fun RukhsarRiazReaderDialog(
                     else -> {
                         if (error != null) Text(error!!, Modifier.padding(20.dp))
                         else LazyColumn(Modifier.fillMaxSize().padding(horizontal = 14.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            verticalArrangement = Arrangement.spacedBy(0.dp)) {
                             items(couplets, key = { "${selected!!.id}-${it.number}-${it.romanText.hashCode()}" }) { verse ->
-                                Column(Modifier.fillMaxWidth().padding(vertical = 7.dp).combinedClickable(
+                                Column(Modifier.fillMaxWidth().padding(bottom = textSize.dp).combinedClickable(
                                     onClick = {},
                                     onLongClick = {
                                         val key = selected!!.id.toString()
                                         bookmarkIds = bookmarkIds + key
                                         prefs.edit().putStringSet("bookmarks", bookmarkIds).apply()
                                     }
-                                ), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(verse.number.toString(), style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary)
+                                )) {
                                     Text(if (isUrdu) verse.urduText.ifBlank { "اردو متن دستیاب نہیں" } else verse.romanText,
                                         modifier = Modifier.fillMaxWidth(),
                                         fontSize = textSize.sp,
-                                        lineHeight = (textSize * 1.75f).sp,
-                                        textAlign = if (isUrdu) TextAlign.End else TextAlign.Start,
+                                        lineHeight = (textSize * 1.55f).sp,
+                                        textAlign = if (isUrdu) TextAlign.Right else TextAlign.Start,
                                         style = MaterialTheme.typography.bodyLarge.copy(
                                             textDirection = if (isUrdu) TextDirection.Rtl else TextDirection.ContentOrLtr
                                         ),
