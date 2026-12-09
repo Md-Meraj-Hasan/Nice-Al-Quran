@@ -29,6 +29,7 @@ internal data class QuranDescription(
 
 /** Reads the build-time generated offline Quran dataset from the APK; never uses network access. */
 internal class QuranContentRepository(context: Context) {
+    private val appContext = context.applicationContext
     private val databaseFile: File = File(context.filesDir, "quran-content.sqlite").also { target ->
         val expectedVersion = 3
         val installedVersion = if (target.isFile && target.length() > 0L) {
@@ -204,9 +205,9 @@ internal class QuranContentRepository(context: Context) {
     }
 
     private fun bundledDatabase(assetPath: String, fileName: String): File {
-        val target = File(context.filesDir, fileName)
+        val target = File(appContext.filesDir, fileName)
         if (!target.isFile || target.length() == 0L) {
-            context.assets.open(assetPath).use { input ->
+            appContext.assets.open(assetPath).use { input ->
                 target.parentFile?.mkdirs()
                 target.outputStream().use { output -> input.copyTo(output) }
             }
