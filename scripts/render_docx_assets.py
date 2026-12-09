@@ -24,11 +24,33 @@ RESPONSIVE_HEAD = """
     src: url("NotoNastaliqUrdu.ttf") format("truetype");
     font-weight: 100 900;
   }
+  @font-face {
+    font-family: "Amiri";
+    src: url("Amiri.ttf") format("truetype");
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: "Noto Sans Devanagari";
+    src: url("NotoSansDevanagari.ttf") format("truetype");
+    font-weight: 100 900;
+  }
   body {
     padding: 12px !important;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    font-family: "Noto Naskh Arabic", "Noto Nastaliq Urdu", serif;
+  }
+  :lang(ur), [lang^="ur"], [dir="rtl"] {
+    font-family: "Noto Nastaliq Urdu", serif;
+    direction: rtl;
+    unicode-bidi: isolate;
+  }
+  :lang(ar), [lang^="ar"] {
+    font-family: "Amiri", serif;
+    direction: rtl;
+    unicode-bidi: isolate;
+  }
+  :lang(hi), [lang^="hi"] {
+    font-family: "Noto Sans Devanagari", sans-serif;
   }
   table { max-width: 100% !important; width: 100% !important; box-sizing: border-box !important; }
   td, th { max-width: 100% !important; overflow-wrap: break-word; word-break: normal; }
@@ -78,16 +100,26 @@ def main() -> None:
             html = rendered.read_text(encoding="utf-8", errors="replace")
             if len(html.strip()) < 100 or "<html" not in html.lower():
                 raise RuntimeError(f"Generated HTML is invalid or empty: {source.name}")
-            # The DOCX may request Jameel Noori Nastaleeq, which is not installed
-            # on many Android devices. Bundle the CI fallback font and map that
-            # family name to it so Urdu shaping remains stable in WebView.
-            html = re.sub(r"Jameel\s+Noori\s+Nastaleeq", "Noto Nastaliq Urdu",
+            # Keep preview fonts separate by script: Urdu Nastaliq, Arabic Naskh,
+            # and Hindi Devanagari. These affect only generated HTML, never DOCX files.
+            font_dir = Path.home() / ".local" / "share" / "fonts"
+            required_fonts = {
+                "NotoNastaliqUrdu.ttf": "Noto Nastaliq Urdu",
+                "Amiri.ttf": "Amiri",
+                "NotoSansDevanagari.ttf": "Noto Sans Devanagari",
+            }
+            for filename, family in required_fonts.items():
+                font_path = font_dir / filename
+                if not font_path.is_file():
+                    raise RuntimeError(f"Required preview font is missing: {family} ({filename})")
+                shutil.copy2(font_path, destination.parent / filename)
+
+            # LibreOffice may emit Word's font names in inline styles. Map only
+            # those named families to their dedicated Web Preview equivalents.
+            html = re.sub(r"Jameel\\s+Noori\\s+Nastaleeq", "Noto Nastaliq Urdu",
                           html, flags=re.IGNORECASE)
-            bundled_font = Path.home() / ".local" / "share" / "fonts" / "NotoNastaliqUrdu.ttf"
-            if bundled_font.is_file():
-                shutil.copy2(bundled_font, destination.parent / "NotoNastaliqUrdu.ttf")
-            else:
-                raise RuntimeError("Noto Nastaliq Urdu fallback font is missing from the CI runner.")
+            html = re.sub(r"Traditional\\s+Arabic", "Amiri", html, flags=re.IGNORECASE)
+            html = re.sub(r"Nirmala\\s+UI", "Noto Sans Devanagari", html, flags=re.IGNORECASE)
             destination.write_text(inject_responsive_head(html), encoding="utf-8")
 
             # Keep LibreOffice sidecar folders/files beside the HTML so embedded
