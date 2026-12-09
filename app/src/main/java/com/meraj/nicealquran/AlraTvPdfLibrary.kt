@@ -55,7 +55,12 @@ import java.io.File
 import java.util.zip.ZipFile
 
 private data class AlraTvCategory(val key: String, val title: String)
-private data class AlraTvDocument(val assetPath: String, val title: String, val isPdf: Boolean)
+private data class AlraTvDocument(
+    val assetPath: String,
+    val title: String,
+    val isPdf: Boolean,
+    val renderedPdfAssetPath: String? = null
+)
 private data class AlraTvDocxParagraph(val text: String, val alignment: TextAlign, val isRtl: Boolean)
 
 @Composable
@@ -129,7 +134,7 @@ internal fun AlraTvPdfLibrary(
                             Modifier.padding(horizontal = 8.dp),
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                         ) {
-                            if (selectedDocument!!.isPdf) {
+                            if (selectedDocument!!.isPdf || selectedDocument!!.renderedPdfAssetPath != null) {
                                 TextButton(onClick = {
                                     pdfZoom = (pdfZoom - 0.1f).coerceAtLeast(0.7f)
                                     showTextTools = false
@@ -155,9 +160,9 @@ internal fun AlraTvPdfLibrary(
                 }
             }
             androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (selectedDocument!!.isPdf) {
+                if (selectedDocument!!.isPdf || selectedDocument!!.renderedPdfAssetPath != null) {
                     AlraTvPdfDocument(
-                        assetPath = selectedDocument!!.assetPath,
+                        assetPath = selectedDocument!!.renderedPdfAssetPath ?: selectedDocument!!.assetPath,
                         zoom = pdfZoom,
                         offsetX = pdfOffsetX,
                         offsetY = pdfOffsetY,
@@ -263,7 +268,10 @@ private fun findAlraTvDocuments(
                     found += AlraTvDocument(
                         assetPath = child,
                         title = entry,
-                        isPdf = lower.endsWith(".pdf")
+                        isPdf = lower.endsWith(".pdf"),
+                        renderedPdfAssetPath = if (lower.endsWith(".docx")) {
+                            "ALRATV_RENDERED/${child.removePrefix("$directory/").substringBeforeLast('.')}.pdf"
+                        } else null
                     )
                 }
                 else -> visit(child)

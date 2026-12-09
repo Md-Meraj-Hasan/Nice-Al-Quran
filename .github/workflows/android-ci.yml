@@ -38,6 +38,12 @@ jobs:
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
       - name: Import and verify offline Quran text and translations
         run: python3 scripts/build_offline_quran_content.py
+      - name: Install DOCX layout renderer and Urdu/Arabic fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-writer fonts-noto-core fonts-noto-extra fonts-noto-ui-core fonts-indic
+      - name: Render DOCX files with original page styling
+        run: python3 scripts/render_docx_assets.py
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
       - name: Upload debug APK
