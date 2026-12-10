@@ -146,7 +146,7 @@ internal fun AlraTvPdfLibrary(
                         ) {
                             if (selectedDocument!!.isPdf) {
                                 TextButton(onClick = {
-                                    pdfZoom = (pdfZoom - 0.1f).coerceAtLeast(0.7f)
+                                    pdfZoom = (pdfZoom - 0.1f).coerceAtLeast(1f)
                                     showTextTools = false
                                 }) { Text("A−") }
                                 Text("${(pdfZoom * 100).toInt()}%", style = MaterialTheme.typography.labelSmall)
@@ -477,7 +477,7 @@ private fun AlraTvPdfDocument(
                 Modifier.fillMaxSize().clipToBounds().pointerInput(Unit) {
                     detectTransformGestures { centroid, pan, zoomChange, _ ->
                         val oldZoom = currentZoom
-                        val newZoom = (oldZoom * zoomChange).coerceIn(0.7f, 4f)
+                        val newZoom = (oldZoom * zoomChange).coerceIn(1f, 4f)
                         val ratio = newZoom / oldZoom
                         val centerX = size.width / 2f
                         val centerY = size.height / 2f
