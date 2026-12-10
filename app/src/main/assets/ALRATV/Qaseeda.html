@@ -122,9 +122,30 @@
     .control-row {
       width: 100%;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 4px;
+      justify-content: flex-start;
+      gap: 6px;
+      overflow: visible;
+    }
+    .top-control-bar { overflow: visible; }
+    #langPopupWrapper {
+      z-index: 120;
+      flex: 0 0 auto;
+      min-width: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #langPopupWrapper .qaseeda-popup-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: auto;
+      width: min(320px, 88vw);
+      max-height: min(62vh, 520px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      pointer-events: auto;
     }
 
     .pill-group {
@@ -139,8 +160,12 @@
     }
 
     .search-group {
-      flex: 1 1 auto;
+      flex: 1 1 100%;
       min-width: 0;
+      order: 5;
+    }
+    .control-row > .pill-group:not(#langPopupWrapper):not(.search-group) {
+      flex: 0 0 auto;
     }
 
     .search-icon {
@@ -241,7 +266,14 @@
 
     .qaseeda-popup-menu.show {
       display: flex;
+      visibility: visible;
+      opacity: 1;
     }
+    .qaseeda-popup-menu,
+    .qaseeda-popup-menu * {
+      pointer-events: auto;
+    }
+    .popup-trigger-btn { touch-action: manipulation; }
 
     .popup-header {
       font-size: 12px;
@@ -1559,9 +1591,12 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
     }
 
     // Pop-Up Toggle
-    qaseedaPopupBtn.addEventListener('click', (e) => {
+    // Pointer events respond reliably to taps in Android WebView.
+    qaseedaPopupBtn.addEventListener('pointerup', (e) => {
+      e.preventDefault();
       e.stopPropagation();
-      const isOpen = qaseedaPopupMenu.classList.toggle('show');
+      const isOpen = !qaseedaPopupMenu.classList.contains('show');
+      qaseedaPopupMenu.classList.toggle('show', isOpen);
       qaseedaPopupBtn.classList.toggle('open', isOpen);
     });
 
