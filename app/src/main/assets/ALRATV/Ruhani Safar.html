@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>روحانی سفر - Ruhani Safar</title>
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts for Urdu Nastaliq & Naskh -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -242,122 +241,65 @@
       background: linear-gradient(180deg, #ec4899, #f59e0b, #10b981);
       border-radius: 9999px;
     }
+
+    /* Offline-first controls: independent of Tailwind/CDN availability. */
+    html, body { min-height: 100vh; display: flex; flex-direction: column; }
+    .top-control-bar { padding: 8px; flex: 0 0 auto; }
+    .control-row { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .control-pill { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 4px 7px; border: 1px solid var(--control-border); border-radius: 999px; background: rgba(128,128,128,.10); }
+    .search-group { flex: 1 1 100%; width: 100%; }
+    .search-icon { display: block; width: 18px !important; height: 18px !important; min-width: 18px; max-width: 18px; flex: 0 0 18px; opacity: .75; }
+    .search-input { display: block; flex: 1 1 auto; width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--control-text); font: 14px 'Noto Naskh Arabic', sans-serif; padding: 3px 5px; }
+    .search-input::placeholder { color: var(--control-text); opacity: .65; }
+    .icon-btn, .theme-btn { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 28px; height: 28px; padding: 0 6px; border: 1px solid var(--control-border); border-radius: 999px; background: rgba(128,128,128,.13); color: var(--control-text); font: 700 12px system-ui, sans-serif; touch-action: manipulation; }
+    .theme-btn { width: 28px; padding: 0; font-size: 13px; }
+    .theme-btn.active { outline: 2px solid #d97706; }
+    .match-counter { flex: 0 0 auto; padding: 2px 5px; border-radius: 999px; background: rgba(128,128,128,.14); font: 11px monospace; white-space: nowrap; }
+    .clear-btn { color: #dc2626; }
+    .hidden { display: none !important; }
+    main { flex: 1 1 auto; width: 100%; margin: 0; padding: 0; }
+    .title-wrap { text-align: center; margin: 0 0 18px; padding: 0 0 14px; border-bottom: 1px dashed rgba(217,119,6,.45); }
+    .title-badge { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; max-width: 100%; padding: 10px 18px; border-radius: 24px; background: linear-gradient(90deg,rgba(236,72,153,.1),rgba(245,158,11,.14),rgba(16,185,129,.1)); border: 1px solid rgba(217,119,6,.35); }
+    .book-icon { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#ec4899,#f59e0b,#10b981); color: #fff; font-size: 20px; }
+    .book-title-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; margin: 0; font-size: clamp(20px,5vw,30px); line-height: 1.6; font-weight: 700; color: var(--text-main); text-align: center; }
+    .title-separator { opacity: .4; }
+    .book-title-urdu { color: var(--text-heading); font-family: var(--urdu-font); }
+    .footer-ornament { margin-top: 28px; padding-top: 18px; border-top: 1px dashed rgba(217,119,6,.45); text-align: center; }
+    .footer-badge { display: inline-block; max-width: 100%; padding: 6px 18px; border-radius: 999px; background: linear-gradient(90deg,rgba(236,72,153,.14),rgba(245,158,11,.14),rgba(16,185,129,.14)); font-size: 14px; font-weight: 700; }
+    .scroll-top-btn { position: fixed; right: 16px; bottom: 20px; z-index: 40; display: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: linear-gradient(135deg,#ec4899,#f59e0b,#10b981); color: #fff; font-size: 20px; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+    .scroll-top-btn.visible { display: inline-flex; align-items: center; justify-content: center; }
+    @media (min-width: 768px) { .search-group { flex: 1 1 auto; width: auto; } }
+
   </style>
 </head>
 <body class="theme-light min-h-screen flex flex-col">
 
   <!-- TOP CONTROL SECTION (100% Auto-Fit Single Row, Zero Horizontal Scroll) -->
-  <header class="top-control-bar w-full px-1.5 py-1.5 sm:px-3 sm:py-2" dir="ltr">
-    <div class="w-full flex items-center justify-between gap-1 sm:gap-2">
-
-      <!-- 1. SEARCH WORDS GROUP (Flexible Auto-Fit) -->
-      <div class="flex-1 min-w-0 flex items-center gap-0.5 sm:gap-1 bg-slate-500/10 border border-slate-400/30 rounded-full px-1.5 sm:px-2.5 py-1 shadow-inner">
-        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 opacity-70 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
-        </svg>
-        <input
-          id="searchInput"
-          type="text"
-          dir="rtl"
-          placeholder="تلاش..."
-          aria-label="Search Urdu words"
-          class="flex-1 min-w-0 w-full bg-transparent border-none outline-none text-xs sm:text-sm px-1 font-sans placeholder:opacity-60"
-        />
-        <button
-          id="clearSearchBtn"
-          type="button"
-          title="Clear Search"
-          class="hidden text-[11px] w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center rounded-full hover:bg-red-500/20 text-red-500 font-bold transition shrink-0"
-        >
-          ×
-        </button>
-        <span id="matchCounter" class="text-[10px] sm:text-[11px] font-mono px-1 sm:px-1.5 py-0.5 rounded-full bg-slate-500/15 text-center shrink-0">
-          0/0
-        </span>
-        <button
-          id="prevMatchBtn"
-          type="button"
-          title="Previous Match"
-          class="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full bg-slate-500/15 hover:bg-emerald-500 hover:text-white transition text-[9px] sm:text-[10px] font-bold shrink-0"
-        >
-          ▲
-        </button>
-        <button
-          id="nextMatchBtn"
-          type="button"
-          title="Next Match"
-          class="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full bg-slate-500/15 hover:bg-emerald-500 hover:text-white transition text-[9px] sm:text-[10px] font-bold shrink-0"
-        >
-          ▼
-        </button>
+  <header class="top-control-bar" dir="ltr">
+    <div class="control-row">
+      <div class="control-pill search-group">
+        <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path stroke-linecap="round" d="M20 20l-3.5-3.5"></path></svg>
+        <input id="searchInput" type="text" dir="rtl" placeholder="تلاش..." aria-label="Search Urdu words" class="search-input" />
+        <button id="clearSearchBtn" type="button" title="Clear Search" class="clear-btn hidden">×</button>
+        <span id="matchCounter" class="match-counter">0/0</span>
+        <button id="prevMatchBtn" type="button" title="Previous Match" class="icon-btn">▲</button>
+        <button id="nextMatchBtn" type="button" title="Next Match" class="icon-btn">▼</button>
       </div>
-
-      <!-- 2. TEXT SIZE GROUP (Compact A- / A+ Only) -->
-      <div class="flex items-center gap-0.5 sm:gap-1 bg-slate-500/10 border border-slate-400/30 rounded-full px-1.5 sm:px-2 py-1 shrink-0">
-        <button
-          id="decreaseFontBtn"
-          type="button"
-          title="Decrease Text Size"
-          class="w-6 h-6 flex items-center justify-center rounded-full bg-slate-500/15 hover:bg-amber-500 hover:text-white font-bold text-[11px] sm:text-xs transition shrink-0"
-        >
-          A-
-        </button>
-        <button
-          id="increaseFontBtn"
-          type="button"
-          title="Increase Text Size"
-          class="w-6 h-6 flex items-center justify-center rounded-full bg-slate-500/15 hover:bg-amber-500 hover:text-white font-bold text-[11px] sm:text-xs transition shrink-0"
-        >
-          A+
-        </button>
+      <div class="control-pill size-group">
+        <button id="decreaseFontBtn" type="button" title="Decrease Text Size" class="icon-btn">A-</button>
+        <button id="increaseFontBtn" type="button" title="Increase Text Size" class="icon-btn">A+</button>
       </div>
-
-      <!-- 3. THEME SWITCHER GROUP (4 Compact Circular Buttons Only) -->
-      <div class="flex items-center gap-1 sm:gap-1.5 bg-slate-500/10 border border-slate-400/30 rounded-full px-1.5 sm:px-2 py-1 shrink-0">
-        <button
-          type="button"
-          data-theme="theme-light"
-          title="Light Theme"
-          aria-label="Light Theme"
-          class="theme-btn w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full text-[11px] sm:text-xs transition ring-2 ring-amber-500 scale-105 bg-white text-slate-900 shadow-sm shrink-0"
-        >
-          ☀️
-        </button>
-        <button
-          type="button"
-          data-theme="theme-sepia"
-          title="Sepia Parchment Theme"
-          aria-label="Sepia Parchment Theme"
-          class="theme-btn w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full text-[11px] sm:text-xs transition bg-[#fbf5e8] text-[#3e2723] border border-amber-700/40 shrink-0"
-        >
-          📜
-        </button>
-        <button
-          type="button"
-          data-theme="theme-emerald"
-          title="Spiritual Emerald Theme"
-          aria-label="Spiritual Emerald Theme"
-          class="theme-btn w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full text-[11px] sm:text-xs transition bg-emerald-900 text-emerald-100 border border-emerald-400/40 shrink-0"
-        >
-          🌿
-        </button>
-        <button
-          type="button"
-          data-theme="theme-dark"
-          title="Dark Night Theme"
-          aria-label="Dark Night Theme"
-          class="theme-btn w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full text-[11px] sm:text-xs transition bg-slate-900 text-slate-100 border border-slate-600 shrink-0"
-        >
-          🌙
-        </button>
+      <div class="control-pill theme-group">
+        <button type="button" data-theme="theme-light" title="Light Theme" aria-label="Light Theme" class="theme-btn active">☀️</button>
+        <button type="button" data-theme="theme-sepia" title="Sepia Parchment Theme" aria-label="Sepia Parchment Theme" class="theme-btn">📜</button>
+        <button type="button" data-theme="theme-emerald" title="Spiritual Emerald Theme" aria-label="Spiritual Emerald Theme" class="theme-btn">🌿</button>
+        <button type="button" data-theme="theme-dark" title="Dark Night Theme" aria-label="Dark Night Theme" class="theme-btn">🌙</button>
       </div>
-
     </div>
   </header>
 
   <!-- MAIN CONTENT AREA WITH FULL-WIDTH EDGE-TO-EDGE COLORFUL FRAME -->
-  <main class="flex-1 w-full m-0 p-0" dir="rtl">
+  <main dir="rtl">
     <div class="colorful-outer-frame">
       <article class="ornamental-inner-frame">
         <!-- Slim Corner Accents -->
@@ -366,29 +308,16 @@
         <div class="corner-ornament corner-bl"></div>
         <div class="corner-ornament corner-br"></div>
 
-        <!-- Prominent Book Title Header Inside Frame Above Bismillah -->
-        <div class="text-center mb-5 pb-4 border-b border-dashed border-amber-500/40" dir="ltr">
-          <div class="inline-flex flex-col sm:flex-row items-center justify-center gap-2.5 px-5 py-2.5 rounded-3xl bg-gradient-to-r from-pink-500/10 via-amber-500/15 to-emerald-500/10 border border-amber-500/30 shadow-sm">
-            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-tr from-pink-500 via-amber-500 to-emerald-500 text-white text-xl shadow-md shrink-0">
-              📖
-            </span>
-            <h1 class="text-lg sm:text-2xl md:text-3xl font-bold tracking-wide text-center">
-              <span>Ruhani Safar</span>
-              <span class="mx-2 opacity-40">|</span>
-              <span style="font-family: var(--urdu-font); color: var(--text-heading);" dir="rtl">روحانی سفر</span>
-            </h1>
-          </div>
-        </div>
+        <div class="title-wrap" dir="ltr"><div class="title-badge">
+          <span class="book-icon">📖</span>
+          <h1 class="book-title-text"><span>Ruhani Safar</span><span class="title-separator">|</span><span class="book-title-urdu" dir="rtl">روحانی سفر</span></h1>
+        </div></div>
 
         <!-- Center-Aligned Urdu Book Body -->
         <div id="bookContent" class="urdu-reader-content"></div>
 
         <!-- Footer Ornament -->
-        <div class="mt-8 pt-5 border-t border-dashed border-amber-500/40 text-center">
-          <span class="inline-block px-5 py-1.5 rounded-full bg-gradient-to-r from-pink-500/15 via-amber-500/15 to-emerald-500/15 text-sm font-semibold">
-            ✦ اختتام کتاب — روحانی سفر ✦
-          </span>
-        </div>
+        <div class="footer-ornament"><span class="footer-badge">✦ اختتام کتاب — روحانی سفر ✦</span></div>
       </article>
     </div>
   </main>
@@ -398,7 +327,7 @@
     id="scrollTopBtn"
     type="button"
     title="اوپر جائیں"
-    class="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-gradient-to-tr from-pink-500 via-amber-500 to-emerald-500 text-white shadow-lg flex items-center justify-center text-lg font-bold hover:scale-110 transition opacity-0 pointer-events-none"
+    class="scroll-top-btn"
   >
     ↑
   </button>
@@ -609,9 +538,9 @@
     // Scroll to Top Button Visibility
     window.addEventListener('scroll', () => {
       if (window.scrollY > 350) {
-        scrollTopBtn.classList.remove('opacity-0', 'pointer-events-none');
+        scrollTopBtn.classList.add('visible');
       } else {
-        scrollTopBtn.classList.add('opacity-0', 'pointer-events-none');
+        scrollTopBtn.classList.remove('visible');
       }
     });
 
