@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قصائد - Qaseedas</title>
+  <style>
+    :root {
+      --bg-paper: #ffffff;
+      --text-main: #1e293b;
+      --text-heading: #065f46;
+      --border-inner: #16a34a;
+      --control-bg: rgba(255, 255, 255, 0.97);
+      --control-text: #0f172a;
+      --accent-glow: rgba(22, 163, 74, 0.25);
+      --frame-green: #16a34a;
+      --verse-color-a: #0f172a;
+      --verse-color-b: #047857;
+      --stanza-bg: rgba(22, 163, 74, 0.035);
+      --stanza-border: rgba(22, 163, 74, 0.22);
+      --urdu-font: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Tahoma', 'Arial', serif;
+      --roman-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --base-font-size: 24px;
+    }
+
+    body.theme-light {
+      --bg-paper: #ffffff;
+      --text-main: #1e293b;
+      --text-heading: #065f46;
+      --border-inner: #16a34a;
+      --control-bg: rgba(255, 255, 255, 0.97);
+      --control-text: #0f172a;
+      --accent-glow: rgba(22, 163, 74, 0.25);
+      --frame-green: #16a34a;
+      --verse-color-a: #0f172a;
+      --verse-color-b: #047857;
+      --stanza-bg: rgba(22, 163, 74, 0.035);
+      --stanza-border: rgba(22, 163, 74, 0.22);
+    }
+
+    body.theme-sepia {
+      --bg-paper: #fbf5e8;
+      --text-main: #3e2723;
+      --text-heading: #15803d;
+      --border-inner: #15803d;
+      --control-bg: rgba(251, 245, 232, 0.97);
+      --control-text: #3e2723;
+      --accent-glow: rgba(21, 128, 61, 0.25);
+      --frame-green: #15803d;
+      --verse-color-a: #3e2723;
+      --verse-color-b: #9a3412;
+      --stanza-bg: rgba(180, 83, 9, 0.05);
+      --stanza-border: rgba(180, 83, 9, 0.24);
+    }
+
+    body.theme-emerald {
+      --bg-paper: #064e3b;
+      --text-main: #ecfdf5;
+      --text-heading: #fcd34d;
+      --border-inner: #34d399;
+      --control-bg: rgba(6, 78, 59, 0.97);
+      --control-text: #ecfdf5;
+      --accent-glow: rgba(52, 211, 153, 0.35);
+      --frame-green: #10b981;
+      --verse-color-a: #ecfdf5;
+      --verse-color-b: #fde68a;
+      --stanza-bg: rgba(16, 185, 129, 0.09);
+      --stanza-border: rgba(52, 211, 153, 0.28);
+    }
+
+    body.theme-dark {
+      --bg-paper: #111827;
+      --text-main: #f1f5f9;
+      --text-heading: #34d399;
+      --border-inner: #22c55e;
+      --control-bg: rgba(17, 24, 39, 0.97);
+      --control-text: #f8fafc;
+      --accent-glow: rgba(34, 197, 94, 0.3);
+      --frame-green: #22c55e;
+      --verse-color-a: #f8fafc;
+      --verse-color-b: #6ee7b7;
+      --stanza-bg: rgba(34, 197, 94, 0.07);
+      --stanza-border: rgba(34, 197, 94, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      margin: 0 !important;
+      padding: 0 !important;
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      font-family: var(--urdu-font);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky Top Control Bar - Flush Full Width (0 Outer Gap) */
+    .top-control-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      margin: 0;
+      padding: 6px 8px;
+      background: var(--control-bg);
+      border-left: 6px solid var(--frame-green);
+      border-right: 6px solid var(--frame-green);
+      border-top: 4px solid var(--frame-green);
+      border-bottom: 3px solid var(--frame-green);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      color: var(--control-text);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .control-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(128, 128, 128, 0.11);
+      border: 1px solid rgba(128, 128, 128, 0.28);
+      border-radius: 9999px;
+      padding: 3px 6px;
+      position: relative;
+    }
+
+    .search-group {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .search-icon {
+      width: 15px;
+      height: 15px;
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: inherit;
+      font-size: 13px;
+      padding: 0 4px;
+    }
+
+    .icon-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 9999px;
+      background: rgba(128, 128, 128, 0.16);
+      color: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s, color 0.2s, transform 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .lang-btn {
+      height: 24px;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      border-radius: 9999px;
+      background: rgba(128, 128, 128, 0.15);
+      color: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      background: rgba(22, 163, 74, 0.22);
+    }
+
+    .lang-btn.active {
+      background: #16a34a;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.35);
+    }
+
+    .popup-trigger-btn.open {
+      background: #d97706;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4);
+    }
+
+    /* Pop-Up Title List Menu */
+    .qaseeda-popup-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: min(320px, 88vw);
+      max-height: 68vh;
+      overflow-y: auto;
+      background: var(--bg-paper);
+      color: var(--text-main);
+      border: 2px solid var(--frame-green);
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+      padding: 8px;
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .qaseeda-popup-menu.show {
+      display: flex;
+    }
+
+    .popup-header {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-heading);
+      padding: 4px 10px 6px;
+      border-bottom: 1px dashed rgba(217, 119, 6, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .popup-item {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: rgba(128, 128, 128, 0.08);
+      color: var(--text-main);
+      padding: 7px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .popup-item:hover {
+      background: rgba(22, 163, 74, 0.18);
+      border-color: var(--frame-green);
+      transform: translateX(2px);
+    }
+
+    .popup-item-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .popup-item-title {
+      flex: 1 1 auto;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .popup-item-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      background: rgba(217, 119, 6, 0.16);
+      color: var(--text-heading);
+      flex-shrink: 0;
+    }
+
+    .clear-btn {
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      display: none;
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .match-counter {
+      font-size: 11px;
+      font-family: monospace;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      background: rgba(128, 128, 128, 0.16);
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .theme-btn[data-theme="theme-light"] { background: #ffffff; color: #0f172a; }
+    .theme-btn[data-theme="theme-sepia"] { background: #fbf5e8; color: #3e2723; }
+    .theme-btn[data-theme="theme-emerald"] { background: #064e3b; color: #ecfdf5; }
+    .theme-btn[data-theme="theme-dark"] { background: #0f172a; color: #f8fafc; }
+
+    .theme-btn.active {
+      box-shadow: 0 0 0 2px #f59e0b;
+      transform: scale(1.08);
+    }
+
+    /* Flush Edge-to-Edge Green Frame on Both Sides (0 Outer Gap) */
+    main {
+      flex: 1 1 auto;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .colorful-outer-frame {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border-left: 6px solid var(--frame-green);
+      border-right: 6px solid var(--frame-green);
+      border-bottom: 6px solid var(--frame-green);
+      background-color: var(--bg-paper);
+      box-shadow: inset 0 0 18px var(--accent-glow);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .ornamental-inner-frame {
+      width: 100%;
+      margin: 0;
+      padding: 16px 12px;
+      position: relative;
+      background-color: var(--bg-paper);
+      transition: background-color 0.3s ease;
+    }
+
+    @media (min-width: 768px) {
+      .top-control-bar,
+      .colorful-outer-frame {
+        border-left-width: 8px;
+        border-right-width: 8px;
+      }
+      .colorful-outer-frame {
+        border-bottom-width: 8px;
+      }
+      .ornamental-inner-frame {
+        padding: 24px 28px;
+      }
+    }
+
+    /* Slim Corner Accents */
+    .corner-ornament {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--border-inner);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    .corner-tl { top: 6px; left: 6px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 6px; }
+    .corner-tr { top: 6px; right: 6px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 6px; }
+    .corner-bl { bottom: 6px; left: 6px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 6px; }
+    .corner-br { bottom: 6px; right: 6px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 6px; }
+
+    /* Book Title Header */
+    .title-wrap {
+      text-align: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed rgba(217, 119, 6, 0.45);
+    }
+
+    .title-badge {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(236,72,153,0.1), rgba(245,158,11,0.14), rgba(16,185,129,0.1));
+      border: 1px solid rgba(217, 119, 6, 0.35);
+    }
+
+    .book-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #ec4899, #f59e0b, #10b981);
+      color: #ffffff;
+      font-size: 20px;
+    }
+
+    .book-title-text {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Center Aligned Book Content */
+    .urdu-reader-content {
+      text-align: center !important;
+      font-size: var(--base-font-size);
+      word-spacing: 2px;
+    }
+
+    .qaseeda-section {
+      margin: 0 auto 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px dashed rgba(217, 119, 6, 0.38);
+      scroll-margin-top: 64px;
+    }
+
+    .qaseeda-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    /* Separated Stanza & Verse Lines with Repeating Two-Color Styling */
+    .nazm-stanza {
+      margin: 0 auto 1.25rem;
+      padding: 0.75rem 0.65rem;
+      border-radius: 14px;
+      background-color: var(--stanza-bg);
+      border-top: 1px solid var(--stanza-border);
+      border-bottom: 1px solid var(--stanza-border);
+    }
+
+    .nazm-line {
+      display: block;
+      text-align: center !important;
+      margin: 0.25rem auto;
+      padding: 0.12rem 0.35rem;
+      border-radius: 8px;
+      transition: color 0.25s ease;
+    }
+
+    .nazm-line.lang-urdu {
+      font-family: var(--urdu-font);
+      line-height: 2.35;
+      direction: rtl;
+    }
+
+    .nazm-line.lang-roman {
+      font-family: var(--roman-font);
+      font-size: calc(var(--base-font-size) * 0.86);
+      font-weight: 600;
+      line-height: 1.85;
+      direction: ltr;
+      letter-spacing: 0.2px;
+    }
+
+    .nazm-line.color-a {
+      color: var(--verse-color-a);
+    }
+
+    .nazm-line.color-b {
+      color: var(--verse-color-b);
+    }
+
+    /* Search Highlighting */
+    mark.search-highlight {
+      background-color: #fde047;
+      color: #0f172a;
+      padding: 0 4px;
+      border-radius: 6px;
+      box-shadow: 0 0 0 1px #eab308;
+    }
+
+    mark.search-highlight.active-match {
+      background-color: #f97316;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
+    }
+
+    .footer-ornament {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(217, 119, 6, 0.45);
+      text-align: center;
+    }
+
+    .footer-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(236,72,153,0.14), rgba(245,158,11,0.14), rgba(16,185,129,0.14));
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .scroll-top-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 40;
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #ec4899, #f59e0b, #10b981);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.2s;
+    }
+
+    .scroll-top-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scroll-top-btn:hover {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body class="theme-light">
+
+  <!-- TOP CONTROL SECTION (100% Auto-Fit Single Row) -->
+  <header class="top-control-bar" dir="ltr">
+    <div class="control-row">
+
+      <!-- 1. QASEEDA POP-UP SELECTOR + URDU / HINGLISH LANGUAGE CHOOSER -->
+      <div class="pill-group" id="langPopupWrapper">
+        <button
+          type="button"
+          id="qaseedaPopupBtn"
+          title="Choose Single Qaseeda"
+          class="lang-btn popup-trigger-btn"
+        >
+          📜 <span id="popupBtnLabel">Qaseedas</span> ▾
+        </button>
+        <button
+          type="button"
+          data-lang="Urdu"
+          title="Urdu Qaseedas"
+          class="lang-btn"
+          style="font-family: var(--urdu-font); font-size: 13px;"
+        >
+          اردو
+        </button>
+        <button
+          type="button"
+          data-lang="Roman Urdu"
+          title="Hinglish / Roman Urdu Qaseedas"
+          class="lang-btn"
+        >
+          Hinglish
+        </button>
+
+        <!-- Pop-Up Title List -->
+        <div id="qaseedaPopupMenu" class="qaseeda-popup-menu" role="menu" aria-label="Qaseeda Titles">
+          <div class="popup-header">
+            <span>📜 Select Single Qaseeda</span>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button type="button" id="showAllQaseedasBtn" class="lang-btn" style="height: 20px; padding: 0 7px; font-size: 10px;">All (10)</button>
+              <span id="popupCountBadge">10</span>
+            </div>
+          </div>
+          <div id="qaseedaPopupList" style="display: flex; flex-direction: column; gap: 4px;"></div>
+        </div>
+      </div>
+
+      <!-- 2. SEARCH WORDS GROUP -->
+      <div class="pill-group search-group">
+        <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          dir="auto"
+          placeholder="Search / تلاش..."
+          aria-label="Search words"
+          class="search-input"
+        />
+        <button id="clearSearchBtn" type="button" title="Clear Search" class="icon-btn clear-btn">×</button>
+        <span id="matchCounter" class="match-counter">0/0</span>
+        <button id="prevMatchBtn" type="button" title="Previous Match" class="icon-btn">▲</button>
+        <button id="nextMatchBtn" type="button" title="Next Match" class="icon-btn">▼</button>
+      </div>
+
+      <!-- 3. TEXT SIZE GROUP -->
+      <div class="pill-group">
+        <button id="decreaseFontBtn" type="button" title="Decrease Text Size" class="icon-btn">A-</button>
+        <button id="increaseFontBtn" type="button" title="Increase Text Size" class="icon-btn">A+</button>
+      </div>
+
+      <!-- 4. THEME SWITCHER GROUP -->
+      <div class="pill-group">
+        <button type="button" data-theme="theme-light" title="Light Theme" class="theme-btn active">☀️</button>
+        <button type="button" data-theme="theme-sepia" title="Sepia Theme" class="theme-btn">📜</button>
+        <button type="button" data-theme="theme-emerald" title="Emerald Theme" class="theme-btn">🌿</button>
+        <button type="button" data-theme="theme-dark" title="Dark Theme" class="theme-btn">🌙</button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA WITH FLUSH EDGE-TO-EDGE GREEN FRAME -->
+  <main dir="rtl">
+    <div class="colorful-outer-frame">
+      <article class="ornamental-inner-frame">
+        <div class="corner-ornament corner-tl"></div>
+        <div class="corner-ornament corner-tr"></div>
+        <div class="corner-ornament corner-bl"></div>
+        <div class="corner-ornament corner-br"></div>
+
+        <!-- Book Title Header -->
+        <div class="title-wrap" dir="ltr">
+          <div class="title-badge">
+            <span class="book-icon">📖</span>
+            <h1 class="book-title-text">
+              <span>Qaseedas</span>
+              <span style="opacity: 0.4;">|</span>
+              <span style="font-family: var(--urdu-font); color: var(--text-heading);" dir="rtl">مجموعۂ قصائد</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Center-Aligned Qaseedas Content (No individual titles on page) -->
+        <div id="bookContent" class="urdu-reader-content"></div>
+
+        <!-- Footer Ornament -->
+        <div class="footer-ornament">
+          <span class="footer-badge">✦ اختتام — مجموعۂ قصائد ✦</span>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <button id="scrollTopBtn" type="button" title="اوپر جائیں" class="scroll-top-btn">↑</button>
+
+  <script>
+    // Each entry includes both 'roman' (Hinglish) and 'urdu' script versions so switching
+    // Urdu / Hinglish keeps the SAME selected Qaseeda without changing to another poem!
+    const qaseedasData = [
+      {
+        id: 1,
+        title: "Gohar Shahi Marhaba",
+        urduTitle: "گوہر شاہی مرحبا",
+        defaultLang: "Roman Urdu",
+        urdu: `مرحبا یا مرحبا گوہر شاہی مرحبا۔۔۔۲
+
+سرکار کی آمد مرحبا، گوہر کی آمد مرحبا۔۔۔
+
+چہرہ نورانی مرحبا، زلفیں مستانی مرحبا۔۔۔
+
+مرحبا یا مرحبا گوہر شاہی مرحبا۔۔۔۲
+
+کملی والے سے نسبت تو نے عطا کی ہم کو۔۔۔
+اللہ کی محبت تو نے عطا کی ہم کو۔۔۔
+ہر عیب سے بھی نفرت تو نے عطا کی ہم کو۔۔۔۲
+
+غافل دلوں کو تو نے۔۔۔۲ اللہ اللہ میں لگایا۔۔۔
+مرحبا یا مرحبا گوہر شاہی مرحبا۔۔۔۲
+
+اللہ کی رحمت مرحبا، سرکار کی عظمت مرحبا،
+گوہر کی صحبت مرحبا، یہ اپنی قسمت مرحبا
+
+مرحبا یا مرحبا گوہر شاہی مرحبا۔۔۔۲
+
+ٹھکرائے ہوئے دنیا کے آئے ہیں دوارے تیرے، کر عشق عطا اب اپنا سب عیب چھڑا دیں میرے۔۔۔
+
+مجھ کو بھی اپنا بنا لے قربان میں گوہر تیرے، جو تیرا ہوا دنیا میں۔۔۔۲
+
+تن من دھن اس نے لٹایا، مرحبا مرحبا گوہر شاہی مرحبا۔۔۔۲`,
+        roman: `Marhaba Ya Marhaba GOHAR Shahi Marhaba...2
+
+Sarkar Ki Aamad Marhaba, Gohar ki Aamad Marhaba...
+
+Chehra Noorani Marhaba , Zulfein Mastani Marhaba...
+
+Marhaba Ya Marhaba GOHAR Shahi Marhaba...2
+
+Kamli Wale Se Nishbat Tune Ata Ki Hamko...
+Allah Ki Mohabbat Tune Ata Ki Hamko...
+Har Aib Se Bhi Nafrat Tune Ata Ki Hamko...2
+
+
+Gafil Dilon Ko Tune...2 Allah Allah Me Lagaya...
+Marhaba Ya Marhaba GOHAR Shahi Marhaba...2
+
+Allah Ki Rehmat Marhaba, Sarkar ki Azmat Marhaba,
+Gohar Ki Sohbat Marhaba, Ye apni Kismat Marhaba
+
+Marhaba Ya Marhaba GOHAR Shahi Marhaba...2
+
+Thukraye Huye Duniya Ke Aaye Hain Duware Tere, Kar Ishq Ata Ab Apna Sab Aib Chhura Dein Mere...
+
+Mujhko Bhi Apna Bna Le  Qurban Mai GOHAR Tere, Jo Tera Hua Duniya Me...2
+
+Tan Mann Dhan Usne Lutaya, Marhaba Marhaba GOHAR Shahi Marhaba...2`
+      },
+      {
+        id: 2,
+        title: "Gohar Teri Ada Pe Kurban",
+        urduTitle: "گوہر تیری ادا پہ قربان",
+        defaultLang: "Urdu",
+        urdu: `گوہر تیری ادا پہ قربان تیرے بندے۔۔۔ تو عشق عاشقوں کا معشوق تیرے بندے
+
+تیرے سوا کسی کو یہ جانتے نہیں ہیں۔۔۔ زندان نظر گوبر میں قید تیرے بندے
+
+پوشیدہ تو خضن میں سب منتظر ازل سے۔۔۔ تری آستین میں چھپ کر یہاں آئیں تیرے بندے
+
+تجھے دیکھنا عبادت معراج زم ہو جانا۔۔۔ اے خالق اللہ مسجود تیرے بندے
+
+شمس و قمر میں تیری تصویر بولتی ہے۔۔۔ اکش ریاض سے مانوس تیرے بندے
+
+کیوں یاد تیری آئے جب تو جدا نہیں ہے۔۔۔ را ریاض کرتے کرتے با ریاض تیری بندی
+
+ثابت قسم گوبر کی بر ایک ادا نرالی۔۔۔ بندوں کا خدا ہونا اور خدا ہے تیرے بندے
+
+تجھے مشکلوں میں جب بھی جس نے پکارا گوبر۔۔۔ مشکل کشا یا گوبر ممنون تیرے بندے
+
+تو سب سے باخبر ہے، ہر راز تجھ پہ عریاں۔۔۔ تجھ سے علم غیبی پاکر عالم ہیں تیرے بندے
+
+تو عشق کے جہاں سے نفرت مٹانے آیا۔۔۔ بر روح کو عشق بخشا مسرور تیرے بندے
+
+اے مالک حقیقی بے حد کریم گوہر۔۔۔ قدموں میں سر جھکائیں، گریاں ہیں تیرے بندے
+
+ترے کرم کا صدقہ سرکار اب عطا ہو۔۔۔ تو ہی سہارا سب کا بے بس ہیں تیرے بندے
+
+مجدھار میں بے نیا، کوئی نہیں خیویہ۔۔۔ کیجیے خبر را گوبر مغروق تیرے بندے
+
+تجھے کس طرح منائیں او روٹھ جانے والے۔۔۔ لوٹا دے مسکراہٹ، ممنون تیرے بندے
+
+دل اٹھ گیا جہاں سے گزرے مسافرانہ۔۔۔ منزل ہے تیری بستی معزوم تیرے بندے
+
+يونس ادائیں گوہر یونس سے تیرے بندے۔۔۔ غیبت کا بھید میں ہوں، ہاں مجھ سے تیرے بندے
+(غیبت کا بھید یونس ، یونس سے تیرے بندے)`,
+        roman: `Gohar teri ada pe kurban tere bandey... Tu ishq aashiqon ka mashooq tere bandey
+
+Tere siwa kisi ko ye jaante nahin hain... Zindan-e-nazar Gohar mein qaid tere bandey
+
+Poshida tu khizan mein sab muntazir azal se... Teri aasteen mein chhup kar yahan aaye tere bandey
+
+Tujhe dekhna ibaadat meraaj zam ho jaana... Aye khaaliq Allah masjood tere bandey
+
+Shams-o-qamar mein teri tasveer bolti hai... Aksh-e-riyaaz se maanoos tere bandey
+
+Kyun yaad teri aaye jab tu juda nahin hai... Raaz-e-riyaaz karte karte ba-riyaaz teri bandi
+
+Saabit qasam Gohar ki har ek ada niraali... Bandons ka khuda hona aur khuda hain tere bandey
+
+Tujhe mushkilon mein jab bhi jis ne pukaara Gohar... Mushkil kusha ya Gohar mamnoon tere bandey
+
+Tu sab se ba-khabar hai, har raaz tujh pe uryaan... Tujh se ilm-e-ghaibi paakar aalim hain tere bandey
+
+Tu ishq ke jahan se nafrat mitaane aaya... Har rooh ko ishq bakhsha masroor tere bandey
+
+Aye maalik-e-haqeeqi be-had kareem Gohar... Qadmon mein sar jhukaayein, giryaan hain tere bandey
+
+Tere karam ka sadqa sarkar ab ataa ho... Tu hi sahaara sab ka be-bas hain tere bandey
+
+Majhdhaar mein be-nawa, koi nahin khiwayya... Kijiye khabar ya Gohar maghrooq tere bandey
+
+Tujhe kis tarah manaayein o rooth jaane waale... Lauta de muskuraahat, mamnoon tere bandey
+
+Dil uth gaya jahan se guzre musaafirana... Manzil hai teri basti mahroom tere bandey
+
+Younus adaayein Gohar Younus se tere bandey... Ghaibat ka bhed main hoon, haan mujh se tere bandey
+(Ghaibat ka bhed Younus, Younus se tere bandey)`
+      },
+      {
+        id: 3,
+        title: "Bure Ko Chhorna Kya Pyaar Hai",
+        urduTitle: "برے کو چھوڑنا کیا پیار ہے",
+        defaultLang: "Roman Urdu",
+        urdu: `برے کو چھوڑنا کیا پیار ہے میرے سرکار۔۔۔ نبھاؤ مجھ کو میرے عیب کو میرے سرکار
+
+نہیں ہے کوئی ہنر مجھ میں کھوٹا سکہ ہوں۔۔۔ پر تیرے عشق کی عنایت ہے مجھے درکار
+
+نبھاؤ مجھ کو میرے عیب کو میرے سرکار
+
+اتنی قربت ہے بھلا کیسے چھوڑ دو گے تم۔۔۔ تم میری جان ہو ایمان ہو میرے سرکار
+
+کون قابل ہے تیرے عشق کا گوہر۔۔۔ نام لیوا ہوں تیری نظر ہے مجھے درکار
+
+نبھاؤ مجھ کو میرے عیب کو میرے سرکار
+
+کچھ تو نسبت ہے میری تجھ سے کہ میں روتا ہوں۔۔۔ اور تیرے نام پہ آنسو بہے میرے ہر بار
+
+نبھاؤ مجھ کو میرے عیب کو میرے سرکار
+
+میری اوقات ہی کیا جو میں سمجھوں کچھ۔۔۔ تو رہے دل میں میرے کہہ دیا تجھے دلدار
+
+نبھاؤ مجھ کو میرے عیب کو میرے سرکار
+
+یہ نہ کہنا کہ عیب ہو تو چھوڑ دوں گا تجھے۔۔۔ میں ابنِ عیب ہوں فطرت کی ہے مجھے بھرمار
+
+نبھاؤ مجھ کو میرے عیب کو میرے سرکار
+
+میں خاکدار ہوں عیبی ہوں سیاہ من ہے میرا۔۔۔ اے شہنشاہ گوہر عشق ایک نظر مجھے درکار
+
+نبھاؤ مجھ کو میرے عیب کو میرے سرکار
+
+کون کھائے گا ترس تیرے بندے یونس پر۔۔۔ تو ہی جو عیب میرے دیکھ کر رہے بیزار
+
+نبھاؤ مجھ کو میرے عیب کو میرے سرکار`,
+        roman: `Bure ko chhodna kya pyaar hai mere sarkar... Nibhaao mujhko mere aib ko mere sarkar
+
+Nhi hai koi hunar mujhme khota sikka hu... Par tere ishq ki Inayat e mujhe darkaar
+
+Nibhaao mujhko mere aib ko mere sarkar 
+
+Itni kurbat hai bhala kaise chhod doge tum... Tum meri Jaan ho imaan ho mere sarkar 
+
+Kaun kabil hai tere ishq ka Gohar... Naam lewa hu Teri Nazar hai mujhe darkaar
+
+Nibhaao mujhko mere aib ko mere sarkar 
+
+Kuchh to nishbat hai meri tujhse ke Main rota hu... Aur tere naam pe aansu bhahe mere har baar
+
+Nibhaao mujhko mere aib ko mere sarkar 
+
+Meri aukaat hi kya jo mai samjhun kuchh... Tu rahe Dil me mere keh Diya tujhe dildaar 
+
+Nibhaao mujhko mere aib ko mere sarkar 
+
+Ye na kehna ke aib ho to chhod dunga tujhe... Mai ibn aib hu fitrat ki hai mujhe bharmaar
+ 
+Nibhaao mujhko mere aib ko mere sarkar 
+
+Mai khaakdar hu aibi hu siya Mann hai Mera... Aye shahansha Gohar ishq ek Nazar mujhe darkaar
+
+Nibhaao mujhko mere aib ko mere sarkar 
+
+Kaun khayega taras tere bandey Younus par... Tu hi Jo aib mere dekh kar rhe bezaar 
+
+Nibhaao mujhko mere aib ko mere sarkar`
+      },
+      {
+        id: 4,
+        title: "Aye Gohar Teri Nazar E Karam Chahiye",
+        urduTitle: "اے گوہر تیری نظرِ کرم چاہیے",
+        defaultLang: "Roman Urdu",
+        urdu: `اے گوہر تیری نظرِ کرم چاہیے
+
+تیری نسبت ملی تیری الفت ملی۔۔۔ تیری رنگت ملی تیری سنگت ملی
+
+اے گوہر تیری نظرِ کرم چاہیے
+
+غم بلا اور مصیبت سے میں خوار ہوں۔۔۔ مجھ پہ نظرِ کرم ہو خطاکار ہوں
+
+اے گوہر عقل سے تو میں بیزار ہوں۔۔۔ عشق کی اب تیری میں طلبگار ہوں
+
+تیری نظروں میں اب آ گئی ہوں گوہر۔۔۔ تیری بانہوں میں اب آ گری ہوں گوہر
+
+اے گوہر تیری نظرِ کرم چاہیے
+
+مجھ کو رنج و الم اب ستانے لگے۔۔۔ وسوسے میرے دل میں سمانے لگے۔۔۔
+
+اے گوہر تیری نظرِ کرم چاہیے
+
+جال شیطان اپنا بچھانے لگا۔۔۔ رسم دنیا میں مجھ کو پھنسانے لگا
+
+اے گوہر تیری نظرِ کرم چاہیے
+را را را را را را را را را راز۔۔۔۔۔`,
+        roman: `Aye Gohar Teri Nazar e karam chahiye 
+
+Teri nishbat mili Teri ulfat mili... Teri rangat mili Teri sangat mili
+
+Aye Gohar Teri Nazar e karam chahiye 
+
+Gam Bala aur musibat se mai khaar hu... Mujh pe Nazar e karam ho khatakaar hu 
+
+Aye Gohar akal se to main bejaar hu... Ishq ki ab  teri Mai talabgaar hu
+
+Teri nazron me ab aa gyi hu Gohar... Teri baahon me ab aa giri hu Gohar
+
+Aye Gohar Teri Nazar e karam chahiye 
+
+Mujhko ranzo alam ab satane lage... Waswase mere Dil me samane lage...
+
+Aye Gohar Teri Nazar e karam chahiye 
+
+Jaal shaitan apna bichhane laga...  Rashm duniya me mujhko fasane laga
+
+Aye Gohar Teri Nazar e karam chahiye 
+Ra ra ra ra ra ra ra ra ra Raiz.....`
+      },
+      {
+        id: 5,
+        title: "Naam E MUHAMMAD SALLE ALA",
+        urduTitle: "نامِ محمد صلی علیٰ",
+        defaultLang: "Roman Urdu",
+        urdu: `نامِ محمد صلی علیٰ۔۔۔ آنکھوں کی ٹھنڈک دل کی جلا
+
+آؤ ان کا ذکر کریں۔۔۔ جو ہیں دافعِ رنج و بلا
+
+جن کو ان کا قرب ملا ہے۔۔۔ بن گئے ہادی و رہنما
+
+چشمِ کرم کی ایسی عطا ہے۔۔۔ واہ رے شان و جود و سخا
+
+نامِ محمد صلی علیٰ۔۔۔۔۔۔
+
+دیکھ کے اپنی فردِ عمل کو۔۔۔ عاصی جب شرمائیں گے
+
+امت سے کچھ پیار ہے ایسا۔۔۔ خود وہ کرم فرمائیں گے
+
+نامِ محمد صلی علیٰ۔۔۔۔۔
+
+ان پر اپنا تن من واروں۔۔۔ واروں حسنِ کون و مکاں
+
+حاصل ان کے صدقے میں ہے۔۔۔ عزت عظمت نام و نشاں
+
+نامِ محمد صلی علیٰ۔۔۔۔
+
+جب ڈھلتی ہے یادِ عاصی میں۔۔۔ رحمت کے در کھلتے ہیں
+
+ایسا کرم ہوتا ان کا۔۔۔ سارے گناہ دھل جاتے ہیں
+
+نامِ محمد صلی علیٰ۔۔۔
+
+محفلِ نعت کی بات نہ پوچھو۔۔۔ خود وہ کرم فرماتے ہیں
+
+جس پر ان کا کرم ہوتا ہے۔۔۔ اس کے دن پھر جاتے ہیں
+
+نامِ محمد صلی علیٰ۔۔۔۔۔
+
+ان کی بھیک پر سب پلتے ہیں۔۔۔ جن و بشر اور شاہ و گدا
+
+در سے کوئی خالی نہیں لوٹا۔۔۔ واہ رے شانِ لطف و عطا
+
+نامِ محمد صلی علیٰ۔۔۔
+
+جن کو ان کا درد ملا ہے۔۔۔ یاد میں ان کی روتے ہیں ہائے
+
+{ آنسوؤں کی ہماری حقیقت ہی کیا ہے۔۔۔ یہ تو پانی تھا پانی کی قیمت ہی کیا ہے۔۔۔
+
+لیکن جب تیرے دامنِ ناز پر گر پڑا، پھر یہ موتی بنا کیا سے کیا ہو گیا }
+
+جن کو ان کا درد ملا ہے۔۔۔ یاد میں ان کی روتے ہیں ہائے
+
+رحمتِ عالم خواب میں آ کر ان کو تسلی دیتے ہیں
+
+نامِ محمد صلی علیٰ۔۔۔۔
+
+جب کوئی مشکل پیش آئی ہے۔۔۔ دل نے ان کو پکارا ہے
+
+انجم اپنا تو یہ یقین ہے۔۔۔ ان کا کرم ہو جاتا ہے
+
+نامِ محمد صلی علیٰ۔۔۔۔`,
+        roman: `Naam e Muhammad Salle Ala ... Aankhon ki thandak dil ki jilaa
+
+Aao unka zikre kre... Jo hai daafaye ranjo Bala
+
+Jinko unka qurb Mila hai... Ban gye hadiyon rahanuma
+
+Chashm karam ki aisi ataa hai... Waah  re shaan o joodo sakha
+
+Naam e Muhammad Salle Ala......
+
+Dekh ke apni fard Amal ko... Aashi jab sarmayenge
+
+Ummat se kuchh pyaar hai Aisa ... Khud wo karam farmayenge
+
+Naam e Muhammad Salle Ala.....
+
+Unpar apna tan man waroon... Waroon husn kauno maqaan 
+
+Hasil unke sadqe me hai... Izzat azmat naamo nishaan
+
+Naam e Muhammad Salle Ala....
+
+Jab dhalti hai yadasko me... Rahmat ke Dar khulte hai
+
+Aisa karam hota unka... Saare gunaah dhul jaate ha
+
+Naam e Muhammad Salle Ala...
+
+Mehfil naat ki baat na poochho... Khud wo karam farmate hai
+
+Jispar unka karam hota hai ... Uske din phir jaate hai
+
+Naam e Muhammad Salle Ala.....
+
+Unki bheekh par sab palte hai... Jinn o bashar aur shaho gadaa
+
+Dar se koi Khali nhi lauta... Waah re shaane lutfo ataa
+
+Naam e Muhammad Salle Ala...
+
+Jinko Unka dard Mila hai ... yaad me unki rote hai hai
+
+{ Aansuon ki hamari Haqeeqat hi kya hai ... ye to paani tha Pani ki qeemat hi kya hai...
+
+Lekin jab tere daman e naaz par gir pada , phir ye moti bna kya se kya ho gya }
+
+Jinko Unka dard Mila hai ... yaad me unki rote hai hai
+
+Rehmat Alam khwab me aakar unko tasalli dete hai 
+
+Naam e Muhammad Salle Ala....
+
+Jab koi mushkil pesh aayi hai... Dil ne unko pukara hai 
+
+Anjum apna to ye yakeen hai... Unka karam ho jata hai
+
+Naam e Muhammad Salle Ala....`
+      },
+      {
+        id: 6,
+        title: "Zindagi Aise Gujar Jati Hai",
+        urduTitle: "زندگی ایسے گزر جاتی ہے",
+        defaultLang: "Roman Urdu",
+        urdu: `زندگی ایسے گزر جاتی ہے
+جیسے اک لمحہ بھر کو آتی ہے
+
+درد جب دل میں اتر جاتا ہے
+آنکھ اس درد کو نبھاتی ہے
+
+وفا کامیاب جن سے ہے شاید
+شاذ و نادر ہی نظر آتی ہے
+
+سخت دلی کفر کی علامت ہے
+اس لیے رب کو نہیں بھاتی ہے
+
+زندگی ایسے گزر جاتی ہے۔۔۔۔۔
+
+دل شکستہ ہو تو رحمت برسے
+درد کی لہر رنگ جماتی ہے
+
+کوئی شناسا نہیں رہا اپنا
+اجنبیت ہمیں رلاتی ہے
+
+مر گیا ہوں میں زیست کی خاطر
+مرگ کی آس کشمکشاتی ہے
+
+اب تو مر مر کے دوست مرگ ہوئے
+زندگی سہمی ہوئی جاتی ہے
+
+زندگی ایسے گزر جاتی ہے۔۔۔۔۔۔
+
+یونس جی بھر کے آج پھر مر لے
+کب یہ معشوق روز آتی ہے
+
+زندگی ایسے گزر جاتی ہے۔۔۔۔۔۔۔۔
+جیسے اک لمحہ بھر کو آتی ہے۔۔۔۔
+زندگی ایسے گزر جاتی ہے`,
+        roman: `Zindagi aise gujar jati hai
+Jaise ek lamha bhar ko aati hai
+
+Dard jab Dil me utar jata hai 
+Aankh us dard ko nibhati hai
+
+Wafa kamyaab jinse hai sayad
+Sajo nadir hi Nazar aati hai
+
+Sakht dili kufr ki alamat hai
+Isliye liye Rab ko nhi bhati hai
+
+Zindagi aise gujar jati hai.....
+
+Dil sikashta ho to rehmat bharse 
+Dard ki lahar rang jamati hai 
+
+Koi shanasha nhi rha apna 
+Ajnabiyat hame rulati hai
+
+Mar gya hu main jeest ki khatir
+Marg ki aash kashmashati hai
+
+Ab to mar mar ke dost marg huye
+Zindagi sehmi huyee jati hai
+
+Zindagi aise gujar jati hai......
+
+Younus jee bhar ke Aaj phir mar le
+Kab ye masooq roj aati hai
+
+Zindagi aise gujar jati hai........
+Jaise ek lamha bhar ko aati hai....
+Zindagi aise gujar jati hai`
+      },
+      {
+        id: 7,
+        title: "Tere Kooche Se Kaun Jayega",
+        urduTitle: "تیرے کوچے سے کون جائے گا",
+        defaultLang: "Roman Urdu",
+        urdu: `تیرے کوچے سے کون جائے گا۔۔۔ جائے گا جو بھی لوٹ آئے گا
+
+دیکھو ہمت نہ ہار دینا تم۔۔۔ ظلم ہر روز بڑھتا جائے گا
+
+دستِ الفت دراز کرتے رہو۔۔۔ اک دن ظلم مٹ ہی جائے گا
+
+تم نہ ڈھونڈھو محبتِ انسان۔۔۔ تم کو گوہر ہی راس آئے گا
+
+تم نہ دل میں بسانا انسان کو۔۔۔ ورنہ دل رب کو بھول جائے گا
+
+حبِ گوہر سے دل ہوا سیراب۔۔۔ اب بھلا کون دل میں آئے گا
+
+ہم بھی سب چھوڑ کر ہی خود سے ملے۔۔۔ چھوڑنے سے ہی چین آئے گا
+
+رمز بیکار حکمتیں جھوٹی۔۔۔ کیسے یونس پہ یقین آئے گا
+
+تیرے کوچے سے کون جائے گا۔۔۔ جائے گا جو بھی لوٹ آئے گا
+
+تجھ سا ہمدرد درد کا درماں۔۔۔ ڈھونڈھنے سے نہ مل پائے گا
+
+{ تم محبت کا بھرم رکھتے ہو۔۔۔ تہمتیں یہ جہاں لگائے گا
+
+دیکھو ہمت نہ ہار دینا تم۔۔۔ ظلم ہر روز بڑھتا جائے گا }
+
+تم ادھورے تھے اس نے پورا کیا۔۔۔ وہی تنہائیاں مٹائے گا
+
+دستِ الفت دراز کرتے رہو۔۔۔ اک دن ظلم مٹ ہی جائے گا
+
+حبِ گوہر سے دل ہوا سیراب۔۔۔ اب بھلا کون دل میں آئے گا`,
+        roman: `Tere kooche se kaun jayega... Jayega Jo bhi laut aayega
+
+Dekho himmat na haar dena tum... Zulm har roj bhadta jayega 
+
+Dast ulfat daraaj karte rho... Ek din zulm mit hi jayega 
+
+Tum na dhoondhon muhabbat e insaan... Tumko Gohar hi raas aayega 
+
+Tum na Dil me basana insaan ko... Warna dil Rab ko bhool jayega 
+
+Hubbe Gohar se Dil hua sairaab... Ab bhala kaun Dil me aayega 
+
+Ham bhi sab chhor kar hi khud se mile... Chhodne se hi chain aayega 
+
+Ramz bekaar hikmate jhooti... Kaise Younus pe yakeen aayega 
+
+Tere koonche se kaun jayega... Jayega Jo bhi laut aayega 
+
+Tujhsa hamdard Dard ka darmaan... Dhoondhne se na mil payega 
+
+{ Tum mohabbat ka bharam rakhte ho... Tohmate ye Jahan lagayega
+
+Dekho himmat na haar dena tum ... Zulm har roj bhadta jayega }
+
+Tum adhoore they usne poora Kiya... wohi tanhayiyaan mitayega 
+
+Daste ulfat daraaj karte raho... Ek Din zulm mit hi jayega 
+
+Hubbe Gohar se Dil hua sairaab ... Ab bhala kaun Dil me aayega`
+      },
+      {
+        id: 8,
+        title: "Mera Dil Hi Madina Hai",
+        urduTitle: "میرا دل ہی مدینہ ہے",
+        defaultLang: "Roman Urdu",
+        urdu: `وہ میرے دل میں رہتے ہیں
+میرا دل ہی مدینہ ہے
+را را را را ریازم را۔۔۔۔۔۔
+
+نبی کی یاد سے روشن
+میرے دل کا نگینہ ہے
+را را را را ریازم را۔۔۔۔۔
+
+نظر افروز ہیں رنگینیاں فردوس کی لیکن
+جو تسکینِ دل و جاں ہے
+وہ آقا کا مدینہ ہے
+را را را را ریازم را۔۔۔۔
+
+بسا لو دل میں محبوب لاجپال کی الفت
+خدا تک یہ پہنچنے کا بڑا آسان زینہ ہے
+را را را را ریازم را۔۔۔۔۔
+
+میں ہر سو دیکھتا ہوں سرورِ کونین کے جلوے
+طفیلِ مرشدِ کامل
+سلامت چشمِ بینا ہے
+را را را را ریازم را۔۔۔۔
+
+وہ میرے دل میں رہتے ہیں۔۔۔۔`,
+        roman: `Wo mere Dil me rehte hai
+Mera Dil hi Madina hai
+Ra ra ra ra riazam ra......
+
+Nabi ki yaad se raushan 
+Mere Dil ka nagina hai
+Ra ra ra ra riazam ra.....
+
+Nazar Afroz hai ranginiyan Firdous ki lekin
+Jo tashkeen e dilo Jaan hai
+Wo Aaqa ka Madina hai
+Ra ra ra ra riazam ra....
+
+Basa lo Dil me mehboob lajpaal ki ulfat
+Khuda tak ye pahunche ka bada aasaan zeena hai
+Ra ra ra ra riazam ra.....
+
+Main har soo dekhta hu Sarwar e Kaunain ke jalwe
+Tufaile murshid e Kamil
+Salamat chasme Beena hai
+Ra ra ra ra riazam ra....
+
+Wo mere Dil mein rehte hai....`
+      },
+      {
+        id: 9,
+        title: "Chirag E Muhabbat",
+        urduTitle: "چراغِ محبت",
+        defaultLang: "Roman Urdu",
+        urdu: `چراغِ محبت جلاتے رہیں گے۔۔۔ نغمے گوہر سناتے رہیں گے
+
+تاریک نفرت کی چھائی ہے ہر سو۔۔۔ محبت کی لو ہم بڑھاتے رہیں گے
+
+ہے انسانیت کی ضرورت محبت۔۔۔ تو پیغامِ الفت بتاتے رہیں گے
+
+ہوا نفرتوں سے انسان عزیز۔۔۔ محبت کی محفل سجاتے رہیں گے
+
+ہمیں تو فکر ہے کہ دنیا ہے پیاسی۔۔۔ تو جامِ محبت پلاتے رہیں گے
+
+محبت نہ مسلم نہ ہندو یہودی۔۔۔ ہر انسان کے دل میں بساتے رہیں گے
+
+محبت ہے راما محبت محمد، محبت ہے موسیٰ، محبت ہے مہدی
+
+محبت ہی پیغام گوہر ہے لوگو۔۔۔
+صدائیں محبت لگاتے رہیں گے
+
+محبت کا مندر ہے فقط قلبِ انسان۔۔۔ محبت کے مندر بناتے رہیں گے
+
+شکستہ دلوں میں چراغِ محبت۔۔۔ جلانا ہے ہم کو جلاتے رہیں گے
+
+جو بیوپار کرتے ہیں نفرت کا لوگو۔۔۔ وہ مذہب بہانہ بناتے رہیں گے
+
+ہمیں تو حکم ہے گوہر کا لوگو۔۔۔ محبت سکھاؤ سکھاتے رہیں گے
+
+ہے یونس یہ دنیا محبت سے خالی۔۔۔ نہ لوٹا نہ گھر آئے کوئی سوالی
+
+لبالب بھرو تم دلوں میں محبت۔۔۔ سوالی محبت کے آتے رہیں گے
+
+محبت کے مندر بنائے گوہر نے۔۔۔ محبت کے مندر بناتے رہیں گے`,
+        roman: `Charag e muhabbat jalate rahenge... Nagmate Gohar sunate rahenge 
+
+Tareek nafrat ki chhayee hai har soo... Muhabbat ki law ham badhate rahege
+
+Hai insaniyat ki zarurat muhabbat.... To paigam e ulfat batate rahenge
+
+Hua nafraton se insaan aaziz... Muhabbat ki mehfil sajate rahenge
+
+Hame to fikar hai ki duniya hai pyaasi... To jaame muhabbat pilate rahenge
+
+Muhabbat na Muslim na Hindu Yahudi... Har insaan ke Dil me basate rahenge 
+
+Mohabbat hai Rama Muhabbat Muhammad, Muhabbat hai Musa, Muhabbat hai Mehdi
+
+Muhabbat hi paigam Gohar hai Logon...
+Sadayein muhabbat lagate rahenge 
+
+Muhabbat ka mandir hai fakat Qalb insaan... Muhabbat ke mandir banate rahenge 
+
+Sakishta dilon me charag e muhabbat... Jalana hai hamko jalate rahenge 
+
+Jo wyaipaar karte hai nafrat ka logon... Wo mazhab bahana banate rahenge 
+
+Hame to hukum hai Gohar ka logon ... Muhabbat sikhaao sikhate rahenge 
+
+Hai Younus ye duniya muhabbat se Khali... Na lauta na Ghar aaye koi sawali 
+
+Labalab bharo tum dilon me muhabbat ... Sawali muhabbat ke aate rahenge 
+
+Muhabbat ke mandir banaye Gohar ne ... Muhabbat ke mandir banate rahenge`
+      },
+      {
+        id: 10,
+        title: "Sayyadi Ya Habibi",
+        urduTitle: "سیدی یا حبیبی",
+        defaultLang: "Roman Urdu",
+        urdu: `سیدی یا حبیبی مولائی۔۔۔ کیجیے کیجیے مسیحائی
+
+رحمتِ دو جہاں بہارِ کرم۔۔۔ ہے فقط آپ ہی سے میرا بھرم
+
+آپ ہیں جان و دل کی رعنائی۔۔۔ سیدی یا حبیبی مولائی
+
+آپ کو یاد کر لیا میں نے۔۔۔ قلب کو شاد کر لیا میں نے
+
+جب طبیعت ذرا بھی گھبرائی۔۔۔ سیدی یا حبیبی مولائی
+
+غم کے ماروں کی لاج رکھ لیجیے۔۔۔ بے نواؤں پہ بھی کرم کیجیے۔۔۔
+
+آپ کے نام کے ہیں شیدائی۔۔۔ سیدی یا حبیبی مولائی
+
+کیف ناآشنا ہیں میخانے۔۔۔ اب کدھر جائیں تیرے دیوانے
+
+چشمِ اغیار ہے تماشائی۔۔۔ سیدی یا حبیبی مولائی
+
+بے کسوں کے لیے سہارا ہے۔۔۔ ڈوبتوں کے لیے کنارا ہے
+
+ہر جگہ تیری یاد کام آئی۔۔۔ سیدی یا حبیبی مولائی
+
+میرا دل بھی نثار جاں بھی نثار۔۔۔ میرے دل کا میری روح کا قرار
+
+انقامت صدیوں ملجائی۔۔۔ سیدی یا حبیبی مولائی
+
+آئینہ درد کا ہے دیدہ تر۔۔۔ میرے آقا کرم کی اک نظر
+
+دل پہ ہے زخم ناش کے بائی۔۔۔ سیدی یا حبیبی مولائی
+
+حاصلِ زندگی کو دیکھ سکوں۔۔۔ آپ کی روشنی کو دیکھ سکوں
+
+ہو عطا مجھ کو ایسی بینائی۔۔۔ سیدی یا حبیبی مولائی
+
+ہر طرح کا وقار بخش دیا۔۔۔ تاجِ جاں کو نکھار بخش دیا
+
+تم سے کونین میں بہار آئی۔۔۔ سیدی یا حبیبی مولائی
+
+دلِ انجم ہے بے قرار و ملول۔۔۔ بحرِ حسنین اے خدا کے رسول
+
+بخش دو جانبدار توانائی۔۔۔ سیدی یا حبیبی مولائی`,
+        roman: `Sayyadi ya habibi maulayi... Kijiye kijiye mashihayi
+
+Rehmat e do Jahan bahaar e karam... Hai fakat aap hi se mera bharam
+
+Aap hai Jaan o Dil ki raanayi... Sayyadi ya habibi maulayi 
+
+Aapko yaad kar liya Maine ... Qalb ko Saad kar liya Maine 
+
+Jab tabiyat Zara bhi ghabrayi ... Sayyadi ya habibi maulayi 
+
+Gam ke maaro ki laaz rakh lijiye... Benawaao pe bhi karam kijiye...
+
+Aap ke naam ke hai saidaayi... Sayyadi ya habibi maulayi 
+
+Kaif na aashna hai maikhane ... Ab Kidhar jaaye tere diwaane 
+
+Chashm agyaar hai tamasayi ... Sayyadi ya habibi maulayi 
+
+Bekasho ke liye Sahara hai... Doobton ke liye kinara hai
+
+Har jagah Teri yaad kaam aayi... Sayyadi ya habibi maulayi 
+
+Mera Dil bhi nishaar Jaan bhi nishaar... Mere Dil ka meri rooh ka qaraar 
+
+Innaqamat sadiyo maljayi... Sayyadi ya habibi maulayi 
+
+Aayina dard ka hai Dee daaye tar...  Mere aaqa karam ki ek Nazar
+
+Dil pe hai zakhm naash ke baayi... Sayyadi ya habibi maulayi 
+
+Hasil e zindagi ko dekh sakun... Aap ki raushani ko dekh sakun
+
+Ho ataa mujhko aisi binaayi ... Sayyadi ya habibi maulayi 
+
+Har tarah ka waqaar baksh diya... Taage Jaan ko nikhaar baksh diya 
+
+Tumse Kaunain me bahaar aayi... Sayyadi ya habibi maulayi 
+
+Dil e anjum hai bekaraar o malool... Behre Hasnain aye khuda ke Rasool
+
+Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
+      }
+    ];
+
+    const bookContentEl = document.getElementById('bookContent');
+    const qaseedaPopupBtn = document.getElementById('qaseedaPopupBtn');
+    const qaseedaPopupMenu = document.getElementById('qaseedaPopupMenu');
+    const qaseedaPopupList = document.getElementById('qaseedaPopupList');
+    const popupCountBadge = document.getElementById('popupCountBadge');
+    const popupBtnLabel = document.getElementById('popupBtnLabel');
+    const langButtons = document.querySelectorAll('.lang-btn[data-lang]');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const matchCounter = document.getElementById('matchCounter');
+    const prevMatchBtn = document.getElementById('prevMatchBtn');
+    const nextMatchBtn = document.getElementById('nextMatchBtn');
+    const decreaseFontBtn = document.getElementById('decreaseFontBtn');
+    const increaseFontBtn = document.getElementById('increaseFontBtn');
+    const themeButtons = document.querySelectorAll('.theme-btn');
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    // activeScript: 'BOTH' | 'Urdu' | 'Roman Urdu'
+    // When a single Qaseeda is chosen, clicking اردو or Hinglish switches the script
+    // of THAT SAME selected Qaseeda instead of changing to another Qaseeda!
+    let activeScript = 'BOTH';
+    let selectedQaseedaId = null;
+    let currentFontSize = 24;
+    const MIN_FONT_SIZE = 16;
+    const MAX_FONT_SIZE = 40;
+    let matches = [];
+    let currentMatchIndex = -1;
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderQaseedas(query = '') {
+      const trimmedQuery = query.trim();
+      let regex = null;
+      if (trimmedQuery.length > 0) {
+        const escapedQuery = trimmedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        regex = new RegExp(`(${escapedQuery})`, 'gi');
+      }
+
+      // Pop-up list ALWAYS shows all 10 Qaseedas
+      popupCountBadge.textContent = `${qaseedasData.length}`;
+      qaseedaPopupList.innerHTML = qaseedasData.map((q) => `
+        <button type="button" class="popup-item" data-id="${q.id}">
+          <span class="popup-item-num">${q.id}</span>
+          <span class="popup-item-title">${escapeHTML(q.title)}</span>
+          <span class="popup-item-badge">${escapeHTML(q.urduTitle)}</span>
+        </button>
+      `).join('');
+
+      qaseedaPopupList.querySelectorAll('.popup-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          const clickedId = Number(item.getAttribute('data-id'));
+          const qObj = qaseedasData.find(x => x.id === clickedId);
+          selectedQaseedaId = clickedId;
+          qaseedaPopupMenu.classList.remove('show');
+          qaseedaPopupBtn.classList.remove('open');
+
+          if (qObj) {
+            popupBtnLabel.textContent = `#${qObj.id} ${qObj.title.slice(0, 12)}`;
+            // If user hasn't explicitly picked Urdu/Hinglish yet, default to that Qaseeda's script
+            if (activeScript === 'BOTH') {
+              activeScript = qObj.defaultLang;
+              langButtons.forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-lang') === activeScript);
+              });
+            }
+          }
+
+          renderQaseedas(searchInput.value);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      const listToRender = selectedQaseedaId !== null
+        ? qaseedasData.filter(q => q.id === selectedQaseedaId)
+        : qaseedasData;
+
+      let globalLineCounter = 0;
+      const htmlSections = listToRender.map((q) => {
+        // Decide which script(s) to show for this Qaseeda
+        const scriptMode = selectedQaseedaId !== null
+          ? (activeScript === 'BOTH' ? q.defaultLang : activeScript)
+          : (activeScript === 'BOTH' ? q.defaultLang : activeScript);
+
+        const isUrdu = scriptMode === 'Urdu';
+        const rawLyrics = isUrdu ? q.urdu : q.roman;
+        const langClass = isUrdu ? 'lang-urdu' : 'lang-roman';
+
+        const stanzas = rawLyrics.trim().split(/\n\s*\n+/);
+
+        const stanzasHtml = stanzas.map((stanzaBlock) => {
+          const lines = stanzaBlock
+            .split('\n')
+            .map(l => l.trim())
+            .filter(l => l.length > 0);
+
+          if (!lines.length) return '';
+
+          const linesHtml = lines.map((line) => {
+            const colorClass = (globalLineCounter % 2 === 0) ? 'color-a' : 'color-b';
+            globalLineCounter++;
+            let processed = escapeHTML(line);
+            if (regex) {
+              processed = processed.replace(regex, '<mark class="search-highlight">$1</mark>');
+            }
+            return `<span class="nazm-line ${langClass} ${colorClass}">${processed}</span>`;
+          }).join('');
+
+          return `<div class="nazm-stanza">${linesHtml}</div>`;
+        }).join('');
+
+        return `
+          <section id="qaseeda-${q.id}" class="qaseeda-section">
+            ${stanzasHtml}
+          </section>
+        `;
+      });
+
+      bookContentEl.innerHTML = htmlSections.join('');
+      matches = Array.from(bookContentEl.querySelectorAll('mark.search-highlight'));
+
+      if (matches.length > 0) {
+        currentMatchIndex = 0;
+        highlightActiveMatch(true);
+      } else {
+        currentMatchIndex = -1;
+        updateMatchCounter();
+      }
+    }
+
+    function updateMatchCounter() {
+      matchCounter.textContent = matches.length === 0
+        ? '0/0'
+        : `${currentMatchIndex + 1}/${matches.length}`;
+    }
+
+    function highlightActiveMatch(shouldScroll = true) {
+      matches.forEach(m => m.classList.remove('active-match'));
+      if (currentMatchIndex >= 0 && currentMatchIndex < matches.length) {
+        const active = matches[currentMatchIndex];
+        active.classList.add('active-match');
+        if (shouldScroll) {
+          active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+      updateMatchCounter();
+    }
+
+    // Pop-Up Toggle
+    qaseedaPopupBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = qaseedaPopupMenu.classList.toggle('show');
+      qaseedaPopupBtn.classList.toggle('open', isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('langPopupWrapper').contains(e.target)) {
+        qaseedaPopupMenu.classList.remove('show');
+        qaseedaPopupBtn.classList.remove('open');
+      }
+      if (e.target && e.target.id === 'showAllQaseedasBtn') {
+        selectedQaseedaId = null;
+        activeScript = 'BOTH';
+        langButtons.forEach(b => b.classList.remove('active'));
+        popupBtnLabel.textContent = 'Qaseedas';
+        qaseedaPopupMenu.classList.remove('show');
+        qaseedaPopupBtn.classList.remove('open');
+        renderQaseedas(searchInput.value);
+      }
+    });
+
+    // Language Switcher: changes script (Urdu <-> Hinglish) while keeping the SAME selected Qaseeda!
+    langButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-lang');
+        if (activeScript === selected) {
+          activeScript = 'BOTH';
+          langButtons.forEach(b => b.classList.remove('active'));
+        } else {
+          activeScript = selected;
+          langButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+        renderQaseedas(searchInput.value);
+      });
+    });
+
+    // Search Handling
+    let searchTimeout;
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      clearSearchBtn.classList.toggle('visible', val.length > 0);
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        renderQaseedas(val);
+      }, 160);
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && matches.length > 0) {
+        e.preventDefault();
+        currentMatchIndex = e.shiftKey
+          ? (currentMatchIndex - 1 + matches.length) % matches.length
+          : (currentMatchIndex + 1) % matches.length;
+        highlightActiveMatch(true);
+      }
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearSearchBtn.classList.remove('visible');
+      renderQaseedas('');
+      searchInput.focus();
+    });
+
+    nextMatchBtn.addEventListener('click', () => {
+      if (!matches.length) return;
+      currentMatchIndex = (currentMatchIndex + 1) % matches.length;
+      highlightActiveMatch(true);
+    });
+
+    prevMatchBtn.addEventListener('click', () => {
+      if (!matches.length) return;
+      currentMatchIndex = (currentMatchIndex - 1 + matches.length) % matches.length;
+      highlightActiveMatch(true);
+    });
+
+    // Font Size Controls
+    function applyFontSize(size) {
+      currentFontSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size));
+      document.documentElement.style.setProperty('--base-font-size', `${currentFontSize}px`);
+    }
+
+    increaseFontBtn.addEventListener('click', () => applyFontSize(currentFontSize + 2));
+    decreaseFontBtn.addEventListener('click', () => applyFontSize(currentFontSize - 2));
+
+    // Theme Switcher
+    themeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selectedTheme = btn.getAttribute('data-theme');
+        document.body.className = selectedTheme;
+        themeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // Scroll to Top
+    window.addEventListener('scroll', () => {
+      scrollTopBtn.classList.toggle('visible', window.scrollY > 350);
+    });
+
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Initial Render
+    renderQaseedas();
+  </script>
+</body>
+</html>
