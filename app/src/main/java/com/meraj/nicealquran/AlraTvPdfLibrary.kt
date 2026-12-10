@@ -193,12 +193,8 @@ internal fun AlraTvPdfLibrary(
                         }
                     )
                 } else {
-                    AlraTvDocxDocument(
-                        assetPath = if (selectedDocument!!.isHtml) {
-                            selectedDocument!!.assetPath
-                        } else {
-                            selectedDocument!!.renderedHtmlAssetPath ?: ""
-                        },
+                    AlraTvHtmlDocument(
+                        assetPath = selectedDocument!!.assetPath,
                         textSize = documentTextSize,
                         isDark = isDark,
                         onWebViewReady = { htmlWebView = it }
