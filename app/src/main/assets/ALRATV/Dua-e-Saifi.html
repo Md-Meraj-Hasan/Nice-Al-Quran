@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دُعَائے سَیْفِیْ — مکمل سنگل پیج ایڈیشن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-outer: #f1efe9;
+    --bar-bg: rgba(255, 255, 255, 0.94);
+    --text-main: #0f172a;
+    --font-scale: 1;
+  }
+
+  body.dark-mode {
+    --bg-outer: #0f172a;
+    --bar-bg: rgba(30, 41, 59, 0.95);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-outer);
+    font-family: 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
+    line-height: 2.05;
+    color: var(--text-main);
+    transition: background-color 0.25s ease;
+  }
+
+  /* Sticky Top Navigation & Reading Controls */
+  .top-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    background: var(--bar-bg);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+  }
+
+  .toolbar-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #065f46;
+  }
+
+  body.dark-mode .toolbar-title {
+    color: #34d399;
+  }
+
+  .toolbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ctrl-btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    cursor: pointer;
+    outline: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ctrl-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* Full Screen Edge-to-Edge Frame */
+  .continuous-sheet {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0 0 65px 0;
+  }
+
+  .saifi-card {
+    width: 100%;
+    max-width: 100%;
+    border: none;
+    border-top: 2px solid #065F46;
+    border-bottom: 2px solid #065F46;
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: none;
+    background: #ffffff;
+  }
+
+  /* Sirf ~1 space (4px) ka side padding */
+  .saifi-row {
+    width: 100%;
+    padding: 10px 4px;
+    text-align: center;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .saifi-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .saifi-row:last-child {
+    border-bottom: none;
+  }
+
+  .row-header {
+    padding: 10px 4px;
+  }
+
+  .row-title {
+    padding: 14px 4px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .row-footer {
+    padding: 6px 4px;
+  }
+
+  .header-line,
+  .title-line,
+  .saifi-line {
+    width: 100%;
+    line-height: 2.05;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  .header-line span,
+  .title-line span,
+  .saifi-line span {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .divider-ornament {
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .footer-ornament {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Dark Mode */
+  body.dark-mode .saifi-card {
+    background-color: #1e293b;
+  }
+
+  body.dark-mode .saifi-row:not(.row-header):not(.row-footer) {
+    background-color: #1e293b !important;
+    border-bottom-color: rgba(255, 255, 255, 0.06);
+  }
+
+  body.dark-mode .row-title {
+    background-color: #0f172a !important;
+  }
+
+  body.dark-mode .title-line span {
+    color: #34d399 !important;
+  }
+
+  body.dark-mode .saifi-line span {
+    color: #f1f5f9 !important;
+  }
+
+  body.dark-mode .divider-ornament span {
+    color: #fbbf24 !important;
+  }
+
+  /* Floating Top Button */
+  .top-btn {
+    position: fixed;
+    bottom: 14px;
+    left: 16px;
+    opacity: 0.88;
+    background: #065f46;
+    color: #fef3c7;
+    border: 1px solid #d97706;
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-toolbar">
+  <div class="toolbar-title">۞ دُعَائے سَیْفِیْ (سنگل پیج)</div>
+  <div class="toolbar-controls">
+    <button type="button" class="ctrl-btn" id="btnZoomOut" title="فونٹ چھوٹا کریں">A-</button>
+    <button type="button" class="ctrl-btn" id="btnZoomIn" title="فونٹ بڑا کریں">A+</button>
+    <button type="button" class="ctrl-btn" id="btnTheme" title="ڈارک / لائٹ موڈ">🌓 موڈ</button>
+  </div>
+</header>
+
+<main class="continuous-sheet">
+  <article class="saifi-card">
+    <div class="saifi-row row-header" style="background-color:#065F46;"><p class="header-line"><span style="font-weight:700;color:#FEF3C7">✦ ◈ ❖   بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ   ❖ ◈ ✦</span></p></div>
+    <div class="saifi-row row-title" style="background-color:#ECFDF5;"><p class="title-line"><span style="font-weight:700;color:#064E3B">۞  دُعَائے سَیْفِیْ  ۞</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْمِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَللّٰهُمَّ اَنْتَ اللّٰهُ الْمَلِكُ الْحَقُّ الَّذِیْ لَآ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اِلٰهَ اِلَّا اَنْتَ ؕ ق اَنْتَ رَبِّیْ ۚ وَاَنَا عَبْدُكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَمِلْتُ سُوْٓءً وَّظَلَمْتُ نَفْسِیْ ۚ وَاعْتَرَفْتُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بِذَنْبِیْ ۚ فَاغْفِرْ لِیْ ذُنُوْبِیْ جَمِیْعًا كُلَّهَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">فَاِنَّهُ لَا یَغْفِرُ الذُّنُوْبَ اِلَّا اَنْتَ ؕ یَآ اَللّٰهُ ؕ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">یَا رَحْمٰنُ ؕ یَا رَحِیْمُ ؕ یَا رَبُّ ؕ یَا غَفُوْرُ ؕ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">یَا شَكُوْرُ ؕ یَا حَلِیْمُ ؕ یَا كَرِیْمُ ؕ یَا حَكِیْمُ ؕ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَللّٰهُمَّ اِنِّیْ اَحْمَدُكَ وَاَنْتَ لِلْحَمْدِ اَهْلٌ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَلٰی مَا خَصَّصْتَنِیْ بِهِ مِنْ مَّوَاهِبِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الرَّغَآئِبِ وَاَوْصَلْتَ اِلَیَّ مِنْ فَضَآئِلِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الصَّنَآئِعِ وَاَوْلَیْتَنِیْ بِهِ مِنْ اِحْسَانِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَبَوَّاْتَنِیْ بِهِ مِنْ مُّظَنَّةِ الصِّدْقِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَنَلْتَنِیْ بِهِ مِنْ مِّنَّتِكَ الْوَاصِلَةِ اِلَیَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَحْسَنْتَ اِلَیَّ مِنْ اِنْدِفَاعِ الْبَلِیَّةِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَنِّیْ وَالتَّوْفِیْقِ لِیْ وَالْاِجَابَةِ لِدُعَآئِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">حِیْنَ اُنَادِیْكَ دَاعِیًا وَّاُنَاجِیْكَ رَاغِبًا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَّاَدْعُوْكَ ضَارِعًا مُّضَارِعًا مُّصَافِیًا وَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">حِیْنَ اَرْجُوْكَ رَاجِیًا فَاَجِدُكَ فِی الْمَوَاطِنِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">كُلِّهَا لِیْ جَارًا حَاضِرًا حَافِظًا حَفِیًّا بَآرًّا</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">رَءُوْفًا وَّفِی الْاُمُوْرِ كُلِّهَا لِیْ نَاصِرًا وَّنَاظِرًا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَّلِلْخَطَایَا وَالذُّنُوْبِ غَافِرًا وَّلِلْعُیُوْبِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">سَاتِرًا لَّمْ اَعْدَمْ عَنِّیْ عَوْنَكَ وَبِرَّكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَخَیْرُكَ لِیْ وَاِحْسَانُكَ عَنِّیْ طَرْفَةَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَیْنٍ مُّنْذُ اَنْزَلْتَنِیْ دَارَ الْاِخْتِیَارِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْفِكْرِ وَالْاِعْتِبَارِ وَلِتَنْظُرَ اِلَیَّ فِیْمَا اُقَدِّمُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اِلَیْكَ لِدَارِ الْقَرَارِ فَاَنَا عَتِیْقُكَ یَا مَوْلَایَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مِنْ جَمِیْعِ الْمَضَآرِّ وَالْمَضَآلِّ وَالْمَصَآئِبِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْمَعَآئِبِ وَاللَّوَازِبِ وَاللَّوَازِمِ وَالنَّوَآئِبِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالشَّدَآئِدِ وَالْهُمُوْمِ الَّتِیْ قَدْ سَاوَرَتْنِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">فِیْهَا الْغُمُوْمُ بِمَعَارِیْضِ اَصْنَافِ الْبَلَآءِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَضُرُوْبِ جُهْدِ الْقَضَآءِ وَشَمَاتَةِ الْاَعْدَآءِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">لَآ اَذْكُرُ مِنْكَ اِلَّا الْجَمِیْلَ وَلَمْ اَرَ مِنْكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اِلَّا التَّفْضِیْلَ خَیْرُكَ لِیْ شَامِلٌ وَّصُنْعُكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">لِیْ كَامِلٌ وَّلُطْفُكَ لِیْ كَافِلٌ وَّفَضْلُكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَلَیَّ مُتَوَاتِرٌ وَّنِعَمُكَ عِنْدِیْ مُتَّصِلَةٌ وَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَیَادِیْكَ لَدَیَّ مُتَكَاثِرَةٌ لَّمْ تُخْفِرْ جِوَارِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَصَدَّقْتَ رِجَآئِیْ وَصَاحَبْتَ اَسْفَارِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَكْرَمْتَ اَحْضَارِیْ وَاَشْفَیْتَ اَمْرَاضِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَعَافَیْتَ اَعْضَآئِیْ وَاَحْسَنْتَ مُنْقَلَبِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَمَثْوَایَ وَلَمْ تُشْمِتْ بِیْ اَعْدَآئِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَرَمَیْتَ مَنْ رَّمَانِیْ بِسُوْٓءٍ وَّكَفَیْتَنِیْ شَرَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مَنْ عَادَانِیْ فَحَمْدِیْ لَكَ وَاصِبٌ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَّاصِلٌ وَّثَنَآئِیْ عَلَیْكَ مُتَوَاتِرٌ دَآئِمٌ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مِّنَ الدَّهْرِ اِلَی الدَّهْرِ بِاَلْوَانِ التَّسْبِیْحِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَنْوَاعِ التَّقْدِیْسِ لَكَ خَالِصًا لِّذِكْرِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَمَرْضِیًّا لَّكَ بِنَاصِعِ التَّوْحِیْدِ وَالتَّحْمِیْدِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاِخْلَاصِ التَّفْرِیْدِ وَاِمْحَاضِ الْقُرْبِ وَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">التَّمْجِیْدِ بِطُوْلِ التَّعَبُّدِ وَالتَّعْدِیْدِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">لَمْ تُعَنْ فِیْ قُدْرَتِكَ وَلَمْ تُشَارَكْ فِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اِلٰهِيَّتِكَ وَلَمْ تُعْلَمْ لَكَ مَآئِيَّةٌ وَّلَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مَاهِيَّةٌ فَتَكُوْنَ لِلْاَشْیَآءِ الْمُخْتَلِفَةِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مُجَانِسًا وَلَمْ تُعَایَنْ اِذْ حُبِسَتِ الْاَشْیَآءُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَلَی الْعَزَآئِمِ الْمُخْتَلِفَاتِ وَلَا خَرَقَتِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْاَوْهَامُ حُجُبَ الْغُیُوْبِ اِلَیْكَ فَاَعْتَقِدَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مِنْكَ مَحْدُوْدًا فِیْ عَظَمَتِكَ لَا یَبْلُغُكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بُعْدُ الْهِمَمِ وَلَا یَنَالُكَ غَوْصُ الْفِطَنِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَا یَنْتَهِیْ اِلَیْكَ نَظَرُ النَّاظِرِیْنَ فِیْ مَجْدِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">جَبَرُوْتِكَ اِرْتَفَعَتْ عَنْ صِفَةِ الْمَخْلُوْقِیْنَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">صِفَاتُ ذَاتِكَ وَقُدْرَتِكَ وَعَلَا عَنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">ذِكْرِ الذَّاكِرِیْنَ كِبْرِیَآءُ عَظَمَتِكَ فَلَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">یَنْتَقِصُ مَا اَرَدْتَّ اَنْ یَّزْدَادَ وَلَا یَزْدَادُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مَا اَرَدْتَّ اَنْ یَّنْتَقِصَ ۚ وَلَا ضِدٌّ شَهِدَكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">حِیْنَ فَطَرْتَ الْخَلْقَ وَلَا نِدٌّ حَضَرَكَ حِیْنَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بَرَاْتَ النُّفُوْسَ ۚ كَلَّتِ الْاَلْسُنُ عَنْ تَفْسِیْرِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">صِفَتِكَ وَانْحَسَرَتِ الْعُقُوْلُ عَنْ كُنْهِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مَعْرِفَتِكَ ۚ وَكَیْفَ یُوْصَفُ عَنْ كُنْهِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">صِفَتِكَ یَا رَبِّ ۚ وَاَنْتَ اللّٰهُ الْمَلِكُ الْجَبَّارُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْقُدُّوْسُ الَّذِیْ لَمْ تَزَلْ وَلَا تَزَالُ اَزَلِیًّا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَبَدِیًّا سَرْمَدِیًّا دَآئِمًا فِیْ حُجُبِ الْغُیُوْبِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَحْدَكَ لَا شَرِیْكَ لَكَ ؕ لَیْسَ فِیْهَا اَحَدٌ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">غَیْرُكَ وَلَمْ یَكُنْ لَّهَا اِلٰهٌ سِوَاكَ حَارَتْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">فِیْ بِحَارِ مَلَكُوْتِكَ عَمِیْقَاتُ مَذَاهِبِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">التَّفْكِیْرِ وَتَوَاضَعَتِ الْمُلُوْكُ لِهَیْبَتِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَعَنَتِ الْوُجُوْهُ بِذِلَّةِ الْاِسْتِكَانَةِ لِعِزَّتِكَ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَانْقَادَ كُلُّ شَیْءٍ لِّعَظَمَتِكَ ۚ وَاسْتَسْلَمَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">كُلُّ شَیْءٍ لِّقُدْرَتِكَ ۚ وَخَضَعَتْ لَكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الرِّقَابُ وَكَلَّ دُوْنَ ذٰلِكَ تَحْبِیْرُ اللُّغَاتِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَضَلَّ هُنَالِكَ التَّدْبِیْرُ فِیْ تَصَارِیْفِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الصِّفَاتِ فَمَنْ تَفَكَّرَ فِیْ ذٰلِكَ رَجَعَ طَرْفُهُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اِلَیْهِ حَسِیْرًا وَّعَقْلُهُ مَبْهُوْتًا وَّتَفَكُّرُهُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مُتَحَیِّرًا اَسِیْرًا ۝ اَللّٰهُمَّ لَكَ الْحَمْدُ حَمْدًا</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">كَثِیْرًا دَآئِمًا مُّتَوَالِیًا مُّتَوَاتِرًا مُّتَقَارِبًا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مُّتَّسِعًا مُّسْتَوْثِقًا یَّدُوْمُ وَلَا یَبِیْدُ غَیْرَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مَفْقُوْدٍ فِی الْمَلَكُوْتِ وَلَا مَطْمُوْسٍ فِی</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْمَعَالِمِ وَلَا مُنْتَقَصٍ فِی الْعِرْفَانِ ۝ اَللّٰهُمَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">فَلَكَ الْحَمْدُ عَلٰی مَكَارِمِكَ الَّتِیْ لَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">تُحْصٰی فِی الَّیْلِ اِذَا اَدْبَرَ ۚ وَالصُّبْحِ اِذَا</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَسْفَرَ ۚ وَفِی الْبَرِّ وَالْبِحَارِ وَالْغُدُوِّ وَالْاٰصَالِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْعَشِیِّ وَالْاِبْكَارِ وَالظَّهِیْرَةِ وَالْاَسْحَارِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَفِیْ كُلِّ جُزْءٍ مِّنْ اَجْزَآءِ الَّیْلِ وَالنَّهَارِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَللّٰهُمَّ بِتَوْفِیْقِكَ قَدْ اَحْضَرْتَنِی النَّجَاةَ وَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">جَعَلْتَنِیْ مِنْكَ فِیْ وَلَایَةِ الْعِصْمَةِ فَلَمْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَبْرَحْ مِنْكَ فِیْ سُبُوْغِ نَعْمَآئِكَ وَتَتَابُعِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اٰلَآئِكَ مَحْرُوْسًا لَّكَ فِی الرَّدِّ وَالْاِمْتِنَاعِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَمَحْفُوْظًا لَّكَ فِی الْمَنْعَةِ وَالدِّفَاعِ عَنِّیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَمْ تُكَلِّفْنِیْ فَوْقَ طَاقَتِیْ وَلَمْ تَرْضَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَنِّیْ اِلَّا بِطَاعَتِیْ فَاِنَّكَ اَنْتَ اللّٰهُ الَّذِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">لَآ اِلٰهَ اِلَّا اَنْتَ لَمْ تَغِبْ وَلَا تَغِیْبُ عَنْكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">غَآئِبَةٌ وَّلَا تَخْفٰی عَلَیْكَ خَافِیَةٌ وَّلَنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">تَضِلَّ عَنْكَ فِیْ ظُلَمِ الْخَفِیَّاتِ ضَآلَّةٌ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اِنَّمَا اَمْرُكَ اِذَا اَرَدْتَّ شَیْئًا اَنْ تَقُوْلَ لَهُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">كُنْ فَیَكُوْنُ ۝ اَللّٰهُمَّ اِنِّیْ اَحْمَدُكَ فَلَكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْحَمْدُ مِثْلَ مَا حَمِدْتَّ بِهِ نَفْسَكَ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَضْعَافَ مَا حَمِدَكَ بِهِ الْحَامِدُوْنَ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَمَجَّدَكَ بِهِ الْمُمَجِّدُوْنَ ۚ وَوَحَّدَكَ بِهِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْمُوَحِّدُوْنَ ۚ وَكَبَّرَكَ بِهِ الْمُكَبِّرُوْنَ ۚ وَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">هَلَّلَكَ بِهِ الْمُهَلِّلُوْنَ ۚ وَعَظَّمَكَ بِهِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْمُعَظِّمُوْنَ وَسَبَّحَكَ بِهِ الْمُسَبِّحُوْنَ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَقَدَّسَكَ بِهِ الْمُقَدِّسُوْنَ ۚ حَتّٰی یَكُوْنَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">حَمْدِیْ لَكَ مِنِّیْ وَحْدِیْ فِیْ كُلِّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">طَرْفَةِ عَیْنٍ اَوْ اَقَلَّ مِنْ ذٰلِكَ مِثْلَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">حَمْدِ جَمِیْعِ الْحَامِدِیْنَ وَتَوْحِیْدِ اَصْنَافِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْمُوَحِّدِیْنَ وَالْمُخْلِصِیْنَ ۚ وَتَقْدِیْسِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَجْنَاسِ الْعَارِفِیْنَ وَثَنَآءِ جَمِیْعِ الْمُهَلِّلِیْنَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْمُصَلِّیْنَ وَالْمُسَبِّحِیْنَ ۚ وَمِثْلَ مَا اَنْتَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بِهِ رَبٌّ عَالِمٌ عَارِفٌ وَّهُوَ مَحْمُوْدٌ وَّمَحْبُوْبٌ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَّمَحْجُوْبٌ مِّنْ جَمِیْعِ خَلْقِكَ كُلِّهِمْ مِّنَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْحَیَوَانَاتِ وَالْجَمَادَاتِ وَالْبَرَایَا وَالْاَنَامِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَرْغَبُ اِلَیْكَ فِیْ بَرَكَةِ مَا اَنْطَقْتَنِیْ بِهِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مِنْ حَمْدِكَ ۚ فَمَا اَیْسَرَ مَا كَلَّفْتَنِیْ بِهِ مِنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">حَقِّكَ ۚ وَاَعْظَمَ مَا وَعَدْتَّنِیْ بِهِ عَلٰی</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">شُكْرِكَ ۚ اِبْتَدَاْتَنِیْ بِالنِّعَمِ فَضْلًا وَّطَوْلًا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَمَرْتَنِیْ بِالشُّكْرِ حَقًّا وَّعَدْلًا وَّوَعَدْتَّنِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَلَیْهِ اَضْعَافًا مُّضَاعَفَةً وَّمَزِیْدًا وَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَعْطَیْتَنِیْ بِهِ مِنْ رِّزْقِكَ وَاسِعًا كَثِیْرًا</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَّكَبِیْرًا وَّاعْتِبَارًا وَّاِخْتِیَارًا وَّرِضًا وَّسَاَلْتَنِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مِنْهُ شُكْرًا یَّسِیْرًا صَغِیْرًا اِذْ نَجَّیْتَنِیْ وَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَافَیْتَنِیْ بِهِ مِنْ جُهْدِ الْبَلَآءِ وَسُوْٓءِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْقَضَآءِ وَلَمْ تُسَلِّمْنِیْ بِسُوْٓءِ قَضَآئِكَ وَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بَلَآئِكَ وَجَعَلْتَ مَلْبَسِیَ الْعَافِیَةَ وَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">تَوَلَّیْتَنِیْ بِالْبَسْطَةِ وَاَوْلَیْتَنِی الْبُسْطَةَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالرَّخَآءِ وَاَكْرَمْتَنِیْ بِالْاٰلَآءِ وَالنَّعْمَآءِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَشَرَعْتَ لِیْ مِنَ الدِّیْنِ اَیْسَرَ الْقَوْلِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْفِعْلِ وَالْعَمَلِ وَسَوَّغْتَ لِیْ اَیْسَرَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْقَصْدِ وَضَاعَفْتَ لِیْ اَشْرَفَ الْفَضْلِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْمَزِیْدِ مَعَ مَا وَعَدْتَّنِیْ مِنَ الْمَحَجَّةِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الشَّرِیْفَةِ ۚ وَبَشَّرْتَنِیْ بِهِ مِنَ الدَّرَجَةِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الرَّفِیْعَةِ ۚ وَاصْطَفَیْتَنِیْ بِنَبِیِّكَ اَعْظَمِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الشَّانِ وَجَعَلْتَهُ اَعْظَمَ النَّبِیِّیْنَ دَعْوَةً</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَّاَرْفَعَهُمْ دَرَجَةً وَّاَفْضَلَهُمْ لَنَا شَفَاعَةً</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَقْرَبَهُمْ مَّنْزِلَةً ۚ وَاَوْضَحَهُمْ حُجَّةً</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مُّحَمَّدًا صَلَّی اللّٰهُ عَلَیْهِ وَسَلَّمَ وَعَلٰی</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">جَمِیْعِ الْاَنْبِیَآءِ وَالْمُرْسَلِیْنَ ۝ اَللّٰهُمَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اغْفِرْ لِیْ مَا یَسَعُهُ اِلَّا مَغْفِرَتُكَ وَلَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">یَمْحَقُهُ اِلَّا عَفْوُكَ وَلَا یُكَفِّرُهُ اِلَّا تَجَاوُزُكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَفَضْلُكَ وَهَبْ لِیْ فِیْ یَوْمِیْ هٰذَا وَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">لَیْلَتِیْ هٰذِهِ وَشَهْرِیْ هٰذَا وَسَنَتِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">هٰذِهِ یَقِیْنًا صَادِقًا یُّهَوِّنُ بِهِ عَلَیَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مَصَآئِبَ الدُّنْیَا وَالْاٰخِرَةِ وَاَحْزَانَهُمَا ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَیُشَوِّقُنِیْ اِلَیْكَ ۚ وَیُرَغِّبُنِیْ فِیْمَا عِنْدَكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْمَغْفِرَةَ وَبَلِّغْنِیَ الْكَرَامَةَ مِنْ عِنْدِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَوْزِعْنِیْ شُكْرَ مَا اَنْعَمْتَ بِهِ عَلَیَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَارْزُقْنِیْ وَانْصُرْنِیْ عَلَی الْاَعْدَآءِ ۚ فَاِنَّكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَنْتَ اللّٰهُ الَّذِیْ لَآ اِلٰهَ اِلَّا اَنْتَ الْوَاحِدُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْاَحَدُ الْمُبْدِئُ الرَّفِیْعُ الْبَدِیْعُ السَّمِیْعُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْعَلِیْمُ الَّذِیْ لَیْسَ لِاَمْرِكَ مُدْفِعٌ وَّلَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَنْ قَضَآئِكَ مُمْتَنِعٌ ۚ وَاَشْهَدُ اَنَّكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَنْتَ رَبِّیْ وَرَبُّ كُلِّ شَیْءٍ ؕ فَاطِرُ السَّمٰوٰتِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْاَرْضِ عَالِمُ الْغَیْبِ وَالشَّهَادَةِ الْعَلِیُّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْكَبِیْرُ الْمُتَعَالِ ۝ اَللّٰهُمَّ اِنِّیْ اَسْئَلُكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الثَّبَاتَ فِی الْاَمْرِ وَالْعَزِیْمَةَ عَلَی الرُّشْدِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالشُّكْرَ عَلٰی نِعَمِكَ وَحُسْنَ عِبَادَتِكَ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَسْئَلُكَ مِنْ كُلِّ خَیْرٍ تَعْلَمُ وَلَا اَعْلَمُ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَعُوْذُ بِكَ مِنْ كُلِّ شَرٍّ مَّا تَعْلَمُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَسْتَغْفِرُكَ لِمَا تَعْلَمُ اِنَّكَ اَنْتَ عَلَّامُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْغُیُوْبِ ۝ وَاَعُوْذُ بِكَ مِنْ جَوْرِ كُلِّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">جَآئِرٍ ۚ وَبَغْیِ كُلِّ بَاغٍ وَّحَسَدِ كُلِّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">حَاسِدٍ ۚ وَمَكْرِ كُلِّ مَاكِرٍ ۚ وَغَدْرِ كُلِّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">غَادِرٍ ۚ وَكَیْدِ كُلِّ كَآئِدٍ ۚ وَظُلْمِ كُلِّ ظَالِمٍ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَكِذْبِ كُلِّ كَاذِبٍ ۚ وَسِحْرِ كُلِّ سَاحِرٍ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَشَمَاتَةِ كُلِّ شَامِتٍ ۚ وَكَشْحِ كُلِّ كَاشِحٍ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بِكَ اَصُوْلُ عَلَی الْاَعْدَآءِ ۚ وَاِیَّاكَ اَرْجُوْا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَایَةَ الْاَحِبَّآءِ وَالْاَوْلِیَآءِ وَالْقُرَنَآءِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْقُرَبَآءِ فَلَكَ الْحَمْدُ عَلٰی مَا لَا اَسْتَطِیْعُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اِحْصَآءَهُ وَلَا تَعْدِیْدَهُ مِنْ عَوَآئِدِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">فَضْلِكَ وَعَوَارِفِ رِزْقِكَ وَاَلْوَانِ مَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَوْلَیْتَنِیْ بِهِ مِنْ اِرْفَادِكَ ۚ فَاِنَّكَ اَنْتَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اللّٰهُ الَّذِیْ لَآ اِلٰهَ اِلَّا اَنْتَ الْفَاشِیْ فِی</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْخَلْقِ حَمْدُكَ ۚ الْبَاسِطُ بِالْجُوْدِ یَدُكَ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">لَا تُضَآدُّ فِیْ حُكْمِكَ وَلَا تُنَازَعُ فِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">سُلْطَانِكَ تَمْلِكُ مِنَ الْاَنَامِ مَا تَشَآءُ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَا یَمْلِكُوْنَ مِنْكَ اِلَّا مَا تُرِیْدُ اَللّٰهُمَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَنْتَ اللّٰهُ الْمُحْسِنُ الْمُنْعِمُ الْمُفْضِلُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْقَادِرُ الْقَاهِرُ الْمُقْتَدِرُ الْقَآئِمُ الْقُدُّوْسُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْمُقَدَّسُ فِیْ نُوْرِ الْقُدْسِ تَرَدَّیْتَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بِالْعِزِّ وَالْعُلَآءِ (ش ك ف ق) وَتَاَزَّرْتَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بِالْعَظَمَةِ وَالْكِبْرِیَآءِ وَتَغَشَّیْتَ بِالنُّوْرِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالضِّیَآءِ وَتَجَلَّلْتَ بِالْمَهَابَةِ وَالْبَهَآءِ ؕ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَللّٰهُمَّ لَكَ الْمَنُّ الْقَدِیْمُ وَالْفَضْلُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْعَظِیْمُ وَالْعِزُّ الشَّامِخُ وَالْمُلْكُ الْبَاذِخُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْجُوْدُ الْوَاسِعُ وَالْقُدْرَةُ الْكَامِلَةُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْحِكْمَةُ الْبَالِغَةُ فَلَكَ الْحَمْدُ عَلٰی مَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">جَعَلْتَنِیْ مِنْ اُمَّةِ مُحَمَّدٍ صَلَّی اللّٰهُ عَلَیْهِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَسَلَّمَ وَهُوَ اَفْضَلُ مِنْ بَنِیْ اٰدَمَ الَّذِیْنَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">كَرَّمْتَهُمْ وَحَمَلْتَهُمْ فِی الْبَرِّ وَالْبَحْرِ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَرَزَقْتَهُمْ مِّنَ الطَّیِّبَاتِ وَفَضَّلْتَهُمْ عَلٰی</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">كَثِیْرٍ مِّمَّنْ خَلَقْتَهُمْ تَفْضِیْلًا وَّخَلَقْتَنِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">سَمِیْعًا بَصِیْرًا صَحِیْحًا سَوِیًّا سَالِمًا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مُعَافًا وَّلَمْ تَشْغَلْنِیْ بِنُقْصَانٍ فِیْ بَدَنِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَا بِاٰفَةٍ فِیْ جَوَارِحِیْ وَلَمْ تَمْنَعْنِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">كَرَامَتَكَ اِیَّایَ وَحُسْنَ صَنِیْعَتِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عِنْدِیْ وَفَضْلَ مَنَائِحِكَ لَدَیَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَنَعْمَآئِكَ عَلَیَّ اَنْتَ اللّٰهُ الَّذِیْ اَوْسَعْتَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَلَیَّ فِی الدُّنْیَا وَالْاٰخِرَةِ رِزْقًا وَّاسِعًا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَافِیًا وَّفَضَّلْتَنِیْ عَلٰی كَثِیْرٍ مِّنْ خَلْقِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">تَفْضِیْلًا فَجَعَلْتَ لِیْ سَمْعًا یَّسْمَعُ اٰیَاتِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَعَقْلًا یَّفْهَمُ اِیْمَانَكَ وَبَصَرًا یَّرٰی قُدْرَتَكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَفُؤَادًا یَّعْرِفُ عَظَمَتَكَ وَلِسَانًا یَّنْطِقُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">كَلَامَكَ وَقَلْبًا یَّعْتَقِدُ اِیْمَانَكَ وَتَوْحِیْدَكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">فَاِنِّیْ بِفَضْلِكَ عَلَیَّ حَامِدٌ وَّبِتَوْفِیْقِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اِیَّاكَ ذَاكِرٌ وَّلَكَ نَفْسِیْ شَاكِرَةٌ وَّبِحَقِّكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">شَاهِدَةٌ فَاِنَّكَ حَیٌّ قَبْلَ كُلِّ حَیٍّ وَّحَیٌّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بَعْدَ كُلِّ حَیٍّ وَّحَیٌّ بَعْدَ كُلِّ مَیِّتٍ وَّحَیٌّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">لَّمْ تَرِثِ الْحَیٰوةَ مِنْ كُلِّ حَیٍّ وَّلَمْ تَقْطَعْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">خَیْرَكَ عَنِّیْ فِیْ كُلِّ وَقْتٍ وَّلَمْ تَقْطَعْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">رَجَآئِیْ قَطُّ وَلَمْ تُنْزِلْ بِیْ عُقُوْبَاتِ النِّقَمِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَمْ تَمْنَعْ عَنِّیْ دَقَآئِقَ الْعِصَمِ وَلَمْ تُغَیِّرْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَلَیَّ وَثَآئِقَ النِّعَمِ فَلَوْ لَمْ اَذْكُرْ مِنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اِحْسَانِكَ عَلَیَّ اِلَّا عَفْوَكَ عَنِّیْ وَالتَّوْفِیْقَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">لِیْ وَالْاِسْتِجَابَةَ لِدُعَآئِیْ حِیْنَ رَفَعْتُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">صَوْتِیْ بِتَوْحِیْدِكَ یَآ اَللّٰهُ وَتَحْمِیْدِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَتَسْبِیْحِكَ وَتَمْجِیْدِكَ وَتَعْظِیْمِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَتَكْبِیْرِكَ وَتَهْلِیْلِكَ وَاِلَّا فِیْ تَقْدِیْرِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">خَلْقِیْ حِیْنَ صَوَّرْتَنِیْ فَاَحْسَنْتَ صُوْرَتِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاِلَّا فِیْ قِسْمَتِ الْاَرْزَاقِ حِیْنَ قَدَّرْتَهَا</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">لِیْ لَكَانَ فِیْ ذٰلِكَ مَا یَشْغَلُ شُكْرِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَنْ جُهْدِیْ فَكَیْفَ اِذَا فَكَّرْتُ فِی النِّعَمِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْعِظَامِ الَّتِیْ اَتَقَلَّبُ فِیْهَا وَلَا اَبْلُغُ شُكْرَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">شَیْءٍ مِّنْهَا فَلَكَ الْحَمْدُ عَلٰی مَكَارِمِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الَّتِیْ لَا تُحْصٰی عَدَدَ مَا حَفِظَهُ عِلْمُكَ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَعَدَدَ مَا وَسِعَتْهُ رَحْمَتُكَ ۚ وَعَدَدَ مَا</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَحَاطَتْ بِهِ قُدْرَتُكَ وَاَضْعَافَ مَا تَسْتَوْجِبُهُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مِنْ جَمِیْعِ خَلْقِكَ ۝ (ش ك ف ق)</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَللّٰهُمَّ فَتَمِّمْ اِحْسَانَكَ اِلَیَّ فِیْمَا بَقِیَ مِنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عُمْرِیْ كَمَا اَحْسَنْتَ اِلَیَّ فِیْمَا مَضٰی مِنْهُ ۝</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">(ط ش) اَللّٰهُمَّ اِنِّیْ اَسْئَلُكَ وَاَتَوَسَّلُ اِلَیْكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بِتَوْحِیْدِكَ وَتَمْجِیْدِكَ وَتَحْمِیْدِكَ وَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">تَهْلِیْلِكَ وَتَكْبِیْرِكَ وَكِبْرِیَآئِكَ وَكَمَالِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَتَعْظِیْمِكَ وَتَقْدِیْسِكَ وَنُوْرِكَ وَجُوْدِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَرَاْفَتِكَ وَرَحْمَتِكَ وَعُلُوِّكَ وَوَقَارِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَعِلْمِكَ وَلِقَآئِكَ وَمِنَّكَ وَبَهَآئِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَجَمَالِكَ وَجَلَالِكَ وَسُلْطَانِكَ وَعَظَمَتِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَقُوَّتِكَ وَقُدْرَتِكَ وَاِحْسَانِكَ وَامْتِنَانِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَعَفْوِكَ وَنَبِیِّكَ مُحَمَّدٍ صَلَّی اللّٰهُ عَلَیْهِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَسَلَّمَ وَسَآئِرِ اِخْوَانِهِ مِنَ الْاَنْبِیَآءِ وَالْمُرْسَلِیْنَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَلَیْهِمُ السَّلَامُ وَبِعِتْرَتِهِ الطَّیِّبِیْنَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الطَّاهِرِیْنَ اَنْ لَّا تَحْرِمَنِیْ رِفْدَكَ وَفَضْلَكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَجَمَالِكَ وَجَلَالِكَ وَفَوَآئِدَ كَرَامَاتِكَ فَاِنَّهُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">لَا یَعْتَرِیْكَ لِكَثْرَتِ مَا قَدْ نَشَرْتَ بِهِ مِنَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الْعَطَایَا عَوَآئِقُ الْبُخْلِ فَتُكْدِیَ وَلَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">تَنْقُصُ جُوْدَكَ التَّقْصِیْرُ فِیْ شُكْرِ نِعْمَتِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَا یَنْفَدُ خَزَآئِنَكَ مَوَاهِبُكَ الْمُتَّسِعَةُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَا تُؤَثِّرُ فِیْ جُوْدِكَ الْعَظِیْمِ ۝ (ش م</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">ص م) مِنَحُكَ الْفَآئِقَةُ الْجَمِیْلَةُ الْجَلِیْلَةُ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَا تَخَافُ ضَیْمَ اِمْلَاقٍ فَتُكْدِیَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَا یَلْحَقُكَ خَوْفُ عُدْمٍ فَیَنْقُصَ مِنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">جُوْدِكَ فَیْضُ فَضْلِكَ ؕ یَا رَبَّ جَبْرَآئِیْلَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">یَا رَبَّ مِیْكَآئِیْلَ یَا رَبَّ اِسْرَافِیْلَ یَا رَبَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عِزْرَآئِیْلَ یَا رَبَّ مُحَمَّدٍ رَّسُوْلِ اللّٰهِ صَلَّی</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اللّٰهُ عَلَیْهِ وَاٰلِهِ وَسَلَّمَ مَدَدِیْ ؕ اَللّٰهُمَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">ارْزُقْنِیْ قَلْبًا خَاشِعًا خَاضِعًا ضَارِعًا</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">حَاضِرًا وَّبَدَنًا صَابِرًا وَّیَقِیْنًا صَادِقًا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَّلِسَانًا ذَاكِرًا وَّحَامِدًا وَّعَیْنًا بَاكِیَةً</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَّرِزْقًا حَلَالًا وَّاسِعًا وَّعِلْمًا نَافِعًا وَّوَلَدًا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">صَالِحًا وَّسِنًّا طَوِیْلًا وَّامْرَاَةً مُّؤْمِنَةً صَالِحَةً</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَّتَوْبَةً مَّقْبُوْلَةً وَّلَا تُؤْمِنِّیْ مَكْرَكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَا تُنْسِنِیْ ذِكْرَكَ وَلَا تَكْشِفْ عَنِّیْ سِتْرَكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَا تَقْنِطْنِیْ مِنْ رَّحْمَتِكَ وَلَا تُبْعِدْنِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مِنْ كَنَفِكَ وَجِوَارِكَ وَاَعِذْنِیْ مِنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">سَخَطِكَ وَغَضَبِكَ وَلَا تُؤْیِسْنِیْ مِنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">رَّحْمَتِكَ وَرَوْحِكَ وَكُنْ لِّیْ اَنِیْسًا مِّنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">كُلِّ رَوْعَةٍ وَّوَحْشَةٍ وَّجَلِیْسًا فِیْ كُلِّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَحْدَةٍ وَّغُرْبَةٍ وَّاعْصِمْنِیْ مِنْ كُلِّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">هَلَكَةٍ وَّنَجِّنِیْ مِنْ كُلِّ بَلِیَّةٍ وَّاٰفَةٍ وَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">عَاهَةٍ وَّاِهَانَةٍ وَّذِلَّةٍ وَّعِلَّةٍ وَّقِلَّةٍ وَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مَرَضٍ وَّفَقْرٍ وَّفَاقَةٍ وَّرِیَآءٍ وَّوَبَآءٍ وَّ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بَلَآءٍ وَّزَلْزَلَةٍ وَّمِحْنَةٍ وَّشِدَّةٍ فِی الدَّارَیْنِ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاِنَّكَ لَا تُخْلِفُ الْمِیْعَادَ ۝ (ش ك ق)</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَللّٰهُمَّ ارْفَعْنِیْ وَلَا تَضَعْنِیْ وَادْفَعْ عَنِّیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَلَا تَدْفَعْنِیْ وَاَعْطِنِیْ وَلَا تَحْرِمْنِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاَكْرِمْنِیْ وَلَا تُهِنِّیْ وَزِدْنِیْ وَلَا تَنْقُصْنِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَارْحَمْنِیْ وَلَا تُعَذِّبْنِیْ وَانْصُرْنِیْ وَلَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">تَخْذُلْنِیْ وَاسْتُرْنِیْ وَلَا تَفْضَحْنِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَاٰثِرْنِیْ وَلَا تُؤْثِرْ عَلَیَّ اَحَدٍ فِیْ اَمْرِ الدُّنْیَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْاٰخِرَةِ ؕ اَللّٰهُمَّ فَرِّجْ هَمِّیْ وَاكْشِفْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">غَمِّیْ وَاَهْلِكْ عَدُوِّیْ وَارْزُقْنِیْ خَیْرَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الدُّنْیَا وَالْاٰخِرَةِ بِرَحْمَتِكَ یَآ اَرْحَمَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الرَّاحِمِیْنَ ۝ اَللّٰهُمَّ مَا قَدَّرْتَ لِیْ مِنْ اَمْرٍ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَّشَرَعْتُ فِیْهِ بِتَوْفِیْقِكَ وَتَیْسِیْرِكَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">فَتَمِّمْهُ لِیْ بِاَحْسَنِ الْوُجُوْهِ كُلِّهَا وَ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اَصْلَحِهَا وَاَصْوَبِهَا فَاِنَّكَ عَلٰی مَا تَشَآءُ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">قَدِیْرٌ ۝ وَبِالْاِجَابَةِ جَدِیْرٌ ۝ یَا مَنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">قَامَتِ السَّمٰوٰتُ وَالْاَرْضُوْنَ بِاَمْرِهِ ۚ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">یَا مَنْ یُّمْسِكُ السَّمَآءَ اَنْ تَقَعَ عَلَی الْاَرْضِ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">اِلَّا بِاِذْنِهِ ؕ یَا مَنْ اَمْرُهُ اِذَا اَرَادَ شَیْئًا اَنْ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">یَّقُوْلَ لَهُ كُنْ فَیَكُوْنُ ۝ فَسُبْحٰنَ الَّذِیْ</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">بِیَدِهِ مَلَكُوْتُ كُلِّ شَیْءٍ وَّاِلَیْهِ تُرْجَعُوْنَ ۝</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَصَلَّی اللّٰهُ تَعَالٰی عَلٰی خَیْرِ خَلْقِهِ سَیِّدِنَا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">مُحَمَّدٍ وَّاٰلِهِ وَاَصْحَابِهِ اَجْمَعِیْنَ ۝</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">الطَّیِّبِیْنَ الطَّاهِرِیْنَ وَسَلَّمَ تَسْلِیْمًا كَثِیْرًا</span></p></div>
+    <div class="saifi-row" style="background-color:#F0FDF4;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">كَثِیْرًا یَّآ اَرْحَمَ الرَّاحِمِیْنَ وَیَا خَیْرَ النَّاصِرِیْنَ</span></p></div>
+    <div class="saifi-row" style="background-color:#FFFFFF;"><p class="saifi-line"><span style="font-weight:700;color:#0F172A">وَالْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِیْنَ ۝</span></p></div>
+    <div class="saifi-row row-divider" style="background-color:#FFFBEB;"><p class="divider-ornament"><span style="color:#78350F">❖ ──────  ✦ ◈ ✦  ────── ❖</span></p></div>
+    <div class="saifi-row row-footer" style="background-color:#065F46;"><p class="footer-ornament"><span style="color:#FEF3C7">✦  ◈  ✦</span></p></div>
+  </article>
+</main>
+
+<button type="button" class="top-btn" onclick="window.scrollTo({top:0, behavior:'smooth'})">↑ اوپر جائیں</button>
+
+<script>
+  (function() {
+    let currentScale = 1.0;
+
+    function fitAllLines() {
+      const card = document.querySelector('.saifi-card');
+      if (!card) return;
+
+      // Full inner width minus sirf ~1 space (8px total = 4px left + 4px right)
+      const availableWidth = card.clientWidth - 8;
+      if (availableWidth <= 0) return;
+
+      const lines = document.querySelectorAll('.saifi-line');
+      const refSize = 20;
+
+      // Batch 1: Set reference size for accurate width measurement
+      for (let i = 0; i < lines.length; i++) {
+        const span = lines[i].firstElementChild;
+        if (span) {
+          span.style.setProperty('font-size', refSize + 'px', 'important');
+        }
+      }
+
+      // Batch 2: Measure natural width of each Arabic line
+      const widths = new Array(lines.length);
+      for (let i = 0; i < lines.length; i++) {
+        const span = lines[i].firstElementChild;
+        widths[i] = span ? span.getBoundingClientRect().width : 0;
+      }
+
+      // Batch 3: Apply exact font-size so every line fills the frame width with ~1 space margin
+      for (let i = 0; i < lines.length; i++) {
+        const span = lines[i].firstElementChild;
+        if (span && widths[i] > 0) {
+          const finalSize = (refSize * (availableWidth / widths[i])) * currentScale;
+          span.style.setProperty('font-size', finalSize.toFixed(2) + 'px', 'important');
+        }
+      }
+
+      // Also fit header & title proportionally
+      const headerSpan = document.querySelector('.header-line span');
+      if (headerSpan) {
+        headerSpan.style.setProperty('font-size', (18 * currentScale).toFixed(2) + 'px', 'important');
+      }
+      const titleSpan = document.querySelector('.title-line span');
+      if (titleSpan) {
+        titleSpan.style.setProperty('font-size', (28 * currentScale).toFixed(2) + 'px', 'important');
+      }
+    }
+
+    function updateZoom(delta) {
+      currentScale = Math.min(1.6, Math.max(0.65, +(currentScale + delta).toFixed(2)));
+      document.documentElement.style.setProperty('--font-scale', currentScale);
+      fitAllLines();
+    }
+
+    document.getElementById('btnZoomOut').addEventListener('click', function() {
+      updateZoom(-0.08);
+    });
+
+    document.getElementById('btnZoomIn').addEventListener('click', function() {
+      updateZoom(0.08);
+    });
+
+    document.getElementById('btnTheme').addEventListener('click', function() {
+      document.body.classList.toggle('dark-mode');
+    });
+
+    // Run immediately, on DOM ready, on fonts ready, and on resize
+    fitAllLines();
+    window.addEventListener('DOMContentLoaded', fitAllLines);
+    window.addEventListener('load', fitAllLines);
+    window.addEventListener('resize', function() {
+      requestAnimationFrame(fitAllLines);
+    });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(fitAllLines);
+    }
+
+    // Fallback re-check for slow WebView font rendering
+    setTimeout(fitAllLines, 300);
+    setTimeout(fitAllLines, 1000);
+  })();
+</script>
+
+</body>
+</html>
