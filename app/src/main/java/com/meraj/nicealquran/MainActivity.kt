@@ -246,7 +246,6 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("﷽", style = MaterialTheme.typography.headlineMedium, color = Color(0xFFB58A3A))
                 Text("Nice Al-Qur'an", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color(0xFF174F3D))
                 Text("THE HOLY QURAN • READ & REFLECT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", style = MaterialTheme.typography.titleLarge, color = Color(0xFF176B55))
             }
         }
 
