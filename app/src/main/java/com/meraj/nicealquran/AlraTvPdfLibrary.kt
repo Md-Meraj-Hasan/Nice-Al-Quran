@@ -54,6 +54,7 @@ private data class AlraTvDocument(
     val assetPath: String,
     val title: String,
     val isPdf: Boolean,
+    val isHtml: Boolean = false,
     val renderedHtmlAssetPath: String? = null
 )
 
@@ -174,7 +175,11 @@ internal fun AlraTvPdfLibrary(
                     )
                 } else {
                     AlraTvDocxDocument(
-                        assetPath = selectedDocument!!.renderedHtmlAssetPath ?: "",
+                        assetPath = if (selectedDocument!!.isHtml) {
+                            selectedDocument!!.assetPath
+                        } else {
+                            selectedDocument!!.renderedHtmlAssetPath ?: ""
+                        },
                         textSize = documentTextSize
                     )
                 }
@@ -277,6 +282,14 @@ private fun findAlraTvDocuments(
                         } else null
                     )
                 }
+                lower.endsWith(".html") || lower.endsWith(".htm") -> {
+                    found += AlraTvDocument(
+                        assetPath = child,
+                        title = entry,
+                        isPdf = false,
+                        isHtml = true
+                    )
+                }
                 else -> visit(child)
             }
         }
@@ -299,8 +312,13 @@ private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
                 settings.javaScriptEnabled = false
                 settings.domStorageEnabled = false
                 settings.allowFileAccess = true
-                settings.useWideViewPort = false
+                settings.allowContentAccess = false
+                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                settings.useWideViewPort = true
                 settings.loadWithOverviewMode = false
+                settings.builtInZoomControls = true
+                settings.displayZoomControls = false
+                settings.setSupportZoom(true)
                 settings.textZoom = (textSize / 20f * 100f).toInt().coerceIn(70, 180)
                 isHorizontalScrollBarEnabled = false
                 isVerticalScrollBarEnabled = true
