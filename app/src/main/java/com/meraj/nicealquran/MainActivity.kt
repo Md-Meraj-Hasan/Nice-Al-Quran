@@ -462,7 +462,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("MENU & TOOLS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 Text("More", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 listOf(
-                    Triple("AlraTV", "PDF library • Dua-e-Saifi, Deen-e-Ilahi and more", "AlraTV"),
+                    Triple("AlraTV", "PDF & HTML library • Dua-e-Saifi, Deen-e-Ilahi and more", "AlraTV"),
                     Triple("Settings", "All reading, translation, display and audio preferences", "Settings"),
                     Triple("Tilawat & Audio", "Recitation and offline audio", "Audio"),
                     Triple("Reading tools", "Search, bookmarks and reading utilities", "Tools"),
