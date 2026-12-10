@@ -265,8 +265,10 @@
       gap: 4px;
     }
 
-    .qaseeda-popup-menu.show {
-      display: flex;
+    /* Match wrapper selector specificity so the closed-state rule
+       cannot override the open state in Android WebView. */
+    #langPopupWrapper .qaseeda-popup-menu.show {
+      display: flex !important;
       visibility: visible;
       opacity: 1;
     }
