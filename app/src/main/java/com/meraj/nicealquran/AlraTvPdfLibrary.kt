@@ -26,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.DisposableEffect
@@ -80,6 +81,9 @@ internal fun AlraTvPdfLibrary(
     var scanError by remember { mutableStateOf<String?>(null) }
     var scanning by remember { mutableStateOf(true) }
     var showTextTools by remember { mutableStateOf(false) }
+    var showSearch by remember { mutableStateOf(false) }
+    var searchText by remember { mutableStateOf("") }
+    var htmlWebView by remember { mutableStateOf<WebView?>(null) }
     var documentTextSize by remember { mutableFloatStateOf(20f) }
     var pdfZoom by remember { mutableFloatStateOf(1f) }
     var pdfOffsetX by remember { mutableFloatStateOf(0f) }
@@ -120,6 +124,11 @@ internal fun AlraTvPdfLibrary(
                     color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 Text(selectedDocument!!.title, modifier = Modifier.weight(1f),
                     fontWeight = FontWeight.SemiBold, maxLines = 1)
+                if (!selectedDocument!!.isPdf) {
+                    IconButton(onClick = { showSearch = !showSearch; searchText = "" }) {
+                        Text("⌕", color = MaterialTheme.colorScheme.primary)
+                    }
+                }
                 IconButton(onClick = { onDarkModeChange(!isDark) }) {
                     Text(if (isDark) "☀" else "☾", color = MaterialTheme.colorScheme.primary)
                 }
@@ -160,6 +169,18 @@ internal fun AlraTvPdfLibrary(
                     }
                 }
             }
+            if (showSearch && !selectedDocument!!.isPdf) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    OutlinedTextField(value = searchText, onValueChange = { searchText = it },
+                        modifier = Modifier.weight(1f), singleLine = true,
+                        placeholder = { Text("Document mein search karein") })
+                    TextButton(onClick = { htmlWebView?.findAllAsync(searchText) }) { Text("Find") }
+                    TextButton(onClick = { htmlWebView?.findNext(false) }) { Text("↓") }
+                    TextButton(onClick = { htmlWebView?.findNext(true) }) { Text("↑") }
+                    TextButton(onClick = { htmlWebView?.clearMatches(); searchText = "" }) { Text("×") }
+                }
+            }
             androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (selectedDocument!!.isPdf) {
                     AlraTvPdfDocument(
@@ -180,7 +201,9 @@ internal fun AlraTvPdfLibrary(
                         } else {
                             selectedDocument!!.renderedHtmlAssetPath ?: ""
                         },
-                        textSize = documentTextSize
+                        textSize = documentTextSize,
+                        isDark = isDark,
+                        onWebViewReady = { htmlWebView = it }
                     )
                 }
             }
@@ -299,7 +322,12 @@ private fun findAlraTvDocuments(
 }
 
 @Composable
-private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
+private fun AlraTvDocxDocument(
+    assetPath: String,
+    textSize: Float,
+    isDark: Boolean,
+    onWebViewReady: (WebView) -> Unit
+) {
     if (assetPath.isBlank()) {
         Text("DOCX ka responsive HTML preview APK mein nahi mila. Naya build install karein.",
             color = MaterialTheme.colorScheme.error)
@@ -309,7 +337,7 @@ private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
         modifier = Modifier.fillMaxSize().clipToBounds(),
         factory = { viewContext ->
             WebView(viewContext).apply {
-                settings.javaScriptEnabled = false
+                settings.javaScriptEnabled = true
                 settings.domStorageEnabled = false
                 settings.allowFileAccess = true
                 settings.allowContentAccess = false
@@ -323,12 +351,20 @@ private fun AlraTvDocxDocument(assetPath: String, textSize: Float) {
                 isHorizontalScrollBarEnabled = false
                 isVerticalScrollBarEnabled = true
                 overScrollMode = android.view.View.OVER_SCROLL_NEVER
-                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                setBackgroundColor(if (isDark) android.graphics.Color.rgb(18, 18, 18) else android.graphics.Color.WHITE)
+                onWebViewReady(this)
                 loadUrl("file:///android_asset/$assetPath")
             }
         },
         update = { webView ->
             webView.settings.textZoom = (textSize / 20f * 100f).toInt().coerceIn(70, 180)
+            webView.setBackgroundColor(if (isDark) android.graphics.Color.rgb(18, 18, 18) else android.graphics.Color.WHITE)
+            val bg = if (isDark) "#121212" else "transparent"
+            val fg = if (isDark) "#F2F2F2" else "inherit"
+            webView.evaluateJavascript(
+                "(function(){var id='nice-alratv-theme';var old=document.getElementById(id);if(old)old.remove();var s=document.createElement('style');s.id=id;s.textContent='html,body{background-color:${bg} !important;color:${fg} !important;} body *{color:inherit;}';document.head.appendChild(s);})();",
+                null
+            )
         }
     )
 }
