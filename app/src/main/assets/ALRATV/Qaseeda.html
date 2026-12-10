@@ -130,6 +130,7 @@
     }
     .top-control-bar { overflow: visible; }
     #langPopupWrapper {
+      position: relative;
       z-index: 120;
       flex: 0 0 auto;
       min-width: 0;
@@ -258,7 +259,7 @@
       border-radius: 16px;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
       padding: 8px;
-      z-index: 90;
+      z-index: 9999;
       display: none;
       flex-direction: column;
       gap: 4px;
@@ -1590,9 +1591,9 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
       updateMatchCounter();
     }
 
-    // Pop-Up Toggle
-    // Pointer events respond reliably to taps in Android WebView.
-    qaseedaPopupBtn.addEventListener('pointerup', (e) => {
+    // Android WebView-safe popup handling: use one click event only.
+    // pointerup + synthetic click can toggle the menu twice on some devices.
+    qaseedaPopupBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       const isOpen = !qaseedaPopupMenu.classList.contains('show');
@@ -1600,12 +1601,19 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
       qaseedaPopupBtn.classList.toggle('open', isOpen);
     });
 
+    // Close only when the user taps outside the selector; taps inside the
+    // popup (including the 10 title rows) must not dismiss it prematurely.
     document.addEventListener('click', (e) => {
-      if (!document.getElementById('langPopupWrapper').contains(e.target)) {
+      const wrapper = document.getElementById('langPopupWrapper');
+      if (wrapper && !wrapper.contains(e.target)) {
         qaseedaPopupMenu.classList.remove('show');
         qaseedaPopupBtn.classList.remove('open');
       }
-      if (e.target && e.target.id === 'showAllQaseedasBtn') {
+      const showAllButton = e.target && e.target.closest
+        ? e.target.closest('#showAllQaseedasBtn') : null;
+      if (showAllButton) {
+        e.preventDefault();
+        e.stopPropagation();
         selectedQaseedaId = null;
         activeScript = 'BOTH';
         langButtons.forEach(b => b.classList.remove('active'));
