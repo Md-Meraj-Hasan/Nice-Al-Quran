@@ -84,6 +84,12 @@ internal fun AlraTvPdfLibrary(
     var pdfOffsetX by remember { mutableFloatStateOf(0f) }
     var pdfOffsetY by remember { mutableFloatStateOf(0f) }
 
+    LaunchedEffect(selectedDocument?.assetPath) {
+        pdfZoom = 1f
+        pdfOffsetX = 0f
+        pdfOffsetY = 0f
+    }
+
     BackHandler(enabled = true) {
         when {
             selectedDocument != null -> selectedDocument = null
@@ -423,8 +429,15 @@ private fun AlraTvPdfDocument(
                         val centerY = size.height / 2f
                         val relativeX = centroid.x - centerX
                         val relativeY = centroid.y - centerY
-                        val newOffsetX = relativeX + pan.x + (currentOffsetX - relativeX) * ratio
-                        val newOffsetY = relativeY + pan.y + (currentOffsetY - relativeY) * ratio
+                        val requestedOffsetX = relativeX + pan.x + (currentOffsetX - relativeX) * ratio
+                        val requestedOffsetY = relativeY + pan.y + (currentOffsetY - relativeY) * ratio
+                        // Keep the zoomed document reachable inside the viewport.
+                        // Without bounds, repeated pinches can move the entire PDF
+                        // beyond the left/right/top/bottom edges with no way back.
+                        val maxOffsetX = (size.width * (newZoom - 1f) / 2f).coerceAtLeast(0f)
+                        val maxOffsetY = (size.height * (newZoom - 1f) / 2f).coerceAtLeast(0f)
+                        val newOffsetX = requestedOffsetX.coerceIn(-maxOffsetX, maxOffsetX)
+                        val newOffsetY = requestedOffsetY.coerceIn(-maxOffsetY, maxOffsetY)
                         onTransform(newZoom, newOffsetX, newOffsetY)
                     }
                 }
