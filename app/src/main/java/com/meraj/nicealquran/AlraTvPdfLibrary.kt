@@ -55,8 +55,6 @@ private data class AlraTvDocument(
     val assetPath: String,
     val title: String,
     val isPdf: Boolean,
-    val isHtml: Boolean = false,
-    val renderedHtmlAssetPath: String? = null
 )
 
 @Composable
@@ -231,9 +229,9 @@ internal fun AlraTvPdfLibrary(
                     }
                 }
                 when {
-                    scanning -> Text("PDF aur DOCX files scan ho rahi hain…")
+                    scanning -> Text("PDF aur HTML files scan ho rahi hain…")
                     scanError != null -> Text(scanError!!, color = MaterialTheme.colorScheme.error)
-                    documents.isEmpty() -> Text("Is category mein abhi PDF ya DOCX file nahi mili.",
+                    documents.isEmpty() -> Text("Is category mein abhi PDF ya HTML file nahi mili.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else -> {
                         Text("${documents.size} documents", style = MaterialTheme.typography.labelSmall,
@@ -250,7 +248,7 @@ internal fun AlraTvPdfLibrary(
                                         horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(document.title, modifier = Modifier.weight(1f),
                                             fontWeight = FontWeight.SemiBold)
-                                        Text(if (document.isPdf) "PDF" else "DOCX",
+                                        Text(if (document.isPdf) "PDF" else "HTML",
                                             color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                                     }
                                 }
@@ -264,9 +262,9 @@ internal fun AlraTvPdfLibrary(
                 Text("AlraTV", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text("Islamic books • Offline PDF and Word reading",
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (scanning) Text("PDF aur DOCX files scan ho rahi hain…")
+                if (scanning) Text("PDF aur HTML files scan ho rahi hain…")
                 else if (scanError != null) Text(scanError!!, color = MaterialTheme.colorScheme.error)
-                else Text("${allDocuments.count { it.isPdf }} PDF • ${allDocuments.count { !it.isPdf }} DOCX",
+                else Text("${allDocuments.count { it.isPdf }} PDF • ${allDocuments.count { !it.isPdf }} HTML",
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 categories.forEach { category ->
                     Card(Modifier.fillMaxWidth().clickable { selectedCategory = category }) {
@@ -295,22 +293,18 @@ private fun findAlraTvDocuments(
             val child = "$path/$entry"
             val lower = entry.lowercase()
             when {
-                lower.endsWith(".pdf") || lower.endsWith(".docx") -> {
+                lower.endsWith(".pdf") -> {
                     found += AlraTvDocument(
                         assetPath = child,
                         title = entry,
-                        isPdf = lower.endsWith(".pdf"),
-                        renderedHtmlAssetPath = if (lower.endsWith(".docx")) {
-                            "ALRATV_RENDERED/${child.removePrefix("$directory/").substringBeforeLast('.')}.html"
-                        } else null
+                        isPdf = true
                     )
                 }
                 lower.endsWith(".html") || lower.endsWith(".htm") -> {
                     found += AlraTvDocument(
                         assetPath = child,
                         title = entry,
-                        isPdf = false,
-                        isHtml = true
+                        isPdf = false
                     )
                 }
                 else -> visit(child)
@@ -322,14 +316,14 @@ private fun findAlraTvDocuments(
 }
 
 @Composable
-private fun AlraTvDocxDocument(
+private fun AlraTvHtmlDocument(
     assetPath: String,
     textSize: Float,
     isDark: Boolean,
     onWebViewReady: (WebView) -> Unit
 ) {
     if (assetPath.isBlank()) {
-        Text("DOCX ka responsive HTML preview APK mein nahi mila. Naya build install karein.",
+        Text("HTML document ka asset APK mein nahi mila. Naya build install karein.",
             color = MaterialTheme.colorScheme.error)
         return
     }
