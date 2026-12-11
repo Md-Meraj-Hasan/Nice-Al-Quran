@@ -1489,8 +1489,7 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
           const clickedId = Number(item.getAttribute('data-id'));
           const qObj = qaseedasData.find(x => x.id === clickedId);
           selectedQaseedaId = clickedId;
-          qaseedaPopupMenu.classList.remove('show');
-          qaseedaPopupBtn.classList.remove('open');
+          closeQaseedaMenu();
 
           if (qObj) {
             popupBtnLabel.textContent = `#${qObj.id} ${qObj.title.slice(0, 12)}`;
@@ -1570,6 +1569,50 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
         ? '0/0'
         : `${currentMatchIndex + 1}/${matches.length}`;
     }
+    // Render the selector as a viewport-level overlay. This avoids Android
+    // WebView clipping/stacking bugs caused by absolute menus inside flex rows.
+    function closeQaseedaMenu() {
+      qaseedaPopupMenu.style.display = 'none';
+      qaseedaPopupMenu.style.visibility = 'hidden';
+      qaseedaPopupBtn.classList.remove('open');
+      qaseedaPopupBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function openQaseedaMenu() {
+      // Ensure all ten titles exist immediately before showing the menu.
+      if (qaseedaPopupList.children.length !== qaseedasData.length) {
+        renderQaseedas(searchInput.value);
+      }
+      if (qaseedaPopupMenu.parentElement !== document.body) {
+        document.body.appendChild(qaseedaPopupMenu);
+      }
+      const rect = qaseedaPopupBtn.getBoundingClientRect();
+      const width = Math.min(320, Math.max(220, window.innerWidth - 24));
+      const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+      const top = Math.min(rect.bottom + 8, Math.max(12, window.innerHeight - 180));
+      qaseedaPopupMenu.style.position = 'fixed';
+      qaseedaPopupMenu.style.left = left + 'px';
+      qaseedaPopupMenu.style.right = 'auto';
+      qaseedaPopupMenu.style.top = top + 'px';
+      qaseedaPopupMenu.style.width = width + 'px';
+      qaseedaPopupMenu.style.maxWidth = (window.innerWidth - 24) + 'px';
+      qaseedaPopupMenu.style.maxHeight = Math.max(160, window.innerHeight - top - 16) + 'px';
+      qaseedaPopupMenu.style.overflowY = 'auto';
+      qaseedaPopupMenu.style.zIndex = '2147483647';
+      qaseedaPopupMenu.style.display = 'flex';
+      qaseedaPopupMenu.style.visibility = 'visible';
+      qaseedaPopupMenu.style.opacity = '1';
+      qaseedaPopupMenu.style.flexDirection = 'column';
+      qaseedaPopupMenu.style.background = getComputedStyle(document.body).getPropertyValue('--bg-paper').trim() || '#ffffff';
+      qaseedaPopupMenu.style.color = getComputedStyle(document.body).getPropertyValue('--text-main').trim() || '#1e293b';
+      qaseedaPopupMenu.style.border = '2px solid #16a34a';
+      qaseedaPopupMenu.style.borderRadius = '16px';
+      qaseedaPopupMenu.style.padding = '8px';
+      qaseedaPopupMenu.style.boxShadow = '0 14px 34px rgba(0,0,0,.32)';
+      qaseedaPopupBtn.classList.add('open');
+      qaseedaPopupBtn.setAttribute('aria-expanded', 'true');
+    }
+
 
     function highlightActiveMatch(shouldScroll = true) {
       matches.forEach(m => m.classList.remove('active-match'));
@@ -1585,22 +1628,25 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
 
     // Android WebView-safe popup handling: use one click event only.
     // pointerup + synthetic click can toggle the menu twice on some devices.
+    qaseedaPopupMenu.style.display = 'none';
+    qaseedaPopupBtn.setAttribute('aria-expanded', 'false');
+
     qaseedaPopupBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const isOpen = !qaseedaPopupMenu.classList.contains('show');
-      qaseedaPopupMenu.classList.toggle('show', isOpen);
-      qaseedaPopupBtn.classList.toggle('open', isOpen);
+      const isOpen = qaseedaPopupMenu.style.display !== 'none' &&
+        qaseedaPopupMenu.style.visibility !== 'hidden';
+      if (isOpen) closeQaseedaMenu();
+      else openQaseedaMenu();
     });
 
     // Close only when the user taps outside the selector; taps inside the
     // popup (including the 10 title rows) must not dismiss it prematurely.
     document.addEventListener('click', (e) => {
       const wrapper = document.getElementById('langPopupWrapper');
-      if (wrapper && !wrapper.contains(e.target)) {
-        qaseedaPopupMenu.classList.remove('show');
-        qaseedaPopupBtn.classList.remove('open');
-      }
+      const clickedInsideMenu = qaseedaPopupMenu.contains(e.target);
+      const clickedTrigger = wrapper && wrapper.contains(e.target);
+      if (!clickedInsideMenu && !clickedTrigger) closeQaseedaMenu();
       const showAllButton = e.target && e.target.closest
         ? e.target.closest('#showAllQaseedasBtn') : null;
       if (showAllButton) {
@@ -1610,8 +1656,7 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
         activeScript = 'BOTH';
         langButtons.forEach(b => b.classList.remove('active'));
         popupBtnLabel.textContent = 'Qaseedas';
-        qaseedaPopupMenu.classList.remove('show');
-        qaseedaPopupBtn.classList.remove('open');
+        closeQaseedaMenu();
         renderQaseedas(searchInput.value);
       }
     });
