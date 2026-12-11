@@ -604,24 +604,37 @@
       font: 700 13px var(--urdu-font); direction: rtl;
     }
     .topic-picker-overlay {
-      display: none; position: fixed; inset: 0; z-index: 2147483647;
-      background: rgba(0,0,0,.58); align-items: center; justify-content: center;
-      padding: 4vh 14px; box-sizing: border-box;
+      display: none; position: fixed !important; inset: 0 !important;
+      z-index: 2147483647 !important; background: rgba(0,0,0,.58);
+      align-items: center; justify-content: center;
+      padding: 3vh 14px; box-sizing: border-box;
+      pointer-events: auto; -webkit-user-select: none; user-select: none;
     }
-    .topic-picker-overlay.open { display: flex; }
+    .topic-picker-overlay.open { display: flex !important; }
     .topic-picker-panel {
-      display: block !important; flex: 0 1 560px; width: 100%; max-width: 560px;
-      height: 88vh !important; min-height: 75vh; max-height: 92vh;
-      overflow-x: hidden; overflow-y: auto;
+      position: relative !important; z-index: 2147483647 !important;
+      display: block !important; flex: none !important;
+      width: calc(100vw - 28px) !important; max-width: 560px !important;
+      height: 88vh !important; min-height: 78vh !important; max-height: 94vh !important;
+      overflow-x: hidden !important; overflow-y: auto !important;
       background: #211d20 !important; color: #fff !important;
-      border: 1px solid rgba(160,160,160,.35); border-radius: 5px;
-      box-shadow: 0 12px 36px rgba(0,0,0,.4); direction: rtl;
+      border: 1px solid rgba(160,160,160,.55); border-radius: 7px;
+      box-shadow: 0 12px 36px rgba(0,0,0,.55); direction: rtl;
       overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+      pointer-events: auto !important; visibility: visible !important; opacity: 1 !important;
     }
-    .topic-picker-list { display: flex; flex-direction: column; min-height: 100%; }
+    .topic-picker-list {
+      display: flex !important; flex-direction: column;
+      min-height: 100%; width: 100%; background: #211d20 !important;
+    }
+    .topic-picker-item {
+      flex: 0 0 auto; min-height: 68px;
+      -webkit-user-select: none; user-select: none;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
     @media (max-height: 560px) {
       .topic-picker-overlay { padding-top: 2vh; padding-bottom: 2vh; }
-      .topic-picker-panel { height: 94vh !important; min-height: 90vh; }
+      .topic-picker-panel { height: 94vh !important; min-height: 90vh !important; }
     }
     .topic-picker-item {
       width: 100%; min-height: 62px; padding: 12px 18px;
@@ -2954,6 +2967,7 @@
     const topicSelectLabel = document.getElementById('topicSelectLabel');
     const topicPickerOverlay = document.getElementById('topicPickerOverlay');
     const topicPickerList = document.getElementById('topicPickerList');
+    const topicPickerPanel = document.querySelector('.topic-picker-panel');
     const decreaseFontBtn = document.getElementById('decreaseFontBtn');
     const increaseFontBtn = document.getElementById('increaseFontBtn');
     const themeButtons = document.querySelectorAll('.theme-btn');
@@ -2981,11 +2995,22 @@
 
     function closeTopicPicker() {
       topicPickerOverlay.classList.remove('open');
+      topicPickerOverlay.style.setProperty('display', 'none', 'important');
       topicPickerOverlay.setAttribute('aria-hidden', 'true');
       topicSelectTrigger.setAttribute('aria-expanded', 'false');
     }
 
     function openTopicPicker() {
+      // Force visible dimensions inline for Android WebView compatibility.
+      topicPickerOverlay.style.setProperty('display', 'flex', 'important');
+      topicPickerOverlay.style.setProperty('position', 'fixed', 'important');
+      topicPickerOverlay.style.setProperty('z-index', '2147483647', 'important');
+      topicPickerPanel.style.setProperty('display', 'block', 'important');
+      topicPickerPanel.style.setProperty('height', '88vh', 'important');
+      topicPickerPanel.style.setProperty('min-height', '78vh', 'important');
+      topicPickerPanel.style.setProperty('width', 'calc(100vw - 28px)', 'important');
+      topicPickerPanel.style.setProperty('background', '#211d20', 'important');
+      topicPickerList.style.setProperty('display', 'flex', 'important');
       topicPickerOverlay.classList.add('open');
       topicPickerOverlay.setAttribute('aria-hidden', 'false');
       topicSelectTrigger.setAttribute('aria-expanded', 'true');
@@ -3032,11 +3057,14 @@
 
     topicSelectTrigger.addEventListener('click', function(e) {
       e.preventDefault();
+      e.stopPropagation();
       buildTopicPicker();
       openTopicPicker();
     });
 
     topicPickerList.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
       const item = e.target.closest('[data-topic-id]');
       if (!item) return;
       const value = item.getAttribute('data-topic-id');
