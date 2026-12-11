@@ -328,7 +328,7 @@ private fun AlraTvHtmlDocument(
         factory = { viewContext ->
             WebView(viewContext).apply {
                 settings.javaScriptEnabled = true
-                settings.domStorageEnabled = false
+                settings.domStorageEnabled = true
                 settings.allowFileAccess = true
                 settings.allowContentAccess = false
                 settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
