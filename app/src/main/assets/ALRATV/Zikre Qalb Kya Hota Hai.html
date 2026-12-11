@@ -578,6 +578,23 @@
     .scroll-top-btn:hover {
       transform: scale(1.1);
     }
+  
+    .topic-select {
+      width: min(42vw, 260px);
+      min-width: 108px;
+      max-width: 260px;
+      height: 30px;
+      padding: 2px 8px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 9999px;
+      background: var(--control-bg);
+      color: var(--control-text);
+      font: 700 13px var(--urdu-font);
+      direction: rtl;
+      text-overflow: ellipsis;
+    }
+    .topic-select:focus { outline: 2px solid var(--frame-green); }
+    @media (max-width: 380px) { .topic-select { width: 112px; min-width: 100px; } }
   </style>
 </head>
 <body class="theme-light">
@@ -586,47 +603,11 @@
   <header class="top-control-bar" dir="ltr">
     <div class="control-row">
 
-      <!-- 1. HEADINGS / TOPICS POP-UP SELECTOR (Single Topic Mode) -->
-      <div class="pill-group" id="topicPopupWrapper">
-        <button
-          type="button"
-          id="topicPopupBtn"
-          title="Choose Single Heading / Topic"
-          class="lang-btn popup-trigger-btn"
-        >
-          📑 <span id="popupBtnLabel" style="font-family: var(--urdu-font); font-size: 13px;">مضامین</span> ▾
-        </button>
-
-        <!-- Pop-Up Headings List -->
-        <div id="topicPopupMenu" class="topic-popup-menu" role="menu" aria-label="Headings List">
-          <div class="popup-header">
-            <span>📑 Select Single Heading</span>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <button type="button" id="showAllTopicsBtn" class="lang-btn" style="height: 20px; padding: 0 8px; font-size: 10px;">All (<span id="totalTopicsText">0</span>)</button>
-            </div>
-          </div>
-          <div id="topicPopupList" style="display: flex; flex-direction: column; gap: 4px;"></div>
-        </div>
-      </div>
-
-      <!-- 2. SEARCH WORDS GROUP -->
-      <div class="pill-group search-group">
-        <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
-        </svg>
-        <input
-          id="searchInput"
-          type="text"
-          dir="auto"
-          placeholder="تلاش کریں / Search..."
-          aria-label="Search words"
-          class="search-input"
-        />
-        <button id="clearSearchBtn" type="button" title="Clear Search" class="icon-btn clear-btn">×</button>
-        <span id="matchCounter" class="match-counter">0/0</span>
-        <button id="prevMatchBtn" type="button" title="Previous Match" class="icon-btn">▲</button>
-        <button id="nextMatchBtn" type="button" title="Next Match" class="icon-btn">▼</button>
+      <!-- Native WebView-friendly heading selector -->
+      <div class="pill-group topic-select-group">
+        <select id="topicSelect" class="topic-select" aria-label="Choose heading">
+          <option value="">تمام عنوان</option>
+        </select>
       </div>
 
       <!-- 3. TEXT SIZE GROUP -->
@@ -885,30 +866,18 @@
 ];
 
     const bookContentEl = document.getElementById('bookContent');
-    const topicPopupBtn = document.getElementById('topicPopupBtn');
-    const topicPopupMenu = document.getElementById('topicPopupMenu');
-    const topicPopupList = document.getElementById('topicPopupList');
-    const totalTopicsText = document.getElementById('totalTopicsText');
-    const popupBtnLabel = document.getElementById('popupBtnLabel');
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-    const matchCounter = document.getElementById('matchCounter');
-    const prevMatchBtn = document.getElementById('prevMatchBtn');
-    const nextMatchBtn = document.getElementById('nextMatchBtn');
+    const topicSelect = document.getElementById('topicSelect');
     const decreaseFontBtn = document.getElementById('decreaseFontBtn');
     const increaseFontBtn = document.getElementById('increaseFontBtn');
     const themeButtons = document.querySelectorAll('.theme-btn');
     const scrollTopBtn = document.getElementById('scrollTopBtn');
 
-    let selectedTopicId = null;
     let currentFontSize = 24;
     const MIN_FONT_SIZE = 16;
     const MAX_FONT_SIZE = 40;
-    let matches = [];
-    let currentMatchIndex = -1;
 
     function escapeHTML(str) {
-      return str
+      return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -922,51 +891,20 @@
       return !hasArabic && hasLatinOrDigit;
     }
 
-    function renderBook(query = '') {
-      const trimmedQuery = query.trim();
-      let regex = null;
-      if (trimmedQuery.length > 0) {
-        const escapedQuery = trimmedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        regex = new RegExp(`(${escapedQuery})`, 'gi');
-      }
+    // Populate a real HTML select. Android WebView opens this natively and reliably.
+    topicSelect.innerHTML = '<option value="">تمام عنوان</option>' + sectionsData.map((sec) =>
+      '<option value="' + sec.id + '">' + sec.id + '. ' + escapeHTML(sec.title) + '</option>'
+    ).join('');
 
-      totalTopicsText.textContent = `${sectionsData.length}`;
-      topicPopupList.innerHTML = sectionsData.map((sec) => `
-        <button type="button" class="popup-item ${selectedTopicId === sec.id ? 'selected-item' : ''}" data-id="${sec.id}">
-          <span class="popup-item-num">${sec.id}</span>
-          <span class="popup-item-title">${escapeHTML(sec.title)}</span>
-        </button>
-      `).join('');
-
-      topicPopupList.querySelectorAll('.popup-item').forEach((item) => {
-        item.addEventListener('click', () => {
-          const clickedId = Number(item.getAttribute('data-id'));
-          const secObj = sectionsData.find(x => x.id === clickedId);
-          selectedTopicId = clickedId;
-          topicPopupMenu.classList.remove('show');
-          topicPopupBtn.classList.remove('open');
-
-          if (secObj) {
-            const shortTitle = secObj.title.length > 18 ? secObj.title.slice(0, 18) + '…' : secObj.title;
-            popupBtnLabel.textContent = `${secObj.id}. ${shortTitle}`;
-          }
-
-          renderBook(searchInput.value);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      });
-
+    function renderBook() {
+      const selectedTopicId = topicSelect.value ? Number(topicSelect.value) : null;
       const filteredSections = selectedTopicId !== null
         ? sectionsData.filter(sec => sec.id === selectedTopicId)
         : sectionsData;
 
       let globalBlockCounter = 0;
       const htmlSections = filteredSections.map((sec) => {
-        let headingHtml = escapeHTML(sec.title);
-        if (regex) {
-          headingHtml = headingHtml.replace(regex, '<mark class="search-highlight">$1</mark>');
-        }
-
+        const headingHtml = escapeHTML(sec.title);
         const blocksHtml = sec.paragraphs.map((para) => {
           const lines = para.split('\n').map(l => l.trim()).filter(l => l.length > 0);
           if (!lines.length) return '';
@@ -978,113 +916,24 @@
             const isImgNote = line.startsWith('[') && line.endsWith(']');
             const ltrClass = isLtrOnly(line) ? 'ltr-line' : '';
             const extraClass = isImgNote ? 'img-note' : ltrClass;
-            let processed = escapeHTML(line);
-            if (regex) {
-              processed = processed.replace(regex, '<mark class="search-highlight">$1</mark>');
-            }
-            return `<span class="content-line ${colorClass} ${extraClass}">${processed}</span>`;
+            return '<span class="content-line ' + colorClass + ' ' + extraClass + '">' + escapeHTML(line) + '</span>';
           }).join('');
 
-          return `<div class="content-block">${linesHtml}</div>`;
+          return '<div class="content-block">' + linesHtml + '</div>';
         }).join('');
 
-        return `
-          <section id="topic-${sec.id}" class="topic-section">
-            <h2 class="topic-heading">${headingHtml}</h2>
-            ${blocksHtml}
-          </section>
-        `;
+        return '<section id="topic-' + sec.id + '" class="topic-section">' +
+          '<h2 class="topic-heading">' + headingHtml + '</h2>' +
+          blocksHtml +
+          '</section>';
       });
 
       bookContentEl.innerHTML = htmlSections.join('');
-      matches = Array.from(bookContentEl.querySelectorAll('mark.search-highlight'));
-
-      if (matches.length > 0) {
-        currentMatchIndex = 0;
-        highlightActiveMatch(true);
-      } else {
-        currentMatchIndex = -1;
-        updateMatchCounter();
-      }
     }
 
-    function updateMatchCounter() {
-      matchCounter.textContent = matches.length === 0
-        ? '0/0'
-        : `${currentMatchIndex + 1}/${matches.length}`;
-    }
-
-    function highlightActiveMatch(shouldScroll = true) {
-      matches.forEach(m => m.classList.remove('active-match'));
-      if (currentMatchIndex >= 0 && currentMatchIndex < matches.length) {
-        const active = matches[currentMatchIndex];
-        active.classList.add('active-match');
-        if (shouldScroll) {
-          active.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }
-      updateMatchCounter();
-    }
-
-    // Pop-Up Toggle
-    topicPopupBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = topicPopupMenu.classList.toggle('show');
-      topicPopupBtn.classList.toggle('open', isOpen);
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!document.getElementById('topicPopupWrapper').contains(e.target)) {
-        topicPopupMenu.classList.remove('show');
-        topicPopupBtn.classList.remove('open');
-      }
-      if (e.target && (e.target.id === 'showAllTopicsBtn' || e.target.closest('#showAllTopicsBtn'))) {
-        selectedTopicId = null;
-        popupBtnLabel.textContent = 'مضامین';
-        topicPopupMenu.classList.remove('show');
-        topicPopupBtn.classList.remove('open');
-        renderBook(searchInput.value);
-      }
-    });
-
-    // Search Handling
-    let searchTimeout;
-    searchInput.addEventListener('input', (e) => {
-      const val = e.target.value;
-      clearSearchBtn.classList.toggle('visible', val.length > 0);
-      clearTimeout(searchTimeout);
-      searchTimeout = setTimeout(() => {
-        renderBook(val);
-      }, 160);
-    });
-
-    searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && matches.length > 0) {
-        e.preventDefault();
-        currentMatchIndex = e.shiftKey
-          ? (currentMatchIndex - 1 + matches.length) % matches.length
-          : (currentMatchIndex + 1) % matches.length;
-        highlightActiveMatch(true);
-      }
-    });
-
-    clearSearchBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      clearSearchBtn.classList.remove('visible');
-      renderBook('');
-      searchInput.focus();
-    });
-
-    nextMatchBtn.addEventListener('click', () => {
-      if (!matches.length) return;
-      currentMatchIndex = (currentMatchIndex + 1) % matches.length;
-      highlightActiveMatch(true);
-    });
-
-    prevMatchBtn.addEventListener('click', () => {
-      if (!matches.length) return;
-      currentMatchIndex = (currentMatchIndex - 1 + matches.length) % matches.length;
-      highlightActiveMatch(true);
+    topicSelect.addEventListener('change', () => {
+      renderBook();
+      window.scrollTo(0, 0);
     });
 
     // Font Size Controls
