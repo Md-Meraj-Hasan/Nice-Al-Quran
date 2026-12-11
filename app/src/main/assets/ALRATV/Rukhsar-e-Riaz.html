@@ -138,16 +138,8 @@
   }
   .qaseeda-option:last-child { border-bottom: 0; }
   .qaseeda-option:active { background: rgba(6,95,70,.12); }
-  .qaseeda-option-radio {
-    flex: 0 0 22px; width: 22px; height: 22px; border: 2px solid #9ca3af;
-    border-radius: 50%; box-sizing: border-box; order: 0; position: relative;
-  }
-  .qaseeda-option[aria-selected="true"] .qaseeda-option-radio { border-color: #a855a8; }
-  .qaseeda-option[aria-selected="true"] .qaseeda-option-radio::after {
-    content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #a855a8;
-  }
   .qaseeda-option-text {
-    flex: 1 1 auto; min-width: 0; direction: rtl; text-align: right;
+    display: block; width: 100%; min-width: 0; direction: rtl; text-align: right;
     unicode-bidi: plaintext; line-height: 1.65; font-size: 17px;
   }
   body.dark-mode .qaseeda-picker-popup { background: #171717; color: #f3f4f6; border-color: #333; }
@@ -377,12 +369,10 @@
       item.setAttribute('role', 'option');
       item.setAttribute('aria-selected', option.selected ? 'true' : 'false');
       item.dataset.value = option.value;
-      const radio = document.createElement('span');
-      radio.className = 'qaseeda-option-radio'; radio.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span');
       label.className = 'qaseeda-option-text'; label.dir = 'rtl';
       label.textContent = option.textContent.trim();
-      item.appendChild(radio); item.appendChild(label);
+      item.appendChild(label);
       item.addEventListener('click', () => {
         nativeSelect.value = option.value;
         selectRukhsarQaseeda(option.value);
