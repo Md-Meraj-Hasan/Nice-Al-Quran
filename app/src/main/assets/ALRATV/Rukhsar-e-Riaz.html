@@ -595,6 +595,47 @@
     }
     .topic-select:focus { outline: 2px solid var(--frame-green); }
     @media (max-width: 380px) { .topic-select { width: 112px; min-width: 100px; } }
+  
+    .topic-select-trigger {
+      min-width: 112px; max-width: 220px; height: 32px; padding: 3px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1px solid rgba(128,128,128,.4); border-radius: 999px;
+      background: var(--control-bg); color: var(--control-text);
+      font: 700 13px var(--urdu-font); direction: rtl;
+    }
+    .topic-picker-overlay {
+      display: none; position: fixed; inset: 0; z-index: 99999;
+      background: rgba(0,0,0,.58); align-items: center; justify-content: center;
+      padding: 18px 14px; box-sizing: border-box;
+    }
+    .topic-picker-overlay.open { display: flex; }
+    .topic-picker-panel {
+      width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+      background: var(--control-bg, #211d20); color: var(--control-text, #fff);
+      border: 1px solid rgba(160,160,160,.35); border-radius: 5px;
+      box-shadow: 0 12px 36px rgba(0,0,0,.4); direction: rtl;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    }
+    .topic-picker-list { display: flex; flex-direction: column; }
+    .topic-picker-item {
+      width: 100%; min-height: 62px; padding: 12px 18px;
+      display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+      gap: 18px; direction: rtl; text-align: right; box-sizing: border-box;
+      border: 0; border-bottom: 1px solid rgba(150,150,150,.13);
+      background: transparent; color: inherit; font: 20px/1.55 var(--urdu-font);
+    }
+    .topic-picker-item:active { background: rgba(120,160,120,.18); }
+    .topic-picker-item.selected { background: rgba(120,160,120,.13); }
+    .topic-picker-title { flex: 1; min-width: 0; text-align: right; unicode-bidi: plaintext; }
+    .topic-picker-radio {
+      flex: 0 0 22px; width: 22px; height: 22px; border: 2px solid #aaa;
+      border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      box-sizing: border-box; margin-left: 2px;
+    }
+    .topic-picker-item.selected .topic-picker-radio { border-color: #d98bd6; }
+    .topic-picker-item.selected .topic-picker-radio:after {
+      content: ''; width: 10px; height: 10px; border-radius: 50%; background: #d98bd6;
+    }
   </style>
 </head>
 <body class="theme-light">
@@ -603,11 +644,17 @@
   <header class="top-control-bar" dir="ltr">
     <div class="control-row">
 
-      <!-- Native WebView-friendly heading selector -->
-      <div class="pill-group topic-select-group">
-        <select id="topicSelect" class="topic-select" aria-label="Choose heading">
-          <option value="">تمام عنوان</option>
-        </select>
+      <!-- Custom RTL heading picker: title right, selection circle left -->
+      <div class="pill-group topic-select-group" dir="rtl">
+        <button type="button" id="topicSelectTrigger" class="topic-select-trigger" aria-haspopup="dialog" aria-expanded="false">
+          <span id="topicSelectLabel">تمام عنوان</span>
+          <span class="picker-chevron">▾</span>
+        </button>
+      </div>
+      <div id="topicPickerOverlay" class="topic-picker-overlay" aria-hidden="true">
+        <div class="topic-picker-panel" role="dialog" aria-label="عنوان منتخب کریں">
+          <div id="topicPickerList" class="topic-picker-list"></div>
+        </div>
       </div>
 
       <!-- 3. TEXT SIZE GROUP -->
@@ -2897,12 +2944,16 @@
 ];
 
     const bookContentEl = document.getElementById('bookContent');
-    const topicSelect = document.getElementById('topicSelect');
+    const topicSelectTrigger = document.getElementById('topicSelectTrigger');
+    const topicSelectLabel = document.getElementById('topicSelectLabel');
+    const topicPickerOverlay = document.getElementById('topicPickerOverlay');
+    const topicPickerList = document.getElementById('topicPickerList');
     const decreaseFontBtn = document.getElementById('decreaseFontBtn');
     const increaseFontBtn = document.getElementById('increaseFontBtn');
     const themeButtons = document.querySelectorAll('.theme-btn');
     const scrollTopBtn = document.getElementById('scrollTopBtn');
 
+    let selectedTopicId = null;
     let currentFontSize = 24;
     const MIN_FONT_SIZE = 16;
     const MAX_FONT_SIZE = 40;
@@ -2922,13 +2973,31 @@
       return !hasArabic && hasLatinOrDigit;
     }
 
-    // Populate a real HTML select. Android WebView opens this natively and reliably.
-    topicSelect.innerHTML = '<option value="">تمام عنوان</option>' + sectionsData.map((sec) =>
-      '<option value="' + sec.id + '">' + sec.id + '. ' + escapeHTML(sec.title) + '</option>'
-    ).join('');
+    function closeTopicPicker() {
+      topicPickerOverlay.classList.remove('open');
+      topicPickerOverlay.setAttribute('aria-hidden', 'true');
+      topicSelectTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    function openTopicPicker() {
+      topicPickerOverlay.classList.add('open');
+      topicPickerOverlay.setAttribute('aria-hidden', 'false');
+      topicSelectTrigger.setAttribute('aria-expanded', 'true');
+    }
+
+    function buildTopicPicker() {
+      const allSelected = selectedTopicId === null;
+      const allRow = '<button type="button" class="topic-picker-item ' + (allSelected ? 'selected' : '') + '" data-topic-id="all">' +
+        '<span class="topic-picker-title">تمام عنوان</span><span class="topic-picker-radio" aria-hidden="true"></span></button>';
+      const rows = sectionsData.map((sec) =>
+        '<button type="button" class="topic-picker-item ' + (selectedTopicId === sec.id ? 'selected' : '') + '" data-topic-id="' + sec.id + '">' +
+        '<span class="topic-picker-title">' + sec.id + '. ' + escapeHTML(sec.title) + '</span>' +
+        '<span class="topic-picker-radio" aria-hidden="true"></span></button>'
+      ).join('');
+      topicPickerList.innerHTML = allRow + rows;
+    }
 
     function renderBook() {
-      const selectedTopicId = topicSelect.value ? Number(topicSelect.value) : null;
       const filteredSections = selectedTopicId !== null
         ? sectionsData.filter(sec => sec.id === selectedTopicId)
         : sectionsData;
@@ -2937,34 +3006,44 @@
       const htmlSections = filteredSections.map((sec) => {
         const headingHtml = escapeHTML(sec.title);
         const blocksHtml = sec.paragraphs.map((para) => {
-          const lines = para.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+          const lines = para.split('\\n').map(l => l.trim()).filter(l => l.length > 0);
           if (!lines.length) return '';
-
           const colorClass = (globalBlockCounter % 2 === 0) ? 'color-a' : 'color-b';
           globalBlockCounter++;
-
           const linesHtml = lines.map((line) => {
             const isImgNote = line.startsWith('[') && line.endsWith(']');
             const ltrClass = isLtrOnly(line) ? 'ltr-line' : '';
             const extraClass = isImgNote ? 'img-note' : ltrClass;
             return '<span class="content-line ' + colorClass + ' ' + extraClass + '">' + escapeHTML(line) + '</span>';
           }).join('');
-
           return '<div class="content-block">' + linesHtml + '</div>';
         }).join('');
-
         return '<section id="topic-' + sec.id + '" class="topic-section">' +
-          '<h2 class="topic-heading">' + headingHtml + '</h2>' +
-          blocksHtml +
-          '</section>';
+          '<h2 class="topic-heading">' + headingHtml + '</h2>' + blocksHtml + '</section>';
       });
-
       bookContentEl.innerHTML = htmlSections.join('');
     }
 
-    topicSelect.addEventListener('change', () => {
+    topicSelectTrigger.addEventListener('click', function(e) {
+      e.preventDefault();
+      buildTopicPicker();
+      openTopicPicker();
+    });
+
+    topicPickerList.addEventListener('click', function(e) {
+      const item = e.target.closest('[data-topic-id]');
+      if (!item) return;
+      const value = item.getAttribute('data-topic-id');
+      selectedTopicId = value === 'all' ? null : Number(value);
+      const selected = selectedTopicId === null ? null : sectionsData.find(sec => sec.id === selectedTopicId);
+      topicSelectLabel.textContent = selected ? selected.id + '. ' + selected.title : 'تمام عنوان';
+      closeTopicPicker();
       renderBook();
       window.scrollTo(0, 0);
+    });
+
+    topicPickerOverlay.addEventListener('click', function(e) {
+      if (e.target === topicPickerOverlay) closeTopicPicker();
     });
 
     // Font Size Controls
