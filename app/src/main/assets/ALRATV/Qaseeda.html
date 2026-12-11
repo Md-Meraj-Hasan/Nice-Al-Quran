@@ -130,15 +130,6 @@
       position: relative;
     }
 
-    .search-group {
-      flex: 1 1 100%;
-      min-width: 0;
-      order: 5;
-    }
-    .control-row > .pill-group:not(#langPopupWrapper):not(.search-group) {
-      flex: 0 0 auto;
-    }
-
     .icon-btn {
       width: 24px;
       height: 24px;
@@ -303,15 +294,6 @@
       display: inline-flex;
     }
 
-    .match-counter {
-      font-size: 11px;
-      font-family: monospace;
-      padding: 2px 6px;
-      border-radius: 9999px;
-      background: rgba(128, 128, 128, 0.16);
-      flex-shrink: 0;
-    }
-
     .theme-btn {
       width: 24px;
       height: 24px;
@@ -327,8 +309,6 @@
     }
 
     .theme-btn[data-theme="theme-light"] { background: #ffffff; color: #0f172a; }
-    .theme-btn[data-theme="theme-sepia"] { background: #fbf5e8; color: #3e2723; }
-    .theme-btn[data-theme="theme-emerald"] { background: #064e3b; color: #ecfdf5; }
     .theme-btn[data-theme="theme-dark"] { background: #0f172a; color: #f8fafc; }
 
     .theme-btn.active {
@@ -496,21 +476,6 @@
       color: var(--verse-color-b);
     }
 
-    /* Search Highlighting */
-    mark.search-highlight {
-      background-color: #fde047;
-      color: #0f172a;
-      padding: 0 4px;
-      border-radius: 6px;
-      box-shadow: 0 0 0 1px #eab308;
-    }
-
-    mark.search-highlight.active-match {
-      background-color: #f97316;
-      color: #ffffff;
-      box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
-    }
-
     .footer-ornament {
       margin-top: 28px;
       padding-top: 18px;
@@ -604,38 +569,16 @@
         </div>
       </div>
 
-      <!-- 2. SEARCH WORDS GROUP -->
-      <div class="pill-group search-group">
-        <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
-        </svg>
-        <input
-          id="searchInput"
-          type="text"
-          dir="auto"
-          placeholder="Search / تلاش..."
-          aria-label="Search words"
-          class="search-input"
-        />
-        <button id="clearSearchBtn" type="button" title="Clear Search" class="icon-btn clear-btn">×</button>
-        <span id="matchCounter" class="match-counter">0/0</span>
-        <button id="prevMatchBtn" type="button" title="Previous Match" class="icon-btn">▲</button>
-        <button id="nextMatchBtn" type="button" title="Next Match" class="icon-btn">▼</button>
-      </div>
-
       <!-- 3. TEXT SIZE GROUP -->
       <div class="pill-group">
         <button id="decreaseFontBtn" type="button" title="Decrease Text Size" class="icon-btn">A-</button>
         <button id="increaseFontBtn" type="button" title="Increase Text Size" class="icon-btn">A+</button>
       </div>
 
-      <!-- 4. THEME SWITCHER GROUP -->
+      <!-- Day / Night only -->
       <div class="pill-group">
-        <button type="button" data-theme="theme-light" title="Light Theme" class="theme-btn active">☀️</button>
-        <button type="button" data-theme="theme-sepia" title="Sepia Theme" class="theme-btn">📜</button>
-        <button type="button" data-theme="theme-emerald" title="Emerald Theme" class="theme-btn">🌿</button>
-        <button type="button" data-theme="theme-dark" title="Dark Theme" class="theme-btn">🌙</button>
+        <button type="button" data-theme="theme-light" title="Day" class="theme-btn active">☀️</button>
+        <button type="button" data-theme="theme-dark" title="Night" class="theme-btn">🌙</button>
       </div>
 
     </div>
@@ -1387,11 +1330,6 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
     const popupCountBadge = document.getElementById('popupCountBadge');
     const popupBtnLabel = document.getElementById('popupBtnLabel');
     const langButtons = document.querySelectorAll('.lang-btn[data-lang]');
-    const searchInput = document.getElementById('searchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-    const matchCounter = document.getElementById('matchCounter');
-    const prevMatchBtn = document.getElementById('prevMatchBtn');
-    const nextMatchBtn = document.getElementById('nextMatchBtn');
     const decreaseFontBtn = document.getElementById('decreaseFontBtn');
     const increaseFontBtn = document.getElementById('increaseFontBtn');
     const themeButtons = document.querySelectorAll('.theme-btn');
@@ -1405,8 +1343,6 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
     let currentFontSize = 24;
     const MIN_FONT_SIZE = 16;
     const MAX_FONT_SIZE = 40;
-    let matches = [];
-    let currentMatchIndex = -1;
 
     function escapeHTML(str) {
       return str
@@ -1417,14 +1353,7 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
         .replace(/'/g, '&#39;');
     }
 
-    function renderQaseedas(query = '') {
-      const trimmedQuery = query.trim();
-      let regex = null;
-      if (trimmedQuery.length > 0) {
-        const escapedQuery = trimmedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        regex = new RegExp(`(${escapedQuery})`, 'gi');
-      }
-
+    function renderQaseedas() {
       // Pop-up list ALWAYS shows all 10 Qaseedas
       popupCountBadge.textContent = `${qaseedasData.length}`;
       qaseedaPopupList.innerHTML = qaseedasData.map((q) => `
@@ -1453,7 +1382,7 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
             }
           }
 
-          renderQaseedas(searchInput.value);
+          renderQaseedas();
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
@@ -1486,11 +1415,7 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
           const linesHtml = lines.map((line) => {
             const colorClass = (globalLineCounter % 2 === 0) ? 'color-a' : 'color-b';
             globalLineCounter++;
-            let processed = escapeHTML(line);
-            if (regex) {
-              processed = processed.replace(regex, '<mark class="search-highlight">$1</mark>');
-            }
-            return `<span class="nazm-line ${langClass} ${colorClass}">${processed}</span>`;
+            return `<span class="nazm-line ${langClass} ${colorClass}">${escapeHTML(line)}</span>`;
           }).join('');
 
           return `<div class="nazm-stanza">${linesHtml}</div>`;
@@ -1515,11 +1440,6 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
       }
     }
 
-    function updateMatchCounter() {
-      matchCounter.textContent = matches.length === 0
-        ? '0/0'
-        : `${currentMatchIndex + 1}/${matches.length}`;
-    }
     // Render the selector as a viewport-level overlay. This avoids Android
     // WebView clipping/stacking bugs caused by absolute menus inside flex rows.
     function closeQaseedaMenu() {
@@ -1532,7 +1452,7 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
     function openQaseedaMenu() {
       // Ensure all ten titles exist immediately before showing the menu.
       if (qaseedaPopupList.children.length !== qaseedasData.length) {
-        renderQaseedas(searchInput.value);
+        renderQaseedas();
       }
       if (qaseedaPopupMenu.parentElement !== document.body) {
         document.body.appendChild(qaseedaPopupMenu);
@@ -1608,7 +1528,7 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
         langButtons.forEach(b => b.classList.remove('active'));
         popupBtnLabel.textContent = 'Qaseedas';
         closeQaseedaMenu();
-        renderQaseedas(searchInput.value);
+        renderQaseedas();
       }
     });
 
@@ -1624,58 +1544,9 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
           langButtons.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
         }
-        renderQaseedas(searchInput.value);
+        renderQaseedas();
       });
     });
-
-    // Search Handling
-    let searchTimeout;
-    searchInput.addEventListener('input', (e) => {
-      const val = e.target.value;
-      clearSearchBtn.classList.toggle('visible', val.length > 0);
-      clearTimeout(searchTimeout);
-      searchTimeout = setTimeout(() => {
-        renderQaseedas(val);
-      }, 160);
-    });
-
-    searchInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && matches.length > 0) {
-        e.preventDefault();
-        currentMatchIndex = e.shiftKey
-          ? (currentMatchIndex - 1 + matches.length) % matches.length
-          : (currentMatchIndex + 1) % matches.length;
-        highlightActiveMatch(true);
-      }
-    });
-
-    clearSearchBtn.addEventListener('click', () => {
-      searchInput.value = '';
-      clearSearchBtn.classList.remove('visible');
-      renderQaseedas('');
-      searchInput.focus();
-    });
-
-    nextMatchBtn.addEventListener('click', () => {
-      if (!matches.length) return;
-      currentMatchIndex = (currentMatchIndex + 1) % matches.length;
-      highlightActiveMatch(true);
-    });
-
-    prevMatchBtn.addEventListener('click', () => {
-      if (!matches.length) return;
-      currentMatchIndex = (currentMatchIndex - 1 + matches.length) % matches.length;
-      highlightActiveMatch(true);
-    });
-
-    // Font Size Controls
-    function applyFontSize(size) {
-      currentFontSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size));
-      document.documentElement.style.setProperty('--base-font-size', `${currentFontSize}px`);
-    }
-
-    increaseFontBtn.addEventListener('click', () => applyFontSize(currentFontSize + 2));
-    decreaseFontBtn.addEventListener('click', () => applyFontSize(currentFontSize - 2));
 
     // Theme Switcher
     themeButtons.forEach((btn) => {
