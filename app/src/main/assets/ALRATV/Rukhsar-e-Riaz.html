@@ -113,6 +113,46 @@
     max-width: 220px;
   }
 
+  .qaseeda-picker-trigger {
+    flex: 1 1 90px; min-width: 75px; max-width: 220px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 7px;
+    background: #fff; color: #1e293b; font: inherit; font-size: 12px;
+    white-space: nowrap; overflow: hidden;
+  }
+  .qaseeda-picker-trigger span { flex: 0 0 auto; }
+  .qaseeda-picker-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 9998; background: rgba(0,0,0,.52);
+  }
+  .qaseeda-picker-popup {
+    display: none; position: fixed; z-index: 9999; top: 12vh; left: 7%; width: 86%;
+    max-height: 76vh; overflow-y: auto; overscroll-behavior: contain;
+    background: #fff; color: #1e293b; border: 1px solid #d1d5db; border-radius: 10px;
+    box-shadow: 0 12px 36px rgba(0,0,0,.35); direction: ltr;
+  }
+  .qaseeda-picker-popup.open, .qaseeda-picker-backdrop.open { display: block; }
+  .qaseeda-option {
+    width: 100%; min-height: 58px; display: flex; flex-direction: row; align-items: center;
+    gap: 14px; padding: 12px 16px; border: 0; border-bottom: 1px solid rgba(127,127,127,.2);
+    background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; direction: ltr;
+  }
+  .qaseeda-option:last-child { border-bottom: 0; }
+  .qaseeda-option:active { background: rgba(6,95,70,.12); }
+  .qaseeda-option-radio {
+    flex: 0 0 22px; width: 22px; height: 22px; border: 2px solid #9ca3af;
+    border-radius: 50%; box-sizing: border-box; order: 0; position: relative;
+  }
+  .qaseeda-option[aria-selected="true"] .qaseeda-option-radio { border-color: #a855a8; }
+  .qaseeda-option[aria-selected="true"] .qaseeda-option-radio::after {
+    content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #a855a8;
+  }
+  .qaseeda-option-text {
+    flex: 1 1 auto; min-width: 0; direction: rtl; text-align: right;
+    unicode-bidi: plaintext; line-height: 1.65; font-size: 17px;
+  }
+  body.dark-mode .qaseeda-picker-popup { background: #171717; color: #f3f4f6; border-color: #333; }
+  body.dark-mode .qaseeda-picker-trigger { background: #262626; color: #f3f4f6; border-color: #555; }
+
   .ctrl-btn {
     flex-shrink: 0;
     font-weight: 700;
@@ -303,10 +343,11 @@
 <header class="top-toolbar">
   <div class="toolbar-title"> رخسارِ ریاض </div>
   <div class="toolbar-controls">
-    <select class="q-select" id="qaseedaSelect" dir="ltr" style="direction:ltr;text-align:left;text-align-last:right;" onchange="selectRukhsarQaseeda(this.value)">
-      <option dir="rtl" value="">All Qaseedas (88)</option>
-      <option dir="rtl" value="qaseeda-1">1۔ گوہر گوہر پکاروں میں مولا</option><option dir="rtl" value="qaseeda-2">2۔ موت رقصاں ہو!</option><option dir="rtl" value="qaseeda-3">3۔ سُن لو میری صدا</option><option dir="rtl" value="qaseeda-4">4۔ تمہی سے حرم ہیں قائم</option><option dir="rtl" value="qaseeda-5">5۔ ہر قطرۂ خوں</option><option dir="rtl" value="qaseeda-6">6۔ جلوۂ ریاض</option><option dir="rtl" value="qaseeda-7">7۔ کِرپا کرو مہاراج گوہر</option><option dir="rtl" value="qaseeda-8">8۔ ریاضِ من یا ریاض جاناں</option><option dir="rtl" value="qaseeda-9">9۔ سفر ریاض الجنہ دا   (فرمان گوہر شاہی) میں تے بُھل کے وی نئی بُھلیا، رُخ تیرا ادھر ہووے</option><option dir="rtl" value="qaseeda-10">10۔ گوہر شاہی پیاریا</option><option dir="rtl" value="qaseeda-11">11۔ مالا جپو گوہر دی</option><option dir="rtl" value="qaseeda-12">12۔ سجدوں کی سوغات</option><option dir="rtl" value="qaseeda-13">13۔ اِنا معکم</option><option dir="rtl" value="qaseeda-14">14۔ تیری پوشیدگی (۱۸ مئی ۲۰۰۳ لندن)</option><option dir="rtl" value="qaseeda-15">15۔ شرح صدر</option><option dir="rtl" value="qaseeda-16">16۔ آزمائش</option><option dir="rtl" value="qaseeda-17">17۔ یقیں محکم رہے گوہر پہ</option><option dir="rtl" value="qaseeda-18">18۔ شجر غائب</option><option dir="rtl" value="qaseeda-19">19۔ طور</option><option dir="rtl" value="qaseeda-20">20۔ پردۂ مصلحت</option><option dir="rtl" value="qaseeda-21">21۔ لطفِ گوہر</option><option dir="rtl" value="qaseeda-22">22۔ گوہر شاہی سے دلبری کی ہے!</option><option dir="rtl" value="qaseeda-23">23۔ پاسِ اشک</option><option dir="rtl" value="qaseeda-24">24۔ ناموسِ گوہر شاہی (۴ مئی ۲۰۰۰۔ کراچی)</option><option dir="rtl" value="qaseeda-25">25۔ وسوسۂ نفس</option><option dir="rtl" value="qaseeda-26">26۔ شہسوارِ محبت!</option><option dir="rtl" value="qaseeda-27">27۔ بساطِ زیست</option><option dir="rtl" value="qaseeda-28">28۔ عظمتِ جاناں</option><option dir="rtl" value="qaseeda-29">29۔ یاد کیوں ستائی ہو!</option><option dir="rtl" value="qaseeda-30">30۔ نظر!</option><option dir="rtl" value="qaseeda-31">31۔ جشنِ گوہر</option><option dir="rtl" value="qaseeda-32">32۔ پیار کی سوغات</option><option dir="rtl" value="qaseeda-33">33۔ شہزادی گوہر شاہی آنسہ فرح ناز کی خدمت میں</option><option dir="rtl" value="qaseeda-34">34۔ روح گمنام</option><option dir="rtl" value="qaseeda-35">35۔ رمز شناسائی</option><option dir="rtl" value="qaseeda-36">36۔ جنسِ آدم</option><option dir="rtl" value="qaseeda-37">37۔ جستجوِ یار</option><option dir="rtl" value="qaseeda-38">38۔ بیاضِ ریاض</option><option dir="rtl" value="qaseeda-39">39۔ اقتدائے ریاض</option><option dir="rtl" value="qaseeda-40">40۔ فلسفۂ عشق</option><option dir="rtl" value="qaseeda-41">41۔ تیرا بھید نہ پائے کوئی</option><option dir="rtl" value="qaseeda-42">42۔ تنہا</option><option dir="rtl" value="qaseeda-43">43۔ نجمِ ہدیٰ</option><option dir="rtl" value="qaseeda-44">44۔ خاموش ہیں لب!</option><option dir="rtl" value="qaseeda-45">45۔ وفا شعاری ہے دیں ہمارا</option><option dir="rtl" value="qaseeda-46">46۔ مخبرِ ریاض</option><option dir="rtl" value="qaseeda-47">47۔ امام مہدی گوہر شاہی اور ”ریاضِ مستور“</option><option dir="rtl" value="qaseeda-48">48۔ سخن آلود</option><option dir="rtl" value="qaseeda-49">49۔ مثلِ گوہر ہے بھلا کوئی</option><option dir="rtl" value="qaseeda-50">50۔ نگارے آنسو</option><option dir="rtl" value="qaseeda-51">51۔ چلئے یونس</option><option dir="rtl" value="qaseeda-52">52۔ عشقِ ریاض</option><option dir="rtl" value="qaseeda-53">53۔ مرحلۂ عشق</option><option dir="rtl" value="qaseeda-54">54۔ انکھیوں کا جھروکا</option><option dir="rtl" value="qaseeda-55">55۔ رہبری میری</option><option dir="rtl" value="qaseeda-56">56۔ گوشۂ تنہائی</option><option dir="rtl" value="qaseeda-57">57۔ خوئے شاہی</option><option dir="rtl" value="qaseeda-58">58۔ ہائے افسوس</option><option dir="rtl" value="qaseeda-59">59۔ مالک گوہر کی اپنے بندے کو نصیحت</option><option dir="rtl" value="qaseeda-60">60۔ نخلِ گوہر</option><option dir="rtl" value="qaseeda-61">61۔ تخم تاثیر ریاضی فطرت</option><option dir="rtl" value="qaseeda-62">62۔ مناجات</option><option dir="rtl" value="qaseeda-63">63۔ گوہرداری ...... وفاداری</option><option dir="rtl" value="qaseeda-64">64۔ خداداری ...... بیزاری</option><option dir="rtl" value="qaseeda-65">65۔ مجموعۂ خیال</option><option dir="rtl" value="qaseeda-66">66۔ زُلفِ گوہر</option><option dir="rtl" value="qaseeda-67">67۔ دلبر یاد آئے ہیں</option><option dir="rtl" value="qaseeda-68">68۔ تسلسلِ ریاض</option><option dir="rtl" value="qaseeda-69">69۔ حبلِ گوہر</option><option dir="rtl" value="qaseeda-70">70۔ گوہر گوہر کرے دنیا</option><option dir="rtl" value="qaseeda-71">71۔ نشیمن</option><option dir="rtl" value="qaseeda-72">72۔ تیرے جمال سے</option><option dir="rtl" value="qaseeda-73">73۔ گوہریت</option><option dir="rtl" value="qaseeda-74">74۔ تمثیل</option><option dir="rtl" value="qaseeda-75">75۔ سوئے عدم</option><option dir="rtl" value="qaseeda-76">76۔ مشکِ دہن</option><option dir="rtl" value="qaseeda-77">77۔ وجے ست گوہر جی مہاراج</option><option dir="rtl" value="qaseeda-78">78۔ اندازِ جنوں</option><option dir="rtl" value="qaseeda-79">79۔ رُخِ آئینہ</option><option dir="rtl" value="qaseeda-80">80۔ نظرِ گوہر سے جلے ہے شمعِ گوہر</option><option dir="rtl" value="qaseeda-81">81۔ یونس   (سرفروش یہ کہتے ہیں کہ شیطان ہے یونس)</option><option dir="rtl" value="qaseeda-82">82۔ ریاضی</option><option dir="rtl" value="qaseeda-83">83۔ عرقِ گوہر</option><option dir="rtl" value="qaseeda-84">84۔ رقصِ عشق</option><option dir="rtl" value="qaseeda-85">85۔ بُتِ زندہ کا صنم</option><option dir="rtl" value="qaseeda-86">86۔ الٓر</option><option dir="rtl" value="qaseeda-87">87۔ گوہری از گوہر شاہی</option><option dir="rtl" value="qaseeda-88">88۔ افعالِ نہاں</option>
+    <select class="q-select" id="qaseedaSelect" style="display:none" aria-hidden="true" tabindex="-1" onchange="selectRukhsarQaseeda(this.value)"><option dir="rtl" value="">All Qaseedas (88)</option><option dir="rtl" value="qaseeda-1">1۔ گوہر گوہر پکاروں میں مولا</option><option dir="rtl" value="qaseeda-2">2۔ موت رقصاں ہو!</option><option dir="rtl" value="qaseeda-3">3۔ سُن لو میری صدا</option><option dir="rtl" value="qaseeda-4">4۔ تمہی سے حرم ہیں قائم</option><option dir="rtl" value="qaseeda-5">5۔ ہر قطرۂ خوں</option><option dir="rtl" value="qaseeda-6">6۔ جلوۂ ریاض</option><option dir="rtl" value="qaseeda-7">7۔ کِرپا کرو مہاراج گوہر</option><option dir="rtl" value="qaseeda-8">8۔ ریاضِ من یا ریاض جاناں</option><option dir="rtl" value="qaseeda-9">9۔ سفر ریاض الجنہ دا   (فرمان گوہر شاہی) میں تے بُھل کے وی نئی بُھلیا، رُخ تیرا ادھر ہووے</option><option dir="rtl" value="qaseeda-10">10۔ گوہر شاہی پیاریا</option><option dir="rtl" value="qaseeda-11">11۔ مالا جپو گوہر دی</option><option dir="rtl" value="qaseeda-12">12۔ سجدوں کی سوغات</option><option dir="rtl" value="qaseeda-13">13۔ اِنا معکم</option><option dir="rtl" value="qaseeda-14">14۔ تیری پوشیدگی (۱۸ مئی ۲۰۰۳ لندن)</option><option dir="rtl" value="qaseeda-15">15۔ شرح صدر</option><option dir="rtl" value="qaseeda-16">16۔ آزمائش</option><option dir="rtl" value="qaseeda-17">17۔ یقیں محکم رہے گوہر پہ</option><option dir="rtl" value="qaseeda-18">18۔ شجر غائب</option><option dir="rtl" value="qaseeda-19">19۔ طور</option><option dir="rtl" value="qaseeda-20">20۔ پردۂ مصلحت</option><option dir="rtl" value="qaseeda-21">21۔ لطفِ گوہر</option><option dir="rtl" value="qaseeda-22">22۔ گوہر شاہی سے دلبری کی ہے!</option><option dir="rtl" value="qaseeda-23">23۔ پاسِ اشک</option><option dir="rtl" value="qaseeda-24">24۔ ناموسِ گوہر شاہی (۴ مئی ۲۰۰۰۔ کراچی)</option><option dir="rtl" value="qaseeda-25">25۔ وسوسۂ نفس</option><option dir="rtl" value="qaseeda-26">26۔ شہسوارِ محبت!</option><option dir="rtl" value="qaseeda-27">27۔ بساطِ زیست</option><option dir="rtl" value="qaseeda-28">28۔ عظمتِ جاناں</option><option dir="rtl" value="qaseeda-29">29۔ یاد کیوں ستائی ہو!</option><option dir="rtl" value="qaseeda-30">30۔ نظر!</option><option dir="rtl" value="qaseeda-31">31۔ جشنِ گوہر</option><option dir="rtl" value="qaseeda-32">32۔ پیار کی سوغات</option><option dir="rtl" value="qaseeda-33">33۔ شہزادی گوہر شاہی آنسہ فرح ناز کی خدمت میں</option><option dir="rtl" value="qaseeda-34">34۔ روح گمنام</option><option dir="rtl" value="qaseeda-35">35۔ رمز شناسائی</option><option dir="rtl" value="qaseeda-36">36۔ جنسِ آدم</option><option dir="rtl" value="qaseeda-37">37۔ جستجوِ یار</option><option dir="rtl" value="qaseeda-38">38۔ بیاضِ ریاض</option><option dir="rtl" value="qaseeda-39">39۔ اقتدائے ریاض</option><option dir="rtl" value="qaseeda-40">40۔ فلسفۂ عشق</option><option dir="rtl" value="qaseeda-41">41۔ تیرا بھید نہ پائے کوئی</option><option dir="rtl" value="qaseeda-42">42۔ تنہا</option><option dir="rtl" value="qaseeda-43">43۔ نجمِ ہدیٰ</option><option dir="rtl" value="qaseeda-44">44۔ خاموش ہیں لب!</option><option dir="rtl" value="qaseeda-45">45۔ وفا شعاری ہے دیں ہمارا</option><option dir="rtl" value="qaseeda-46">46۔ مخبرِ ریاض</option><option dir="rtl" value="qaseeda-47">47۔ امام مہدی گوہر شاہی اور ”ریاضِ مستور“</option><option dir="rtl" value="qaseeda-48">48۔ سخن آلود</option><option dir="rtl" value="qaseeda-49">49۔ مثلِ گوہر ہے بھلا کوئی</option><option dir="rtl" value="qaseeda-50">50۔ نگارے آنسو</option><option dir="rtl" value="qaseeda-51">51۔ چلئے یونس</option><option dir="rtl" value="qaseeda-52">52۔ عشقِ ریاض</option><option dir="rtl" value="qaseeda-53">53۔ مرحلۂ عشق</option><option dir="rtl" value="qaseeda-54">54۔ انکھیوں کا جھروکا</option><option dir="rtl" value="qaseeda-55">55۔ رہبری میری</option><option dir="rtl" value="qaseeda-56">56۔ گوشۂ تنہائی</option><option dir="rtl" value="qaseeda-57">57۔ خوئے شاہی</option><option dir="rtl" value="qaseeda-58">58۔ ہائے افسوس</option><option dir="rtl" value="qaseeda-59">59۔ مالک گوہر کی اپنے بندے کو نصیحت</option><option dir="rtl" value="qaseeda-60">60۔ نخلِ گوہر</option><option dir="rtl" value="qaseeda-61">61۔ تخم تاثیر ریاضی فطرت</option><option dir="rtl" value="qaseeda-62">62۔ مناجات</option><option dir="rtl" value="qaseeda-63">63۔ گوہرداری ...... وفاداری</option><option dir="rtl" value="qaseeda-64">64۔ خداداری ...... بیزاری</option><option dir="rtl" value="qaseeda-65">65۔ مجموعۂ خیال</option><option dir="rtl" value="qaseeda-66">66۔ زُلفِ گوہر</option><option dir="rtl" value="qaseeda-67">67۔ دلبر یاد آئے ہیں</option><option dir="rtl" value="qaseeda-68">68۔ تسلسلِ ریاض</option><option dir="rtl" value="qaseeda-69">69۔ حبلِ گوہر</option><option dir="rtl" value="qaseeda-70">70۔ گوہر گوہر کرے دنیا</option><option dir="rtl" value="qaseeda-71">71۔ نشیمن</option><option dir="rtl" value="qaseeda-72">72۔ تیرے جمال سے</option><option dir="rtl" value="qaseeda-73">73۔ گوہریت</option><option dir="rtl" value="qaseeda-74">74۔ تمثیل</option><option dir="rtl" value="qaseeda-75">75۔ سوئے عدم</option><option dir="rtl" value="qaseeda-76">76۔ مشکِ دہن</option><option dir="rtl" value="qaseeda-77">77۔ وجے ست گوہر جی مہاراج</option><option dir="rtl" value="qaseeda-78">78۔ اندازِ جنوں</option><option dir="rtl" value="qaseeda-79">79۔ رُخِ آئینہ</option><option dir="rtl" value="qaseeda-80">80۔ نظرِ گوہر سے جلے ہے شمعِ گوہر</option><option dir="rtl" value="qaseeda-81">81۔ یونس   (سرفروش یہ کہتے ہیں کہ شیطان ہے یونس)</option><option dir="rtl" value="qaseeda-82">82۔ ریاضی</option><option dir="rtl" value="qaseeda-83">83۔ عرقِ گوہر</option><option dir="rtl" value="qaseeda-84">84۔ رقصِ عشق</option><option dir="rtl" value="qaseeda-85">85۔ بُتِ زندہ کا صنم</option><option dir="rtl" value="qaseeda-86">86۔ الٓر</option><option dir="rtl" value="qaseeda-87">87۔ گوہری از گوہر شاہی</option><option dir="rtl" value="qaseeda-88">88۔ افعالِ نہاں</option>
     </select>
+    <button type="button" class="qaseeda-picker-trigger" id="qaseedaPickerTrigger" onclick="toggleQaseedaPicker()" aria-haspopup="listbox" aria-expanded="false">All Qaseedas (88) <span aria-hidden="true">⌄</span></button>
+    <div class="qaseeda-picker-backdrop" id="qaseedaPickerBackdrop" onclick="closeQaseedaPicker()"></div>
+    <div class="qaseeda-picker-popup" id="qaseedaPickerPopup" role="listbox" aria-label="Qaseeda list"></div>
     <button class="ctrl-btn" onclick="changeZoom(-0.1)" title="فونٹ چھوٹا کریں">A-</button>
     <button class="ctrl-btn" onclick="changeZoom(0.1)" title="فونٹ بڑا کریں">A+</button>
     <button class="ctrl-btn" onclick="document.body.classList.toggle('dark-mode')" title="ڈارک / لائٹ موڈ">🌓 موڈ</button>
@@ -325,6 +366,73 @@
 
 <script>
   let currentScale = 1.0;
+
+  function buildQaseedaPicker() {
+    const nativeSelect = document.getElementById('qaseedaSelect');
+    const popup = document.getElementById('qaseedaPickerPopup');
+    if (!nativeSelect || !popup || popup.dataset.ready === '1') return;
+    Array.from(nativeSelect.options).forEach((option) => {
+      const item = document.createElement('button');
+      item.type = 'button'; item.className = 'qaseeda-option';
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', option.selected ? 'true' : 'false');
+      item.dataset.value = option.value;
+      const radio = document.createElement('span');
+      radio.className = 'qaseeda-option-radio'; radio.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.className = 'qaseeda-option-text'; label.dir = 'rtl';
+      label.textContent = option.textContent.trim();
+      item.appendChild(radio); item.appendChild(label);
+      item.addEventListener('click', () => {
+        nativeSelect.value = option.value;
+        selectRukhsarQaseeda(option.value);
+        updateQaseedaPicker();
+        closeQaseedaPicker();
+      });
+      popup.appendChild(item);
+    });
+    popup.dataset.ready = '1';
+    updateQaseedaPicker();
+  }
+
+  function updateQaseedaPicker() {
+    const nativeSelect = document.getElementById('qaseedaSelect');
+    const trigger = document.getElementById('qaseedaPickerTrigger');
+    const popup = document.getElementById('qaseedaPickerPopup');
+    if (!nativeSelect || !trigger || !popup) return;
+    const selected = nativeSelect.options[nativeSelect.selectedIndex];
+    trigger.innerHTML = '';
+    const label = document.createElement('span');
+    label.dir = selected && selected.value ? 'rtl' : 'ltr';
+    label.style.cssText = 'overflow:hidden;text-overflow:ellipsis;';
+    label.textContent = selected ? selected.textContent.trim() : 'All Qaseedas (88)';
+    const arrow = document.createElement('span');
+    arrow.textContent = '⌄'; arrow.setAttribute('aria-hidden', 'true');
+    trigger.appendChild(label); trigger.appendChild(arrow);
+    popup.querySelectorAll('.qaseeda-option').forEach((item) => {
+      item.setAttribute('aria-selected', item.dataset.value === nativeSelect.value ? 'true' : 'false');
+    });
+  }
+
+  function toggleQaseedaPicker() {
+    const popup = document.getElementById('qaseedaPickerPopup');
+    if (popup && popup.classList.contains('open')) { closeQaseedaPicker(); return; }
+    buildQaseedaPicker();
+    document.getElementById('qaseedaPickerPopup').classList.add('open');
+    document.getElementById('qaseedaPickerBackdrop').classList.add('open');
+    document.getElementById('qaseedaPickerTrigger').setAttribute('aria-expanded', 'true');
+  }
+
+  function closeQaseedaPicker() {
+    const popup = document.getElementById('qaseedaPickerPopup');
+    const backdrop = document.getElementById('qaseedaPickerBackdrop');
+    const trigger = document.getElementById('qaseedaPickerTrigger');
+    if (popup) popup.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  document.addEventListener('DOMContentLoaded', buildQaseedaPicker);
 
   // Match Qaseeda.html behavior: selecting one title shows only that Qaseeda.
   // Choosing "All Qaseedas" restores the complete Rukhsar-e-Riaz collection.
