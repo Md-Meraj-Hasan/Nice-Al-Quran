@@ -520,6 +520,37 @@
     .scroll-top-btn:hover {
       transform: scale(1.1);
     }
+  
+    .compact-tools-group {
+      flex: 0 1 auto;
+      min-width: 0;
+      gap: 3px;
+      padding: 3px 5px;
+      white-space: nowrap;
+    }
+    .compact-tools-group .icon-btn,
+    .compact-tools-group .theme-btn {
+      flex: 0 0 auto;
+    }
+    .compact-tools-group .theme-btn {
+      width: 30px;
+      height: 30px;
+      font-size: 17px;
+    }
+    .tools-divider {
+      width: 1px;
+      height: 21px;
+      margin: 0 2px;
+      background: rgba(128,128,128,.35);
+      flex: 0 0 1px;
+    }
+    @media (max-width: 420px) {
+      .control-row { gap: 4px; }
+      #langPopupWrapper { max-width: calc(100% - 4px); }
+      .compact-tools-group { padding: 2px 4px; gap: 2px; }
+      .compact-tools-group .theme-btn { width: 27px; height: 27px; font-size: 15px; }
+      .compact-tools-group .icon-btn { width: 22px; height: 22px; font-size: 10px; }
+    }
   </style>
 </head>
 <body class="theme-light">
@@ -569,14 +600,11 @@
         </div>
       </div>
 
-      <!-- 3. TEXT SIZE GROUP -->
-      <div class="pill-group">
+      <!-- 3. Combined Auto-Fit Controls: Text Size + Day / Night -->
+      <div class="pill-group compact-tools-group">
         <button id="decreaseFontBtn" type="button" title="Decrease Text Size" class="icon-btn">A-</button>
         <button id="increaseFontBtn" type="button" title="Increase Text Size" class="icon-btn">A+</button>
-      </div>
-
-      <!-- Day / Night only -->
-      <div class="pill-group">
+        <span class="tools-divider" aria-hidden="true"></span>
         <button type="button" data-theme="theme-light" title="Day" class="theme-btn active">☀️</button>
         <button type="button" data-theme="theme-dark" title="Night" class="theme-btn">🌙</button>
       </div>
