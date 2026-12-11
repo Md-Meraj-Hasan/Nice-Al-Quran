@@ -289,8 +289,8 @@
 <header class="top-toolbar">
   <div class="toolbar-title"> رخسارِ ریاض </div>
   <div class="toolbar-controls">
-    <select class="q-select" onchange="if(this.value) document.getElementById(this.value).scrollIntoView({behavior:'smooth'})">
-      <option value="">فہرستِ قصائد (88 قصائد)...</option>
+    <select class="q-select" id="qaseedaSelect" onchange="selectRukhsarQaseeda(this.value)">
+      <option value="">All Qaseedas (88)</option>
       <option value="qaseeda-1">1 — گوہر گوہر پکاروں میں مولا</option><option value="qaseeda-2">2 — موت رقصاں ہو!</option><option value="qaseeda-3">3 — سُن لو میری صدا</option><option value="qaseeda-4">4 — تمہی سے حرم ہیں قائم</option><option value="qaseeda-5">5 — ہر قطرۂ خوں</option><option value="qaseeda-6">6 — جلوۂ ریاض</option><option value="qaseeda-7">7 — کِرپا کرو مہاراج گوہر</option><option value="qaseeda-8">8 — ریاضِ من یا ریاض جاناں</option><option value="qaseeda-9">9 — سفر ریاض الجنہ دا   (فرمان گوہر شاہی) میں تے بُھل کے وی نئی بُھلیا، رُخ تیرا ادھر ہووے</option><option value="qaseeda-10">10 — گوہر شاہی پیاریا</option><option value="qaseeda-11">11 — مالا جپو گوہر دی</option><option value="qaseeda-12">12 — سجدوں کی سوغات</option><option value="qaseeda-13">13 — اِنا معکم</option><option value="qaseeda-14">14 — تیری پوشیدگی (۱۸ مئی ۲۰۰۳ لندن)</option><option value="qaseeda-15">15 — شرح صدر</option><option value="qaseeda-16">16 — آزمائش</option><option value="qaseeda-17">17 — یقیں محکم رہے گوہر پہ</option><option value="qaseeda-18">18 — شجر غائب</option><option value="qaseeda-19">19 — طور</option><option value="qaseeda-20">20 — پردۂ مصلحت</option><option value="qaseeda-21">21 — لطفِ گوہر</option><option value="qaseeda-22">22 — گوہر شاہی سے دلبری کی ہے!</option><option value="qaseeda-23">23 — پاسِ اشک</option><option value="qaseeda-24">24 — ناموسِ گوہر شاہی (۴ مئی ۲۰۰۰۔ کراچی)</option><option value="qaseeda-25">25 — وسوسۂ نفس</option><option value="qaseeda-26">26 — شہسوارِ محبت!</option><option value="qaseeda-27">27 — بساطِ زیست</option><option value="qaseeda-28">28 — عظمتِ جاناں</option><option value="qaseeda-29">29 — یاد کیوں ستائی ہو!</option><option value="qaseeda-30">30 — نظر!</option><option value="qaseeda-31">31 — جشنِ گوہر</option><option value="qaseeda-32">32 — پیار کی سوغات</option><option value="qaseeda-33">33 — شہزادی گوہر شاہی آنسہ فرح ناز کی خدمت میں</option><option value="qaseeda-34">34 — روح گمنام</option><option value="qaseeda-35">35 — رمز شناسائی</option><option value="qaseeda-36">36 — جنسِ آدم</option><option value="qaseeda-37">37 — جستجوِ یار</option><option value="qaseeda-38">38 — بیاضِ ریاض</option><option value="qaseeda-39">39 — اقتدائے ریاض</option><option value="qaseeda-40">40 — فلسفۂ عشق</option><option value="qaseeda-41">41 — تیرا بھید نہ پائے کوئی</option><option value="qaseeda-42">42 — تنہا</option><option value="qaseeda-43">43 — نجمِ ہدیٰ</option><option value="qaseeda-44">44 — خاموش ہیں لب!</option><option value="qaseeda-45">45 — وفا شعاری ہے دیں ہمارا</option><option value="qaseeda-46">46 — مخبرِ ریاض</option><option value="qaseeda-47">47 — امام مہدی گوہر شاہی اور ”ریاضِ مستور“</option><option value="qaseeda-48">48 — سخن آلود</option><option value="qaseeda-49">49 — مثلِ گوہر ہے بھلا کوئی</option><option value="qaseeda-50">50 — نگارے آنسو</option><option value="qaseeda-51">51 — چلئے یونس</option><option value="qaseeda-52">52 — عشقِ ریاض</option><option value="qaseeda-53">53 — مرحلۂ عشق</option><option value="qaseeda-54">54 — انکھیوں کا جھروکا</option><option value="qaseeda-55">55 — رہبری میری</option><option value="qaseeda-56">56 — گوشۂ تنہائی</option><option value="qaseeda-57">57 — خوئے شاہی</option><option value="qaseeda-58">58 — ہائے افسوس</option><option value="qaseeda-59">59 — مالک گوہر کی اپنے بندے کو نصیحت</option><option value="qaseeda-60">60 — نخلِ گوہر</option><option value="qaseeda-61">61 — تخم تاثیر ریاضی فطرت</option><option value="qaseeda-62">62 — مناجات</option><option value="qaseeda-63">63 — گوہرداری ...... وفاداری</option><option value="qaseeda-64">64 — خداداری ...... بیزاری</option><option value="qaseeda-65">65 — مجموعۂ خیال</option><option value="qaseeda-66">66 — زُلفِ گوہر</option><option value="qaseeda-67">67 — دلبر یاد آئے ہیں</option><option value="qaseeda-68">68 — تسلسلِ ریاض</option><option value="qaseeda-69">69 — حبلِ گوہر</option><option value="qaseeda-70">70 — گوہر گوہر کرے دنیا</option><option value="qaseeda-71">71 — نشیمن</option><option value="qaseeda-72">72 — تیرے جمال سے</option><option value="qaseeda-73">73 — گوہریت</option><option value="qaseeda-74">74 — تمثیل</option><option value="qaseeda-75">75 — سوئے عدم</option><option value="qaseeda-76">76 — مشکِ دہن</option><option value="qaseeda-77">77 — وجے ست گوہر جی مہاراج</option><option value="qaseeda-78">78 — اندازِ جنوں</option><option value="qaseeda-79">79 — رُخِ آئینہ</option><option value="qaseeda-80">80 — نظرِ گوہر سے جلے ہے شمعِ گوہر</option><option value="qaseeda-81">81 — یونس   (سرفروش یہ کہتے ہیں کہ شیطان ہے یونس)</option><option value="qaseeda-82">82 — ریاضی</option><option value="qaseeda-83">83 — عرقِ گوہر</option><option value="qaseeda-84">84 — رقصِ عشق</option><option value="qaseeda-85">85 — بُتِ زندہ کا صنم</option><option value="qaseeda-86">86 — الٓر</option><option value="qaseeda-87">87 — گوہری از گوہر شاہی</option><option value="qaseeda-88">88 — افعالِ نہاں</option>
     </select>
     <button class="ctrl-btn" onclick="changeZoom(-0.1)" title="فونٹ چھوٹا کریں">A-</button>
@@ -311,6 +311,24 @@
 
 <script>
   let currentScale = 1.0;
+
+  // Match Qaseeda.html behavior: selecting one title shows only that Qaseeda.
+  // Choosing "All Qaseedas" restores the complete Rukhsar-e-Riaz collection.
+  function selectRukhsarQaseeda(selectedId) {
+    const cards = document.querySelectorAll('.qaseeda-card');
+    const banner = document.querySelector('.doc-banner');
+
+    cards.forEach((card) => {
+      card.style.display = (!selectedId || card.id === selectedId) ? '' : 'none';
+    });
+
+    if (banner) {
+      banner.style.display = selectedId ? 'none' : '';
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function changeZoom(delta) {
     currentScale = Math.min(1.6, Math.max(0.75, +(currentScale + delta).toFixed(2)));
     document.documentElement.style.setProperty('--font-scale', currentScale);
