@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ذکرِ قلب - Zikr-e-Qalb</title>
+  <style>
+    :root {
+      --bg-paper: #ffffff;
+      --text-main: #1e293b;
+      --text-heading: #065f46;
+      --border-inner: #16a34a;
+      --control-bg: rgba(255, 255, 255, 0.97);
+      --control-text: #0f172a;
+      --accent-glow: rgba(22, 163, 74, 0.25);
+      --frame-green: #16a34a;
+      --verse-color-a: #0f172a;
+      --verse-color-b: #047857;
+      --stanza-bg: rgba(22, 163, 74, 0.035);
+      --stanza-border: rgba(22, 163, 74, 0.22);
+      --urdu-font: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'Noto Naskh Arabic', 'Tahoma', 'Arial', serif;
+      --roman-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --base-font-size: 24px;
+    }
+
+    body.theme-light {
+      --bg-paper: #ffffff;
+      --text-main: #1e293b;
+      --text-heading: #065f46;
+      --border-inner: #16a34a;
+      --control-bg: rgba(255, 255, 255, 0.97);
+      --control-text: #0f172a;
+      --accent-glow: rgba(22, 163, 74, 0.25);
+      --frame-green: #16a34a;
+      --verse-color-a: #0f172a;
+      --verse-color-b: #047857;
+      --stanza-bg: rgba(22, 163, 74, 0.035);
+      --stanza-border: rgba(22, 163, 74, 0.22);
+    }
+
+    body.theme-sepia {
+      --bg-paper: #fbf5e8;
+      --text-main: #3e2723;
+      --text-heading: #15803d;
+      --border-inner: #15803d;
+      --control-bg: rgba(251, 245, 232, 0.97);
+      --control-text: #3e2723;
+      --accent-glow: rgba(21, 128, 61, 0.25);
+      --frame-green: #15803d;
+      --verse-color-a: #3e2723;
+      --verse-color-b: #9a3412;
+      --stanza-bg: rgba(180, 83, 9, 0.05);
+      --stanza-border: rgba(180, 83, 9, 0.24);
+    }
+
+    body.theme-emerald {
+      --bg-paper: #064e3b;
+      --text-main: #ecfdf5;
+      --text-heading: #fcd34d;
+      --border-inner: #34d399;
+      --control-bg: rgba(6, 78, 59, 0.97);
+      --control-text: #ecfdf5;
+      --accent-glow: rgba(52, 211, 153, 0.35);
+      --frame-green: #10b981;
+      --verse-color-a: #ecfdf5;
+      --verse-color-b: #fde68a;
+      --stanza-bg: rgba(16, 185, 129, 0.09);
+      --stanza-border: rgba(52, 211, 153, 0.28);
+    }
+
+    body.theme-dark {
+      --bg-paper: #111827;
+      --text-main: #f1f5f9;
+      --text-heading: #34d399;
+      --border-inner: #22c55e;
+      --control-bg: rgba(17, 24, 39, 0.97);
+      --control-text: #f8fafc;
+      --accent-glow: rgba(34, 197, 94, 0.3);
+      --frame-green: #22c55e;
+      --verse-color-a: #f8fafc;
+      --verse-color-b: #6ee7b7;
+      --stanza-bg: rgba(34, 197, 94, 0.07);
+      --stanza-border: rgba(34, 197, 94, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      margin: 0 !important;
+      padding: 0 !important;
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      font-family: var(--urdu-font);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Sticky Top Control Bar - Flush Full Width (0 Outer Gap) */
+    .top-control-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      margin: 0;
+      padding: 6px 8px;
+      background: var(--control-bg);
+      border-left: 6px solid var(--frame-green);
+      border-right: 6px solid var(--frame-green);
+      border-top: 4px solid var(--frame-green);
+      border-bottom: 3px solid var(--frame-green);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      color: var(--control-text);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .control-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(128, 128, 128, 0.11);
+      border: 1px solid rgba(128, 128, 128, 0.28);
+      border-radius: 9999px;
+      padding: 3px 6px;
+      position: relative;
+    }
+
+    .search-group {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .search-icon {
+      width: 15px;
+      height: 15px;
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: inherit;
+      font-size: 13px;
+      padding: 0 4px;
+    }
+
+    .icon-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 9999px;
+      background: rgba(128, 128, 128, 0.16);
+      color: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.2s, color 0.2s, transform 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .lang-btn {
+      height: 24px;
+      padding: 0 8px;
+      border: 1px solid transparent;
+      border-radius: 9999px;
+      background: rgba(128, 128, 128, 0.15);
+      color: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      background: rgba(22, 163, 74, 0.22);
+    }
+
+    .popup-trigger-btn.open {
+      background: #d97706;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4);
+    }
+
+    /* Pop-Up Heading / Topic List Menu */
+    .topic-popup-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: min(350px, 90vw);
+      max-height: 70vh;
+      overflow-y: auto;
+      background: var(--bg-paper);
+      color: var(--text-main);
+      border: 2px solid var(--frame-green);
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+      padding: 8px;
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .topic-popup-menu.show {
+      display: flex;
+    }
+
+    .popup-header {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-heading);
+      padding: 4px 10px 6px;
+      border-bottom: 1px dashed rgba(217, 119, 6, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .popup-item {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: rgba(128, 128, 128, 0.08);
+      color: var(--text-main);
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: right;
+      direction: rtl;
+      transition: all 0.15s ease;
+    }
+
+    .popup-item:hover,
+    .popup-item.selected-item {
+      background: rgba(22, 163, 74, 0.18);
+      border-color: var(--frame-green);
+    }
+
+    .popup-item-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #16a34a;
+      color: #ffffff;
+      font-family: system-ui, sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .popup-item-title {
+      flex: 1 1 auto;
+      font-family: var(--urdu-font);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.7;
+      text-align: right;
+    }
+
+    .clear-btn {
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.12);
+      display: none;
+    }
+
+    .clear-btn.visible {
+      display: inline-flex;
+    }
+
+    .match-counter {
+      font-size: 11px;
+      font-family: monospace;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      background: rgba(128, 128, 128, 0.16);
+      flex-shrink: 0;
+    }
+
+    .theme-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .theme-btn[data-theme="theme-light"] { background: #ffffff; color: #0f172a; }
+    .theme-btn[data-theme="theme-sepia"] { background: #fbf5e8; color: #3e2723; }
+    .theme-btn[data-theme="theme-emerald"] { background: #064e3b; color: #ecfdf5; }
+    .theme-btn[data-theme="theme-dark"] { background: #0f172a; color: #f8fafc; }
+
+    .theme-btn.active {
+      box-shadow: 0 0 0 2px #f59e0b;
+      transform: scale(1.08);
+    }
+
+    /* Flush Edge-to-Edge Green Frame on Both Sides (0 Outer Gap) */
+    main {
+      flex: 1 1 auto;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .colorful-outer-frame {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border-left: 6px solid var(--frame-green);
+      border-right: 6px solid var(--frame-green);
+      border-bottom: 6px solid var(--frame-green);
+      background-color: var(--bg-paper);
+      box-shadow: inset 0 0 18px var(--accent-glow);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .ornamental-inner-frame {
+      width: 100%;
+      margin: 0;
+      padding: 16px 12px;
+      position: relative;
+      background-color: var(--bg-paper);
+      transition: background-color 0.3s ease;
+    }
+
+    @media (min-width: 768px) {
+      .top-control-bar,
+      .colorful-outer-frame {
+        border-left-width: 8px;
+        border-right-width: 8px;
+      }
+      .colorful-outer-frame {
+        border-bottom-width: 8px;
+      }
+      .ornamental-inner-frame {
+        padding: 24px 28px;
+      }
+    }
+
+    /* Slim Corner Accents */
+    .corner-ornament {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--border-inner);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    .corner-tl { top: 6px; left: 6px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 6px; }
+    .corner-tr { top: 6px; right: 6px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 6px; }
+    .corner-bl { bottom: 6px; left: 6px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 6px; }
+    .corner-br { bottom: 6px; right: 6px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 6px; }
+
+    /* Book Title Header */
+    .title-wrap {
+      text-align: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed rgba(217, 119, 6, 0.45);
+    }
+
+    .title-badge {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(236,72,153,0.1), rgba(245,158,11,0.14), rgba(16,185,129,0.1));
+      border: 1px solid rgba(217, 119, 6, 0.35);
+    }
+
+    .book-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #ec4899, #f59e0b, #10b981);
+      color: #ffffff;
+      font-size: 20px;
+    }
+
+    .book-title-text {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 100% Center Aligned Book Content */
+    .urdu-reader-content {
+      text-align: center !important;
+      font-size: var(--base-font-size);
+      word-spacing: 2px;
+    }
+
+    .topic-section {
+      margin: 0 auto 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px dashed rgba(217, 119, 6, 0.38);
+      text-align: center !important;
+    }
+
+    .topic-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .topic-heading {
+      display: inline-block;
+      margin: 0 auto 1.15rem;
+      padding: 6px 20px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(22, 163, 74, 0.14), rgba(245, 158, 11, 0.14));
+      border: 1px solid var(--stanza-border);
+      color: var(--text-heading);
+      font-family: var(--urdu-font);
+      font-size: calc(var(--base-font-size) * 1.12);
+      font-weight: 700;
+      line-height: 2.1;
+      text-align: center !important;
+    }
+
+    /* Separated Paragraph Blocks with Repeating Two-Color Styling & Center Alignment */
+    .content-block {
+      margin: 0 auto 1.1rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 14px;
+      background-color: var(--stanza-bg);
+      border-top: 1px solid var(--stanza-border);
+      border-bottom: 1px solid var(--stanza-border);
+      text-align: center !important;
+    }
+
+    .content-line {
+      display: block;
+      text-align: center !important;
+      margin: 0.2rem auto;
+      padding: 0.1rem 0.35rem;
+      font-family: var(--urdu-font);
+      line-height: 2.35;
+      transition: color 0.25s ease;
+    }
+
+    .content-line.ltr-line {
+      font-family: var(--roman-font);
+      font-size: calc(var(--base-font-size) * 0.85);
+      font-weight: 600;
+      line-height: 1.8;
+      direction: ltr;
+    }
+
+    .content-line.img-note {
+      font-size: calc(var(--base-font-size) * 0.82);
+      font-style: italic;
+      opacity: 0.88;
+      background: rgba(217, 119, 6, 0.1);
+      border-radius: 10px;
+      padding: 4px 12px;
+      display: inline-block;
+    }
+
+    .content-line.color-a {
+      color: var(--verse-color-a);
+    }
+
+    .content-line.color-b {
+      color: var(--verse-color-b);
+    }
+
+    /* Search Highlighting */
+    mark.search-highlight {
+      background-color: #fde047;
+      color: #0f172a;
+      padding: 0 4px;
+      border-radius: 6px;
+      box-shadow: 0 0 0 1px #eab308;
+    }
+
+    mark.search-highlight.active-match {
+      background-color: #f97316;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
+    }
+
+    .footer-ornament {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(217, 119, 6, 0.45);
+      text-align: center;
+    }
+
+    .footer-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(236,72,153,0.14), rgba(245,158,11,0.14), rgba(16,185,129,0.14));
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .scroll-top-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 40;
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #ec4899, #f59e0b, #10b981);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.2s;
+    }
+
+    .scroll-top-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scroll-top-btn:hover {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body class="theme-light">
+
+  <!-- TOP CONTROL SECTION (100% Auto-Fit Single Row) -->
+  <header class="top-control-bar" dir="ltr">
+    <div class="control-row">
+
+      <!-- 1. HEADINGS / TOPICS POP-UP SELECTOR (Single Topic Mode) -->
+      <div class="pill-group" id="topicPopupWrapper">
+        <button
+          type="button"
+          id="topicPopupBtn"
+          title="Choose Single Heading / Topic"
+          class="lang-btn popup-trigger-btn"
+        >
+          📑 <span id="popupBtnLabel" style="font-family: var(--urdu-font); font-size: 13px;">مضامین</span> ▾
+        </button>
+
+        <!-- Pop-Up Headings List -->
+        <div id="topicPopupMenu" class="topic-popup-menu" role="menu" aria-label="Headings List">
+          <div class="popup-header">
+            <span>📑 Select Single Heading</span>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <button type="button" id="showAllTopicsBtn" class="lang-btn" style="height: 20px; padding: 0 8px; font-size: 10px;">All (<span id="totalTopicsText">0</span>)</button>
+            </div>
+          </div>
+          <div id="topicPopupList" style="display: flex; flex-direction: column; gap: 4px;"></div>
+        </div>
+      </div>
+
+      <!-- 2. SEARCH WORDS GROUP -->
+      <div class="pill-group search-group">
+        <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          dir="auto"
+          placeholder="تلاش کریں / Search..."
+          aria-label="Search words"
+          class="search-input"
+        />
+        <button id="clearSearchBtn" type="button" title="Clear Search" class="icon-btn clear-btn">×</button>
+        <span id="matchCounter" class="match-counter">0/0</span>
+        <button id="prevMatchBtn" type="button" title="Previous Match" class="icon-btn">▲</button>
+        <button id="nextMatchBtn" type="button" title="Next Match" class="icon-btn">▼</button>
+      </div>
+
+      <!-- 3. TEXT SIZE GROUP -->
+      <div class="pill-group">
+        <button id="decreaseFontBtn" type="button" title="Decrease Text Size" class="icon-btn">A-</button>
+        <button id="increaseFontBtn" type="button" title="Increase Text Size" class="icon-btn">A+</button>
+      </div>
+
+      <!-- 4. THEME SWITCHER GROUP -->
+      <div class="pill-group">
+        <button type="button" data-theme="theme-light" title="Light Theme" class="theme-btn active">☀️</button>
+        <button type="button" data-theme="theme-sepia" title="Sepia Theme" class="theme-btn">📜</button>
+        <button type="button" data-theme="theme-emerald" title="Emerald Theme" class="theme-btn">🌿</button>
+        <button type="button" data-theme="theme-dark" title="Dark Theme" class="theme-btn">🌙</button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA WITH FLUSH EDGE-TO-EDGE GREEN FRAME -->
+  <main dir="rtl">
+    <div class="colorful-outer-frame">
+      <article class="ornamental-inner-frame">
+        <div class="corner-ornament corner-tl"></div>
+        <div class="corner-ornament corner-tr"></div>
+        <div class="corner-ornament corner-bl"></div>
+        <div class="corner-ornament corner-br"></div>
+
+        <!-- Book Title Header -->
+        <div class="title-wrap" dir="ltr">
+          <div class="title-badge">
+            <span class="book-icon">📖</span>
+            <h1 class="book-title-text">
+              <span style="font-family: var(--urdu-font); color: var(--text-heading);" dir="rtl">ذکرِ قلب</span>
+              <span style="opacity: 0.4;">|</span>
+              <span>Zikr-e-Qalb</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- 100% Center-Aligned Book Content -->
+        <div id="bookContent" class="urdu-reader-content"></div>
+
+        <!-- Footer Ornament -->
+        <div class="footer-ornament">
+          <span class="footer-badge">✦ اختتام — ذکرِ قلب ✦</span>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <button id="scrollTopBtn" type="button" title="اوپر جائیں" class="scroll-top-btn">↑</button>
+
+  <script>
+    const sectionsData = [
+  {
+    "id": 1,
+    "title": "ذاکر قلبی کو وسوسے کیوں آتے ہیں؟",
+    "paragraphs": [
+      "ذاکر قلبی کو کبھی وسوسے آتے ہیں۔ دل کے باطن میں وسوسوں اور شہوت کے اثرات ڈالے والی قوتیں موجود ہوتی ہیں، جن میں خناس کا ذکر کیا گیا ہے۔ یہ دوسرے دل پر اثر انداز ہوتے رہتے ہیں، لیکن جب دل میں اللہ کا ذکر جاری ہوتا ہے تو اس ذکر سے پیدا ہونے والا نور ان وسوسوں اور شہوت کے حملوں کو کاٹنے لگتا ہے۔",
+      "جیسے ذکر قلب مضبوط ہوتا ہے اور دل میں نور بڑھتا ہے، دوسرے لطائف بھی بیدار ہونے لگتے ہیں۔ ان لطائف کے نور کا اثر نفس پر پڑتا ہے اور نفس میں بھی پاکیزگی اور نورانیت پیدا ہونے لگتی ہے۔ جب سینے نور سے بھر جاتا ہے اور نور کی شدت بڑھ جاتی ہے تو اس بیان کے مطابق خناس کے لیے دلہاں پہنچنا مشکل ہو جاتا ہے اور وہ سینے سے نکل جاتا ہے۔ خناس کے چلے جانے کے بعد وسوسوں میں بھی کمی آتی ہے۔",
+      "تاہم روحانی سفر مکمل نہیں ہوتا۔ کچھ عرصے بعد وسوسوں کی ایک دوسری کیفیت سامنے آسکتی ہے جسے شیطان کے وسوسے کے تعبیر کیا گیا ہے۔",
+      "ایک بزرگ کا واقعہ بیان کیا گیا ہے کہ ان کے مرید نے پوچھا کہ یا کیا انہیں بھی وسوسے آتے ہیں؟ انہوں نے جواب دیا کہ ابھی شیطان نے ان کے کان میں یہ وسوسہ ڈالا ہے کہ اللہ کا وجود نہیں، یہ سب دھوکا ہے۔",
+      "اس واقعے سے یہ سمجھایا گیا ہے کہ بندہ روحانی مقام پر پہنچنے والوں کو بھی کئی عرصے تک آزمائشوں اور وسوسوں کا سامنا ہو سکتا ہے۔",
+      "روحانی ترقی کے ساتھ یہ وسوسے بھی کم ہوتے جاتے ہیں۔ جب انسان مزید باطنی مقامات طے کرتا ہے اور ظاہر و باطن میں کمزوریاں پیدا ہوتی ہیں تو شیطانی وسوسوں کا سلسلہ بھی ختم ہو جاتا ہے۔"
+    ]
+  },
+  {
+    "id": 2,
+    "title": "خناس: وسوسوں کی حقیقت",
+    "paragraphs": [
+      "خناس ایک شیطانی مخلوق ہے جو انسان کے قلب کے قریب رہ کر قلب میں وسوسے ڈالتی ہے۔",
+      "قرآن کریم میں بھی اس کا ذکر اللہ تعالیٰ نے انس اور جن کے نام سے آیا ہے:",
+      "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+      "(سورة الناس: 1-6)",
+      "خناس کی باطنی شکل ہاتھی جیسی ہوتی ہے اور اس کی سونڈ قلب سے جڑی ہوتی ہے۔ اسی ذریعے سے وسوسے انسان کے اندر آتے رہتے ہیں۔",
+      "جب قلب میں اللہ تعالیٰ کا ذکر جاری ہو جاتا ہے تو اس سے نور پیدا ہونے لگتا ہے۔ یہ نور وسوسوں کے اثر کو ختم کرتا ہے اور انسان کو باطنی حفاظت حاصل ہونے لگتی ہے۔ جب قلب کے ساتھ دوسرے لطائف بھی نور سے منور ہو جاتے ہیں تو سینے میں نور کی مقدار بڑھتی ہے۔",
+      "جب پانچوں لطائف نور سے منور ہو جائیں اور سینہ نور سے بھر جائے تو اس نور کی حرارت خناس کے لیے ناقابل برداشت ہو جاتی ہے اور وہ سینے سے نکل جاتا ہے۔ اس تعلیم کے مطابق بعض لوگوں کے باطن میں ایک نہیں بلکہ کئی خناس موجود ہو سکتے ہیں، جو ہر وقت مختلف وسوسوں اور خیالات کا سبب بنتے ہیں۔",
+      "اس کی مثال ایسے گھر سے دی گئی ہے جو خالی ہو تو کوئی بھی اس پر قبضہ کر سکتا ہے۔ اسی طرح اگر سینہ نور سے خالی ہو تو خناس کے لیے وہاں جگہ بنانا آسان ہو جاتا ہے۔",
+      "اس لیے اپنے باطن کی حفاظت کے لیے سینے کو نور سے منور کرنا ضروری قرار دیا گیا ہے۔"
+    ]
+  },
+  {
+    "id": 3,
+    "title": "ذکر قلب نہ چلنے کی صورت میں گناہوں سے کیسے بچا جائے؟",
+    "paragraphs": [
+      "گناہوں کے دو پہلو بیان کیے گئے ہیں: ظاہری گناہ اور باطنی گناہ۔",
+      "ظاہری گناہوں سے انسان اپنے ارادے سے بچنے کی کوشش کر سکتا ہے، لیکن تکبر، حقد، بغض اور عناد جیسے باطنی گناہ دل کے اندر موجود ہوتے ہیں۔ صرف یہ کہہ دینا کہ تکبر نہ کرو یا حقد نہ کرو، ان بیماریوں کو فوراً ختم نہیں کرتا۔ ان کے لیے باطنی اصلاح اور روحانی تربیت ضروری ہے۔ اسی لیے ذکر قلب نہ چلنے کی صورت میں بھی مایوس ہونے کے بجائے تصفیہ قلب اور تزکیہ نفس کی طرف توجہ دینے کی تلقین کی گئی ہے۔",
+      "مولانا روم سے منسوب معرف شعر اسی مفہوم میں بیان کیا جاتا ہے:",
+      "یک زمانہ صحبت با اولیاء\nبہتر ز صد سالہ طاعت بے ریا",
+      "یعنی اولیاء کاملین کی صحبت کا ایک لمحہ سو سال کی بے ریا عبادت سے بہتر قرار دیا گیا ہے۔",
+      "کامل کی صحبت اور اس کی نظر رحمت سے انسان کے باطن پر اثر پڑتا ہے اور روحانی نور کے ذریعے باطنی گناہوں اور کمزوریوں سے نجات کا راستہ کھلتا ہے۔",
+      "نفس سے چھٹکارا آسان نہیں۔ ہر نبی نے نفس کے شر سے اللہ کی پناہ مانی، اس لیے عام انسان کے لیے صرف اپنی ظاہری کوشش سے نفس کو مکمل طور پر قابو کرنا مشکل ہے۔ نفس کی اصلاح کے لیے صبر، مجاہدہ، اپنی خواہشات پر قابو اور برائیوں سے مسلسل پرہیز ضروری ہے۔"
+    ]
+  },
+  {
+    "id": 4,
+    "title": "ذکرِ قلب کون کر سکتا ہے؟",
+    "paragraphs": [
+      "سب سے پہلے ذکرِ اللہ کی اہمیت کو سمجھنا ضروری ہے۔ اسلام میں اللہ کا ذکر بنیادی عبادت ہے۔",
+      "قرآن مجید میں اللہ تعالیٰ فرماتا ہے:",
+      "فَاذْكُرُونِي أَذْكُرْكُمْ",
+      "\"تم میرا ذکر کرو، میں تمہارا ذکر کروں گا۔\"",
+      "ذکر دو طرح کا ہوتا ہے: ایک وقتی اور دوسرا دائمی۔",
+      "نماز جیسے فرائض مخصوص اوقات میں ادا کیے جاتے ہیں، جبکہ اللہ کا ذکر انسان کو ہر وقت اللہ کی طرف متوجہ رکھنے والا عمل ہے۔",
+      "اسلام کا پہلا رکن بھی کلمہ ہے، جس میں اللہ کی وحدانیت اور رسول اللہ ﷺ کی رسالت کی گواہی دی جاتی ہے۔ اسی لیے اللہ کا ذکر انسان کی روحانی زندگی میں بنیادی حیثیت رکھتا ہے۔ ذکر انسان کو پاکیزگی اور اللہ کی طرف رجوع کی طرف لے جاتا ہے۔ ایک حدیث میں ذکر کرنے والے کو زندہ اور ذکر نہ کرنے والے کو مردہ قرار دیا گیا ہے۔"
+    ]
+  },
+  {
+    "id": 5,
+    "title": "ذکر اور دل کی صفائی",
+    "paragraphs": [
+      "ذکر اللہ کے ذریعے دل کی صفائی کا تصور بھی احادیث میں بیان ہوا ہے:",
+      "لِكُلِّ شَيْءٍ صَفَاءٌ، وَصَفَاءُ الْقُلُوبِ ذِكْرُ اللَّهِ",
+      "یعنی ہر چیز کو صاف کرنے کا ایک ذریعہ ہے اور دلوں کی صفائی کا ذریعہ اللہ کا ذکر ہے۔",
+      "ایک حدیث میں آیا ہے کہ انسان جب گناہ کرتا ہے تو اس کے دل پر ایک سیاہ دھبہ لگا دیا جاتا ہے۔ اور جب انسان گناہوں کی کثرت سے انسان کا دل بالکل سیاہ ہو جاتا ہے۔",
+      "ایسی صورت میں ذکر اللہ دھوبی کا کام کرتا ہے اور جیسے جیسے ذکر سے نور بنتا ہے انسان کے قلب سے گناہوں کی سیاہی دھل جاتی ہے اور وہ بالکل پاک اور صاف ہو جاتا ہے۔ ایسے دل کی اصلاح کے لیے اللہ کا ذکر ضروری قرار دیا جاتا ہے۔"
+    ]
+  },
+  {
+    "id": 6,
+    "title": "ذکر قلب کا مقصد",
+    "paragraphs": [
+      "ذکر قلب کا مقصد صرف یہ نہیں کہ انسان کو دل کی دھڑکنوں میں اللہ محسوس ہو یا وہ ذکر کی آواز سن سکے۔ ابتدائی مرحلے میں ذکر و فکر کا مقصد باطنی لطائف کو بیدار اور طاقتور کرنا ہے۔ جس طرح ابتدائی تعلیم میں حروف تہجی سیکھنا ضروری ہوتا ہے، لیکن اعلیٰ تعلیم کے مراحل میں انسان ہر وقت وہی ابتدائی سبق نہیں دہراتا، اسی طرح ذکر کا مقصد بھی انسان کے باطن کو بیدار اور مضبوط کرنا ہے۔ ذکر کو باطن کی صفائی کا ذریعہ قرار دیا گیا ہے؛ جیسے دھوبی کا کام کپڑے کو دھونا ہے، اسی طرح ذکر کا کام بھی باطن کو پاک اور صاف کرنا ہے۔",
+      "اس لیے ذکر قلب سے بھی زیادہ اہم اس کا نتیجہ ہے: باطنی بیداری، نور، اللہ تعالیٰ سے تعلق، مرشد کی نسبت اور کردار میں تبدیلی۔ ذکر قلب جاری ہونے کی کیفیت ہر شخص کے لیے یکساں نہیں ہوتی۔ ضروری نہیں کہ ذکر جاری ہونے پر ہر شخص کو دل کے اندر واضح آواز سنائی دے۔ بعض افراد کو ایک لطیف اندرونی احساس کے ذریعے معلوم ہوتا ہے کہ قلب میں ذکر جاری ہے۔ اس لیے صرف آواز محسوس نہ ہونے کی وجہ سے یہ سمجھ لینا درست نہیں کہ ذکر جاری نہیں ہوا۔"
+    ]
+  },
+  {
+    "id": 7,
+    "title": "ذکر قلب کا مقصد اور مرشد سے نسبت",
+    "paragraphs": [
+      "ذکر قلب سے بھی زیادہ اہم سرکار گوہر شاہی کی نسبت اور ان پر یقین ہے۔ اصل چیز اللہ تعالیٰ سے تعلق، سرکار گوہر شاہی سے محبت اور ان کی نسبت ہے۔ بعض لوگوں کو روحانی ترقی کے لیے ذکر و فکر کے ذریعے آگے بڑھایا جاتا ہے، جبکہ بعض خاص ہستیوں کے ذریعے نگاہ فیض سے بھی روحانی منازل طے کرائی جاتی ہیں۔ اس لیے اگر کسی شخص کو ذکر کی کیفیت واضح طور پر محسوس نہ ہو، لیکن اسے اللہ تعالیٰ کی معرفت یا یار کی کوئی روحانی کیفیت حاصل ہو جائے، تو اسے صرف اس بنیاد پر رد نہیں کرنا چاہیے۔"
+    ]
+  },
+  {
+    "id": 8,
+    "title": "لطائف کے باطنی مقامات اور اُن کے کام",
+    "paragraphs": [
+      "[تصویر: انسانی جسم کا خاکہ جس میں لطائف کے مقامات اور رنگ دکھائے گئے ہیں — سر پر \"اخفی\"، سینے میں \"قلب\"، \"روح\"، \"سر\"، \"خفی\"، \"نفس\"، \"انا\" وغیرہ]",
+      "اللہ نے ہر انسان میں سات لطائف رکھے ہیں۔ پانچ سینے میں ایک سر میں اور ایک لطیفہ (مردوں کی مقام ناف پر اور عورتوں کے سینے کے درمیان) رکھا ہے۔ سینے میں اُلے ہاتھ پر لطیفہ قلب ہے اور سیدھے ہاتھ پر لطیفہ روح ہے۔ لطیفہ روح کے ساتھ خفی ہے، لطیفہ قلب کے ساتھ سری ہے اور پیچ میں اُخفی ہے۔",
+      "اس طرح پانچ لطائف سینے میں ہیں۔ ایک لطیفہ، لطیفہ انا ہے، یہ انسان کے مقام سر میں ہوتا ہے۔ لطیفہ انا کا مقام مقام احدیت ہے۔ یہ وہاں کی مخلوق ہے جہاں اللہ تعالیٰ رہتا ہے۔ ساتواں لطیفہ، لطیفہ نفس ہے۔ جس کا تعلق عالم ناسوت سے ہے۔ یہ مردوں میں مقام ناف پر ہوتا ہے اور عورتوں میں سینے کے درمیان موجود ہوتا ہے۔",
+      "مندرجہ بالا سات لطائف کی مختصر تفصیل بیان کی گئی ہے۔"
+    ]
+  },
+  {
+    "id": 9,
+    "title": "لطیفہ نفس",
+    "paragraphs": [
+      "یہ قوم جنات سے ہے اور یہ شیطانی مخلوق ہے اور اس کا مرشد شیطان ہوتا ہے۔ اس کی خوراک نار ہے جو کھانا کھانے سے سانس لینے",
+      "سے، گناہ کرنے سے، ہر برا کام کرنے سے پیدا ہوتی ہے جس سے لطیفہ نفس کی پرورش ہوتی ہے اور یہ مضبوط ہوتا جاتا ہے۔ لطیفہ نفس کی وجہ سے آپ کادل دینا میں لگا رہتا ہے۔ جب نفس پاک ہو جاتا ہے تو دنیا سے دل اٹھ جاتا ہے۔",
+      "جب دنیا سے دل اٹھ جاتا ہے تو حضور پاک ﷺ کی حدیث ہے کہ دنیا مومن کے لیے قید خانہ ہے۔ اس کا مطلب یہ نہیں ہے کہ یہ واقعی قید خانہ ہے۔ دنیا قید خانہ اس لیے کہتی ہے کہ دل کا اچھا ہوتا ہے نہ نفس پاک ہوتا ہے۔ بعد نفس پاک ہونے کے بعد انسان کا رخ دنیا کی طرف رکھتا ہے۔ اور نور اگر آجائے تو نور دل کا رخ اللہ کی طرف کر دیتا ہے۔ تو نفس کا کام آپ کے جسم میں یہ ہے کہ وہ آپ کو دنیا کی طرف گھسیٹے۔ جب یہ پاک ہو جاتا ہے، اس لیے اللہ تعالیٰ نے فرمایا:",
+      "قَدْ أَفْلَحَ مَن زَكَّاهَا",
+      "[الاعلی: ۱۴]",
+      "کامیاب ہوا وہ شخص جس نے اپنے نفس کو تزکیہ کر لیا، کیونکہ یہ تمہیں دنیا میں گھسیٹ رہا ہے۔"
+    ]
+  },
+  {
+    "id": 10,
+    "title": "لطیفہ قلب",
+    "paragraphs": [
+      "قلب جو ہے، وہ تصوف میں سب سے زیادہ اہمیت کا حامل ہے۔ یہیں سے جھگڑا ہے۔ اگر انسان کا باطن ایک ککرہ ہے ایک ککرہ ہے تو لطیفہ قلب اس کا دروازہ ہے۔ قلب جو ہے، یعنی دوسرے لفظوں میں، روحانی لفظوں میں، باطن کا ایک بہترین دروازہ ہے۔ تو سب سے پہلے آپ نے لطیفہ قلب کو بیدار کرنا ہے، اس کے بعد آگے شروع ہو گا۔ اس لیے پہلی بوٹی بھی لطیفہ قلب کی اسی لیے کہتے ہیں کہ لطیفہ قلب کی بیداری شروع ہوتی ہے۔ بندگی میں عبادت اور ان کی قبولیت ہے، اس کا تعلق قلب سے ہے۔ دیکھیں، اللہ تک پہنچانے کی جو چیز ہے، وہ آپ کا قلب ہے۔",
+      "سرکار امام مہدی گوہر شاہی نے فرمایا ہے کہ دل جو ہے، ایک ٹیلی فون کی مانند ہے۔ آپ کال اگر بیدار ہو گا تو آپ کی عبادت، آپ کی تلاوت، آپ کی تسبیں آپ پر پہنچائے گا، دل۔",
+      "اور اللہ کی طرف سے اگر کوئی پیغام اللہ نے بھیجنا ہو تو اللہ کے پر پیغام بھیجے گا۔ مومن ہو تو اتنا اقبال کہلائے گا، ولی ہو تو اتنا اقبال کہلائے گا، نبی ہو تو اتنا اقبال کہلائے گا۔ دل کا کام ایک ٹیلی فون آپر یٹر کی طرح ہے۔ یہ انسان اور اللہ کے درمیان رابطے کا کام کرتا ہے۔"
+    ]
+  },
+  {
+    "id": 11,
+    "title": "لطیفہ روح",
+    "paragraphs": [
+      "لطیفہ روح جو ہے، یہ آپ کی حقیقت ہے۔"
+    ]
+  },
+  {
+    "id": 12,
+    "title": "لطیفہ خفیہ",
+    "paragraphs": [
+      "پھر لطیفہ خفیہ ہے، اس کا تعلق عالم احدیت کے پردے سے ہے۔"
+    ]
+  },
+  {
+    "id": 13,
+    "title": "لطیفہ سُری",
+    "paragraphs": [
+      "لطیفہ سُری، یہ جو اللہ کے راز ہیں ان کو جاننے میں مددگار ہوتا ہے۔"
+    ]
+  },
+  {
+    "id": 14,
+    "title": "لطیفہ اُخفی",
+    "paragraphs": [
+      "لطیفہ اُخفی جو ہے، اس کا تعلق بھی اللہ کے تخت اور نتاج سے ہے۔ لطیفہ اُخفی کا جو ظاہری طور پر بھی کام ہے، زبان کو بولنے کے لیے کام آتا ہے۔",
+      "اور باطن میں بھی کام ہے، بغیر زبان کے بھی لطیفہ اُخفی بول سکتا ہے۔ اور جن کے اُخفی جاری ہیں، منور ہیں، وہ بنا زبان سے بولے اور کان سے سے لطیفہ اُخفی کے ذریعے بات کر لیے ہیں۔"
+    ]
+  },
+  {
+    "id": 15,
+    "title": "لطیفہ آنا",
+    "paragraphs": [
+      "اب لطیفہ ایک رہ گیا ہے سرکا، لطیفہ آنا۔ اُس کا کام صرف اور صرف اللہ کو دیکھتا ہے۔",
+      "اس کو بیدار کرنا ہے۔ اُس کے اوپر تین پردے ہیں۔",
+      "پردہ ظلمانی، پردہ نورانی اور پردہ رحمانی",
+      "اس میں سے ایک پردہ ظلمت کا ہے۔ ظلمت کا مطلب ہے کہ اندھیرا چھایا ہوا ہے، اُس کے اوپر نار چڑھی ہوئی ہے۔",
+      "جب وہ لطیفہ انا نور سے بیدار ہو جاتا ہے تو بس نور ہی نور ہوتا ہے چاروں طرف۔ اب یہ پردہ نورانی ہے۔ کچھ نظر نہیں آتا سوائے نور کے۔ جو یہاں تک پہنچ جاتے ہیں وہ کہتے ہیں: اللہ نور ہے۔",
+      "لیکن کوئی مرشد کامل مل جائے اور ان کو آگے بھی لے جائے تو پھر اس لطیفہ انا کے ذریعے اللہ کا دیدار بھی ہو جاتا ہے اور رب کا چہرہ اس انسان کے لطیفہ انا سے آنکھوں میں آ جاتا ہے اور پھر آنکھوں سے دل پر نقش ہو جاتا ہے"
+    ]
+  },
+  {
+    "id": 16,
+    "title": "سوالا کھ کا قلبی ذکر کیا ہے؟",
+    "paragraphs": [
+      "سوالا کھ کا ذکر اللہ تعالیٰ کی عطا اور اس کی مرضی سے ہوتا ہے۔ سوالا کھ ذکر سے مراد یہ ہے کہ انسان کا قلب ایک دن میں تقریباً ایک لاکھ پچیس ہزار مرتبہ اللہ تعالیٰ کا ذکر کرے۔ اس کیفیت کو صرف اپنی کوشش سے حاصل نہیں کیا جا سکتا، بلکہ یہ اللہ تعالیٰ کی طرف سے عطا ہوتی ہے۔ سوالا کھ ذکر کو عبادت کی ایک بلند حد کے طور پر بیان کیا گیا ہے، جس کے بعد عشق کی کیفیت شروع ہونے کا ذکر ہے۔ اس لیے ہر شخص کا یہ خواہش کرنا کہ اس کا ذکر فوراً سوالا کھ تک پہنچ جائے، کافی نہیں؛ یہ کیفیت اسی کو عطا ہوتی ہے جس کے لیے اللہ تعالیٰ چاہے۔",
+      "اگر کسی شخص کا قلب مستقل طور پر سوالا کھ مرتبہ ذکر کرنے لگے تو اس کے اندر ذکر کی بہت شدید کیفیت پیدا ہو جاتی ہے۔ جسم کے مختلف حصوں میں مسلسل ارتعاش اور ذکر کی کیفیت محسوس ہونے لگتی ہے، جس کی وجہ سے عام زندگی کے معمولات بھی مشکل ہو سکتے ہیں۔",
+      "سوالا کھ ذکر کی کیفیت رکھنے والے شخص کو عاشقین میں شمار کیا جاتا ہے اور اس کے لیے اللہ تعالیٰ کے دیدار کی نسبت بھی بیان کی گئی ہے۔ ایک صحت مند انسان کا دل تقریباً ایک گھنٹے میں تین سے ساڑھے تین ہزار مرتبہ دھڑک سکتا ہے۔ اس حساب سے ایک دن میں دل کی دھڑکنیں تقریباً ستر سے بہتر ہزار کے درمیان بھی ہیں۔ سوالا کھ ذکر کے لیے قلبی ذکر کی رفتار اس سے کہیں زیادہ ہونا ضروری ہے۔",
+      "اس کیفیت کو سمجھانے کے لیے دوڑنے کی مثال دی گئی ہے۔ جب انسان دوڑتا ہے تو اس کی دل کی دھڑکن عارضی طور پر بہت تیز ہو جاتی ہے، لیکن دوڑنا بند کرنے کے بعد دھڑکن دوبارہ معمول پر آ جاتی ہے۔ اگر یہی تیزی مسلسل برقرار رہے تو جسم پر اس کے اثرات بھی غیر معمولی ہوں گے۔"
+    ]
+  },
+  {
+    "id": 17,
+    "title": "ذکر قلبی کے حالات اور روحانی ترقی",
+    "paragraphs": [
+      "ذکر قلبی جاری ہونے کے بعد انسان کی زندگی میں تبدیلیاں آتی ہیں۔ جب قلب میں نور بڑھتا ہے تو نفس کی کیفیت بدلتی ہے، گناہوں سے نفرت بڑھتی ہے، باطن میں سکون پیدا ہوتا ہے اور انسان نیکی کی طرف مائل ہونے لگتا ہے۔ لیکن یہ سفر صرف قلب تک محدود نہیں رہتا۔ قلب میں پیدا ہونے والا نور پورے سینے میں پھیلتا ہے، پھر باقی لطائف کو منور کرتا ہے۔ اس طرح باطن میں ایک تدریجی تبدیلی پیدا ہوتی ہے۔",
+      "اسی لیے ذکر قلبی کے بعد انسان کو اپنے کردار، عبادات، نماز، قرآن، درود، نیکی اور مخلوق خدا کی خدمت پر بھی توجہ دینی چاہیے۔ اگر انسان ذکر کے ساتھ گناہوں سے بچنے کی کوشش کرے، نماز قائم کرے، قرآن پڑھے، درود پاک پڑھے، مرشد سے نسبت مضبوط کرے اور مخلوق کے ساتھ بھلائی کرے تو اس تعلیم کے مطابق نور کی ترقی میں مدد ملتی ہے۔"
+    ]
+  },
+  {
+    "id": 18,
+    "title": "کتابِ مقدس دینِ الہی کا تعارف",
+    "paragraphs": [
+      "اس کتاب کے مصنف سرکار ریاض احمد گوہر شاہی ہیں۔ سرکار نے اس کتاب کے بارے میں فرمایا ہے کہ یہ کتاب ہر مذہب، ہر فرقے اور ہر آدمی کے لئے قابل غور اور قابل تحقیق ہے۔ اور منکرین روحانیت کے لیے ایک کھلا چیلنج ہے۔",
+      "[تصویر: کتاب \"دین الٰہی\" کا سرورق — مصنف: ریاض احمد گوہر شاہی، پس منظر میں سیارے اور کائنات]",
+      "روحانیت کے سمندر کو سرکار گوہر شاہی نے اس کتاب میں قید کر دیا ہے۔ یہ مذہب ازل سے ابد تک کے حقائق کو سرکار نے تحریر فرمایا ہے۔ اس کتاب کو پڑھنے سے انسان کے ذہن میں جو بنیادی سوالات ہوتے ہیں اپنے دین دھرم سے متعلق، دنیا کے نظام سے متعلق، لوگوں سے متعلق، یوم ازل اور یوم آخرت سے متعلق، سب سے بڑھ کر انسان کی اپنی پہچان سے متعلق سب کے جواب انسان کو مل جاتے ہیں۔ امام مہدی علیہ السلام کی پہچان کے لیے منجانب اللہ نشانیوں کی تفصیل بھی اس کتاب میں موجود ہے۔ تمام نبیوں ولیوں کی حقیقی تعلیمات اور ان سے کس طرح لوگ فیضیاب ہوئے اس کی تفصیل اس کتاب میں موجود ہے۔ یہ کتاب انسانیت کی ہدایت کے لئے ایک بہت بڑی نعمت ہے۔ یہ ایک زندہ کلام ہے یعنی اس کتاب کی تلاوت کرنے سے نور بنتا ہے۔ اور یہ کتاب قاری کے لیے مرشد کی طرح کام کرتی ہے۔ حق کو جاننے کے لیے ہمیں اس کتاب کا مطالعہ روزانہ کی بنیاد پر کرنا چاہیے۔",
+      "اس کتاب کو حاصل کرنے کے لیے الرائی وی یوٹیوب چینل پر دیے گئے نمبر پر رابطہ کریں۔",
+      "[تصویر: MFI THE AWAKENING NETWORK C.I.C کا لوگو — دائرے میں مختلف مذاہب کی علامات (صلیب، ستارہ داؤد، اوم، ین یانگ، وغیرہ) اور مرکز میں چاند]",
+      "MFI THE AWAKENING NETWORK C.I.C"
+    ]
+  },
+  {
+    "id": 19,
+    "title": "نور سے ہدایت:",
+    "paragraphs": [
+      "خدائی محبت تمام مذہبوں سے بالاتر ہے اور یہی تمام مذہبوں کی اصل روح ہے۔ ہمارا مقصد اس راہ کو روشن کرنا اور الہامی کلام کے ذریعے لوگوں کو خدا کی طرف رہنمائی کرنا ہے۔"
+    ]
+  },
+  {
+    "id": 20,
+    "title": "رابطہ کرنے کا طریقہ:",
+    "paragraphs": [
+      "ہمیں درج ذیل سوشل میڈیا پلیٹ فارمز پر ضرور فالو کریں:",
+      "یوٹیوب۔ فیس بک۔ انسٹاگرام۔ ٹک ٹاک۔ واٹس ایپ۔ ٹیلی گرام۔ X",
+      "www.mfiawakening.org\n@ALRATV Youtube Channel\nالرٹیوی آفیشل لائن\n+44 7472 540 642",
+      "[QR کوڈ کی تصویر]",
+      "MFI-\n+44 7401 855568",
+      "رابطہ ای میل\ninfo@mfiawakening.org"
+    ]
+  }
+];
+
+    const bookContentEl = document.getElementById('bookContent');
+    const topicPopupBtn = document.getElementById('topicPopupBtn');
+    const topicPopupMenu = document.getElementById('topicPopupMenu');
+    const topicPopupList = document.getElementById('topicPopupList');
+    const totalTopicsText = document.getElementById('totalTopicsText');
+    const popupBtnLabel = document.getElementById('popupBtnLabel');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const matchCounter = document.getElementById('matchCounter');
+    const prevMatchBtn = document.getElementById('prevMatchBtn');
+    const nextMatchBtn = document.getElementById('nextMatchBtn');
+    const decreaseFontBtn = document.getElementById('decreaseFontBtn');
+    const increaseFontBtn = document.getElementById('increaseFontBtn');
+    const themeButtons = document.querySelectorAll('.theme-btn');
+    const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+    let selectedTopicId = null;
+    let currentFontSize = 24;
+    const MIN_FONT_SIZE = 16;
+    const MAX_FONT_SIZE = 40;
+    let matches = [];
+    let currentMatchIndex = -1;
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function isLtrOnly(text) {
+      const hasArabic = /[؀-ۿ]/.test(text);
+      const hasLatinOrDigit = /[A-Za-z0-9+@]/.test(text);
+      return !hasArabic && hasLatinOrDigit;
+    }
+
+    function renderBook(query = '') {
+      const trimmedQuery = query.trim();
+      let regex = null;
+      if (trimmedQuery.length > 0) {
+        const escapedQuery = trimmedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        regex = new RegExp(`(${escapedQuery})`, 'gi');
+      }
+
+      totalTopicsText.textContent = `${sectionsData.length}`;
+      topicPopupList.innerHTML = sectionsData.map((sec) => `
+        <button type="button" class="popup-item ${selectedTopicId === sec.id ? 'selected-item' : ''}" data-id="${sec.id}">
+          <span class="popup-item-num">${sec.id}</span>
+          <span class="popup-item-title">${escapeHTML(sec.title)}</span>
+        </button>
+      `).join('');
+
+      topicPopupList.querySelectorAll('.popup-item').forEach((item) => {
+        item.addEventListener('click', () => {
+          const clickedId = Number(item.getAttribute('data-id'));
+          const secObj = sectionsData.find(x => x.id === clickedId);
+          selectedTopicId = clickedId;
+          topicPopupMenu.classList.remove('show');
+          topicPopupBtn.classList.remove('open');
+
+          if (secObj) {
+            const shortTitle = secObj.title.length > 18 ? secObj.title.slice(0, 18) + '…' : secObj.title;
+            popupBtnLabel.textContent = `${secObj.id}. ${shortTitle}`;
+          }
+
+          renderBook(searchInput.value);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      const filteredSections = selectedTopicId !== null
+        ? sectionsData.filter(sec => sec.id === selectedTopicId)
+        : sectionsData;
+
+      let globalBlockCounter = 0;
+      const htmlSections = filteredSections.map((sec) => {
+        let headingHtml = escapeHTML(sec.title);
+        if (regex) {
+          headingHtml = headingHtml.replace(regex, '<mark class="search-highlight">$1</mark>');
+        }
+
+        const blocksHtml = sec.paragraphs.map((para) => {
+          const lines = para.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+          if (!lines.length) return '';
+
+          const colorClass = (globalBlockCounter % 2 === 0) ? 'color-a' : 'color-b';
+          globalBlockCounter++;
+
+          const linesHtml = lines.map((line) => {
+            const isImgNote = line.startsWith('[') && line.endsWith(']');
+            const ltrClass = isLtrOnly(line) ? 'ltr-line' : '';
+            const extraClass = isImgNote ? 'img-note' : ltrClass;
+            let processed = escapeHTML(line);
+            if (regex) {
+              processed = processed.replace(regex, '<mark class="search-highlight">$1</mark>');
+            }
+            return `<span class="content-line ${colorClass} ${extraClass}">${processed}</span>`;
+          }).join('');
+
+          return `<div class="content-block">${linesHtml}</div>`;
+        }).join('');
+
+        return `
+          <section id="topic-${sec.id}" class="topic-section">
+            <h2 class="topic-heading">${headingHtml}</h2>
+            ${blocksHtml}
+          </section>
+        `;
+      });
+
+      bookContentEl.innerHTML = htmlSections.join('');
+      matches = Array.from(bookContentEl.querySelectorAll('mark.search-highlight'));
+
+      if (matches.length > 0) {
+        currentMatchIndex = 0;
+        highlightActiveMatch(true);
+      } else {
+        currentMatchIndex = -1;
+        updateMatchCounter();
+      }
+    }
+
+    function updateMatchCounter() {
+      matchCounter.textContent = matches.length === 0
+        ? '0/0'
+        : `${currentMatchIndex + 1}/${matches.length}`;
+    }
+
+    function highlightActiveMatch(shouldScroll = true) {
+      matches.forEach(m => m.classList.remove('active-match'));
+      if (currentMatchIndex >= 0 && currentMatchIndex < matches.length) {
+        const active = matches[currentMatchIndex];
+        active.classList.add('active-match');
+        if (shouldScroll) {
+          active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+      updateMatchCounter();
+    }
+
+    // Pop-Up Toggle
+    topicPopupBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = topicPopupMenu.classList.toggle('show');
+      topicPopupBtn.classList.toggle('open', isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('topicPopupWrapper').contains(e.target)) {
+        topicPopupMenu.classList.remove('show');
+        topicPopupBtn.classList.remove('open');
+      }
+      if (e.target && (e.target.id === 'showAllTopicsBtn' || e.target.closest('#showAllTopicsBtn'))) {
+        selectedTopicId = null;
+        popupBtnLabel.textContent = 'مضامین';
+        topicPopupMenu.classList.remove('show');
+        topicPopupBtn.classList.remove('open');
+        renderBook(searchInput.value);
+      }
+    });
+
+    // Search Handling
+    let searchTimeout;
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      clearSearchBtn.classList.toggle('visible', val.length > 0);
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        renderBook(val);
+      }, 160);
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && matches.length > 0) {
+        e.preventDefault();
+        currentMatchIndex = e.shiftKey
+          ? (currentMatchIndex - 1 + matches.length) % matches.length
+          : (currentMatchIndex + 1) % matches.length;
+        highlightActiveMatch(true);
+      }
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearSearchBtn.classList.remove('visible');
+      renderBook('');
+      searchInput.focus();
+    });
+
+    nextMatchBtn.addEventListener('click', () => {
+      if (!matches.length) return;
+      currentMatchIndex = (currentMatchIndex + 1) % matches.length;
+      highlightActiveMatch(true);
+    });
+
+    prevMatchBtn.addEventListener('click', () => {
+      if (!matches.length) return;
+      currentMatchIndex = (currentMatchIndex - 1 + matches.length) % matches.length;
+      highlightActiveMatch(true);
+    });
+
+    // Font Size Controls
+    function applyFontSize(size) {
+      currentFontSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size));
+      document.documentElement.style.setProperty('--base-font-size', `${currentFontSize}px`);
+    }
+
+    increaseFontBtn.addEventListener('click', () => applyFontSize(currentFontSize + 2));
+    decreaseFontBtn.addEventListener('click', () => applyFontSize(currentFontSize - 2));
+
+    // Theme Switcher
+    themeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selectedTheme = btn.getAttribute('data-theme');
+        document.body.className = selectedTheme;
+        themeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // Scroll to Top
+    window.addEventListener('scroll', () => {
+      scrollTopBtn.classList.toggle('visible', window.scrollY > 350);
+    });
+
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Initial Render
+    renderBook();
+  </script>
+</body>
+</html>
