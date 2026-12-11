@@ -131,10 +131,16 @@
     box-shadow: 0 12px 36px rgba(0,0,0,.35); direction: ltr;
   }
   .qaseeda-picker-popup.open, .qaseeda-picker-backdrop.open { display: block; }
+  .qaseeda-picker-popup, .qaseeda-picker-popup * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
   .qaseeda-option {
     width: 100%; min-height: 58px; display: flex; flex-direction: row; align-items: center;
     gap: 14px; padding: 12px 16px; border: 0; border-bottom: 1px solid rgba(127,127,127,.2);
     background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; direction: ltr;
+    touch-action: manipulation;
   }
   .qaseeda-option:last-child { border-bottom: 0; }
   .qaseeda-option:active { background: rgba(6,95,70,.12); }
@@ -373,7 +379,11 @@
       label.className = 'qaseeda-option-text'; label.dir = 'rtl';
       label.textContent = option.textContent.trim();
       item.appendChild(label);
-      item.addEventListener('click', () => {
+      item.addEventListener('click', (event) => {
+        // Consume the picker tap so it cannot trigger text selection or an
+        // ancestor WebView/container click handler.
+        event.preventDefault();
+        event.stopPropagation();
         nativeSelect.value = option.value;
         selectRukhsarQaseeda(option.value);
         updateQaseedaPicker();
