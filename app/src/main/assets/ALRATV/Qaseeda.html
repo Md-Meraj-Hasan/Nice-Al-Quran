@@ -1430,13 +1430,6 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
 
       bookContentEl.innerHTML = htmlSections.join('');
 
-      if (matches.length > 0) {
-        currentMatchIndex = 0;
-        highlightActiveMatch(true);
-      } else {
-        currentMatchIndex = -1;
-        updateMatchCounter();
-      }
     }
 
     // Render the selector as a viewport-level overlay. This avoids Android
@@ -1483,18 +1476,6 @@ Baksh do Jaanbeda tabanayi... Sayyadi ya habibi maulayi`
       qaseedaPopupBtn.setAttribute('aria-expanded', 'true');
     }
 
-
-    function highlightActiveMatch(shouldScroll = true) {
-      matches.forEach(m => m.classList.remove('active-match'));
-      if (currentMatchIndex >= 0 && currentMatchIndex < matches.length) {
-        const active = matches[currentMatchIndex];
-        active.classList.add('active-match');
-        if (shouldScroll) {
-          active.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }
-      updateMatchCounter();
-    }
 
     // Android WebView-safe popup handling: use one click event only.
     // pointerup + synthetic click can toggle the menu twice on some devices.
