@@ -603,30 +603,29 @@
       background: var(--control-bg); color: var(--control-text);
       font: 700 13px var(--urdu-font); direction: rtl;
     }
-    .topic-picker-overlay {
-      display: none; position: fixed !important; inset: 0 !important;
-      z-index: 2147483647 !important; background: rgba(0,0,0,.58);
-      align-items: center; justify-content: center;
-      padding: 3vh 14px; box-sizing: border-box;
-      pointer-events: auto; -webkit-user-select: none; user-select: none;
-    }
-    .topic-picker-overlay.open { display: flex !important; }
+    /* Android WebView-safe viewport popup (same proven pattern as Qaseeda.html) */
     .topic-picker-panel {
-      position: relative !important; z-index: 2147483647 !important;
-      display: block !important; flex: none !important;
-      width: calc(100vw - 28px) !important; max-width: 560px !important;
-      height: 88vh !important; min-height: 78vh !important; max-height: 94vh !important;
-      overflow-x: hidden !important; overflow-y: auto !important;
-      background: #211d20 !important; color: #fff !important;
-      border: 1px solid rgba(160,160,160,.55); border-radius: 7px;
-      box-shadow: 0 12px 36px rgba(0,0,0,.55); direction: rtl;
-      overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-      pointer-events: auto !important; visibility: visible !important; opacity: 1 !important;
+      position: fixed;
+      display: none;
+      flex-direction: column;
+      width: min(560px, calc(100vw - 24px));
+      max-height: 82vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--bg-paper, #ffffff);
+      color: var(--text-main, #1e293b);
+      border: 2px solid var(--frame-green, #16a34a);
+      border-radius: 12px;
+      padding: 6px;
+      z-index: 2147483647;
+      box-shadow: 0 14px 34px rgba(0,0,0,.32);
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      pointer-events: auto;
+      touch-action: pan-y;
     }
-    .topic-picker-list {
-      display: flex !important; flex-direction: column;
-      min-height: 100%; width: 100%; background: #211d20 !important;
-    }
+    .topic-picker-panel.open { display: flex !important; }
+    .topic-picker-list { display: flex; flex-direction: column; width: 100%; }
     .topic-picker-item {
       flex: 0 0 auto; min-height: 68px;
       -webkit-user-select: none; user-select: none;
@@ -721,10 +720,8 @@
 
   <button id="scrollTopBtn" type="button" title="اوپر جائیں" class="scroll-top-btn">↑</button>
 
-  <div id="topicPickerOverlay" class="topic-picker-overlay" aria-hidden="true">
-    <div class="topic-picker-panel" role="dialog" aria-label="عنوان منتخب کریں">
-      <div id="topicPickerList" class="topic-picker-list"></div>
-    </div>
+  <div id="topicPickerPanel" class="topic-picker-panel" role="dialog" aria-label="عنوان منتخب کریں">
+    <div id="topicPickerList" class="topic-picker-list"></div>
   </div>
 
   <script>
@@ -2965,9 +2962,8 @@
     const bookContentEl = document.getElementById('bookContent');
     const topicSelectTrigger = document.getElementById('topicSelectTrigger');
     const topicSelectLabel = document.getElementById('topicSelectLabel');
-    const topicPickerOverlay = document.getElementById('topicPickerOverlay');
+    const topicPickerPanel = document.getElementById('topicPickerPanel');
     const topicPickerList = document.getElementById('topicPickerList');
-    const topicPickerPanel = document.querySelector('.topic-picker-panel');
     const decreaseFontBtn = document.getElementById('decreaseFontBtn');
     const increaseFontBtn = document.getElementById('increaseFontBtn');
     const themeButtons = document.querySelectorAll('.theme-btn');
@@ -2994,25 +2990,41 @@
     }
 
     function closeTopicPicker() {
-      topicPickerOverlay.classList.remove('open');
-      topicPickerOverlay.style.setProperty('display', 'none', 'important');
-      topicPickerOverlay.setAttribute('aria-hidden', 'true');
+      topicPickerPanel.style.display = 'none';
+      topicPickerPanel.classList.remove('open');
       topicSelectTrigger.setAttribute('aria-expanded', 'false');
     }
 
     function openTopicPicker() {
-      // Force visible dimensions inline for Android WebView compatibility.
-      topicPickerOverlay.style.setProperty('display', 'flex', 'important');
-      topicPickerOverlay.style.setProperty('position', 'fixed', 'important');
-      topicPickerOverlay.style.setProperty('z-index', '2147483647', 'important');
-      topicPickerPanel.style.setProperty('display', 'block', 'important');
-      topicPickerPanel.style.setProperty('height', '88vh', 'important');
-      topicPickerPanel.style.setProperty('min-height', '78vh', 'important');
-      topicPickerPanel.style.setProperty('width', 'calc(100vw - 28px)', 'important');
-      topicPickerPanel.style.setProperty('background', '#211d20', 'important');
-      topicPickerList.style.setProperty('display', 'flex', 'important');
-      topicPickerOverlay.classList.add('open');
-      topicPickerOverlay.setAttribute('aria-hidden', 'false');
+      // Move the menu directly under BODY and position it in the viewport.
+      // This is the same Android WebView-safe method used by Qaseeda.html.
+      if (topicPickerPanel.parentElement !== document.body) {
+        document.body.appendChild(topicPickerPanel);
+      }
+      const rect = topicSelectTrigger.getBoundingClientRect();
+      const width = Math.min(560, Math.max(220, window.innerWidth - 24));
+      const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+      const top = Math.min(rect.bottom + 8, Math.max(12, window.innerHeight - 180));
+      topicPickerPanel.style.position = 'fixed';
+      topicPickerPanel.style.left = left + 'px';
+      topicPickerPanel.style.right = 'auto';
+      topicPickerPanel.style.top = top + 'px';
+      topicPickerPanel.style.width = width + 'px';
+      topicPickerPanel.style.maxWidth = (window.innerWidth - 24) + 'px';
+      topicPickerPanel.style.maxHeight = Math.max(160, window.innerHeight - top - 16) + 'px';
+      topicPickerPanel.style.overflowY = 'auto';
+      topicPickerPanel.style.zIndex = '2147483647';
+      topicPickerPanel.style.display = 'flex';
+      topicPickerPanel.style.visibility = 'visible';
+      topicPickerPanel.style.opacity = '1';
+      topicPickerPanel.style.flexDirection = 'column';
+      topicPickerPanel.style.background = getComputedStyle(document.body).getPropertyValue('--bg-paper').trim() || '#ffffff';
+      topicPickerPanel.style.color = getComputedStyle(document.body).getPropertyValue('--text-main').trim() || '#1e293b';
+      topicPickerPanel.style.border = '2px solid #16a34a';
+      topicPickerPanel.style.borderRadius = '12px';
+      topicPickerPanel.style.padding = '6px';
+      topicPickerPanel.style.boxShadow = '0 14px 34px rgba(0,0,0,.32)';
+      topicPickerPanel.classList.add('open');
       topicSelectTrigger.setAttribute('aria-expanded', 'true');
     }
 
@@ -3055,18 +3067,27 @@
       bookContentEl.innerHTML = htmlSections.join('');
     }
 
+    // Android WebView-safe popup handling: single click event, same as Qaseeda.html.
+    topicPickerPanel.style.display = 'none';
+    topicSelectTrigger.setAttribute('aria-expanded', 'false');
+
     topicSelectTrigger.addEventListener('click', function(e) {
       e.preventDefault();
       e.stopPropagation();
-      buildTopicPicker();
-      openTopicPicker();
+      const isOpen = topicPickerPanel.style.display !== 'none' &&
+        topicPickerPanel.style.visibility !== 'hidden';
+      if (isOpen) closeTopicPicker();
+      else {
+        buildTopicPicker();
+        openTopicPicker();
+      }
     });
 
     topicPickerList.addEventListener('click', function(e) {
-      e.preventDefault();
-      e.stopPropagation();
       const item = e.target.closest('[data-topic-id]');
       if (!item) return;
+      e.preventDefault();
+      e.stopPropagation();
       const value = item.getAttribute('data-topic-id');
       selectedTopicId = value === 'all' ? null : Number(value);
       const selected = selectedTopicId === null ? null : sectionsData.find(sec => sec.id === selectedTopicId);
@@ -3076,8 +3097,10 @@
       window.scrollTo(0, 0);
     });
 
-    topicPickerOverlay.addEventListener('click', function(e) {
-      if (e.target === topicPickerOverlay) closeTopicPicker();
+    document.addEventListener('click', function(e) {
+      const clickedMenu = topicPickerPanel.contains(e.target);
+      const clickedTrigger = topicSelectTrigger.contains(e.target);
+      if (!clickedMenu && !clickedTrigger) closeTopicPicker();
     });
 
     // Font Size Controls
