@@ -604,19 +604,20 @@
       font: 700 13px var(--urdu-font); direction: rtl;
     }
     .topic-picker-overlay {
-      display: none; position: fixed; inset: 0; z-index: 99999;
+      display: none; position: fixed; inset: 0; z-index: 2147483647;
       background: rgba(0,0,0,.58); align-items: center; justify-content: center;
       padding: 18px 14px; box-sizing: border-box;
     }
     .topic-picker-overlay.open { display: flex; }
     .topic-picker-panel {
-      width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
-      background: var(--control-bg, #211d20); color: var(--control-text, #fff);
+      display: block !important; flex: 0 1 auto; width: 100%; max-width: 560px;
+      height: auto; min-height: 120px; max-height: 88vh; overflow-y: auto;
+      background: #211d20 !important; color: #fff !important;
       border: 1px solid rgba(160,160,160,.35); border-radius: 5px;
       box-shadow: 0 12px 36px rgba(0,0,0,.4); direction: rtl;
       overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
     }
-    .topic-picker-list { display: flex; flex-direction: column; }
+    .topic-picker-list { display: flex; flex-direction: column; min-height: 120px; }
     .topic-picker-item {
       width: 100%; min-height: 62px; padding: 12px 18px;
       display: flex; flex-direction: row; align-items: center; justify-content: space-between;
@@ -651,12 +652,6 @@
           <span class="picker-chevron">▾</span>
         </button>
       </div>
-      <div id="topicPickerOverlay" class="topic-picker-overlay" aria-hidden="true">
-        <div class="topic-picker-panel" role="dialog" aria-label="عنوان منتخب کریں">
-          <div id="topicPickerList" class="topic-picker-list"></div>
-        </div>
-      </div>
-
       <!-- 3. TEXT SIZE GROUP -->
       <div class="pill-group">
         <button id="decreaseFontBtn" type="button" title="Decrease Text Size" class="icon-btn">A-</button>
@@ -707,6 +702,12 @@
   </main>
 
   <button id="scrollTopBtn" type="button" title="اوپر جائیں" class="scroll-top-btn">↑</button>
+
+  <div id="topicPickerOverlay" class="topic-picker-overlay" aria-hidden="true">
+    <div class="topic-picker-panel" role="dialog" aria-label="عنوان منتخب کریں">
+      <div id="topicPickerList" class="topic-picker-list"></div>
+    </div>
+  </div>
 
   <script>
     const sectionsData = [
