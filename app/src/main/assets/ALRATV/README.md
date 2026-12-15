@@ -1,17 +1,12 @@
-# All Documents — offline PDF and DOCX library
+# ALRATV HTML library
 
-Upload PDF and DOCX files into this folder:
+This folder contains offline HTML reading content for Nice Al-Qur'an.
 
-`app/src/main/assets/ALRATV/`
-
-You may also create subfolders under `ALRATV`; the app scans this folder recursively.
-
-Rules:
+- Supported reading files: `.html` and `.htm`.
 - Keep the folder name exactly `ALRATV` (uppercase).
-- Supported extensions: `.pdf` and `.docx`.
-- Keep the original filename. The app displays the exact filename, including its extension, in **All Documents**.
-- Every file committed here is packaged into the next APK by the Android CI build.
-- After uploading files, push/commit the changes to `main` and wait for the **Android CI** workflow to finish. Download the APK from its workflow artifact.
-- Files open offline from the APK; no separate server upload is required.
+- HTML files can be placed in subfolders; the app scans this folder recursively.
+- Keep original filenames; the app displays each HTML filename in the library.
+- Database files remain under `app/src/main/assets/quran-content/`.
+- Every committed asset is packaged into the next APK by the Android CI build.
 
-Do not put files in `src/main/res`; use this assets folder.
+After adding or updating HTML/database files, commit the changes to `main` and wait for the **Android CI** workflow to finish.
