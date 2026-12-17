@@ -213,88 +213,22 @@
       box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4);
     }
 
-    /* Pop-Up Heading / Topic List Menu */
-    .topic-popup-menu {
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
-      width: min(350px, 90vw);
-      max-height: 70vh;
-      overflow-y: auto;
-      background: var(--bg-paper);
-      color: var(--text-main);
-      border: 2px solid var(--frame-green);
-      border-radius: 16px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
-      padding: 8px;
-      z-index: 90;
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .topic-popup-menu.show {
-      display: flex;
-    }
-
-    .popup-header {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-heading);
-      padding: 4px 10px 6px;
-      border-bottom: 1px dashed rgba(217, 119, 6, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .popup-item {
-      width: 100%;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      background: rgba(128, 128, 128, 0.08);
-      color: var(--text-main);
-      padding: 8px 10px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: right;
-      direction: rtl;
-      transition: all 0.15s ease;
-    }
-
-    .popup-item:hover,
-    .popup-item.selected-item {
-      background: rgba(22, 163, 74, 0.18);
-      border-color: var(--frame-green);
-    }
-
-    .popup-item-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 24px;
-      height: 24px;
+    .topic-select {
+      width: min(42vw, 260px);
+      min-width: 108px;
+      max-width: 260px;
+      height: 30px;
+      padding: 2px 8px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
       border-radius: 9999px;
-      background: #16a34a;
-      color: #ffffff;
-      font-family: system-ui, sans-serif;
-      font-size: 11px;
-      font-weight: 800;
-      flex-shrink: 0;
+      background: var(--control-bg);
+      color: var(--control-text);
+      font: 700 13px var(--urdu-font);
+      direction: rtl;
+      text-overflow: ellipsis;
     }
-
-    .popup-item-title {
-      flex: 1 1 auto;
-      font-family: var(--urdu-font);
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.7;
-      text-align: right;
-    }
+    .topic-select:focus { outline: 2px solid var(--frame-green); }
+    @media (max-width: 380px) { .topic-select { width: 112px; min-width: 100px; } }
 
     .clear-btn {
       color: #ef4444;
@@ -586,27 +520,11 @@
   <header class="top-control-bar" dir="ltr">
     <div class="control-row">
 
-      <!-- 1. HEADINGS / TOPICS POP-UP SELECTOR (Single Topic Mode) -->
-      <div class="pill-group" id="topicPopupWrapper">
-        <button
-          type="button"
-          id="topicPopupBtn"
-          title="Choose Single Heading / Topic"
-          class="lang-btn popup-trigger-btn"
-        >
-          📑 <span id="popupBtnLabel" style="font-family: var(--urdu-font); font-size: 13px;">مضامین</span> ▾
-        </button>
-
-        <!-- Pop-Up Headings List -->
-        <div id="topicPopupMenu" class="topic-popup-menu" role="menu" aria-label="Headings List">
-          <div class="popup-header">
-            <span>📑 Select Single Heading</span>
-            <div style="display: flex; align-items: center; gap: 6px;">
-              <button type="button" id="showAllTopicsBtn" class="lang-btn" style="height: 20px; padding: 0 8px; font-size: 10px;">All (<span id="totalTopicsText">0</span>)</button>
-            </div>
-          </div>
-          <div id="topicPopupList" style="display: flex; flex-direction: column; gap: 4px;"></div>
-        </div>
+      <!-- Native WebView-friendly heading selector, same mechanism as Zikre Qalb -->
+      <div class="pill-group topic-select-group">
+        <select id="topicSelect" class="topic-select" aria-label="Choose heading">
+          <option value="">تمام عنوان</option>
+        </select>
       </div>
 
       <!-- 2. SEARCH WORDS GROUP -->
@@ -1400,11 +1318,7 @@
 ];
 
     const bookContentEl = document.getElementById('bookContent');
-    const topicPopupBtn = document.getElementById('topicPopupBtn');
-    const topicPopupMenu = document.getElementById('topicPopupMenu');
-    const topicPopupList = document.getElementById('topicPopupList');
-    const totalTopicsText = document.getElementById('totalTopicsText');
-    const popupBtnLabel = document.getElementById('popupBtnLabel');
+    const topicSelect = document.getElementById('topicSelect');
     const searchInput = document.getElementById('searchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const matchCounter = document.getElementById('matchCounter');
@@ -1415,7 +1329,6 @@
     const themeButtons = document.querySelectorAll('.theme-btn');
     const scrollTopBtn = document.getElementById('scrollTopBtn');
 
-    let selectedTopicId = null;
     let currentFontSize = 24;
     const MIN_FONT_SIZE = 16;
     const MAX_FONT_SIZE = 40;
@@ -1437,39 +1350,20 @@
       return !hasArabic && hasLatinOrDigit;
     }
 
+    // Populate the same native HTML select used by Zikre Qalb.
+    // Android WebView handles opening the options list natively.
+    topicSelect.innerHTML = '<option value="">تمام عنوان</option>' + sectionsData.map((sec) =>
+      '<option value="' + sec.id + '">' + sec.id + '. ' + escapeHTML(sec.title) + '</option>'
+    ).join('');
+
     function renderBook(query = '') {
       const trimmedQuery = query.trim();
+      const selectedTopicId = topicSelect.value ? Number(topicSelect.value) : null;
       let regex = null;
       if (trimmedQuery.length > 0) {
         const escapedQuery = trimmedQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         regex = new RegExp(`(${escapedQuery})`, 'gi');
       }
-
-      totalTopicsText.textContent = `${sectionsData.length}`;
-      topicPopupList.innerHTML = sectionsData.map((sec) => `
-        <button type="button" class="popup-item ${selectedTopicId === sec.id ? 'selected-item' : ''}" data-id="${sec.id}">
-          <span class="popup-item-num">${sec.id}</span>
-          <span class="popup-item-title">${escapeHTML(sec.title)}</span>
-        </button>
-      `).join('');
-
-      topicPopupList.querySelectorAll('.popup-item').forEach((item) => {
-        item.addEventListener('click', () => {
-          const clickedId = Number(item.getAttribute('data-id'));
-          const secObj = sectionsData.find(x => x.id === clickedId);
-          selectedTopicId = clickedId;
-          topicPopupMenu.classList.remove('show');
-          topicPopupBtn.classList.remove('open');
-
-          if (secObj) {
-            const shortTitle = secObj.title.length > 18 ? secObj.title.slice(0, 18) + '…' : secObj.title;
-            popupBtnLabel.textContent = `${secObj.id}. ${shortTitle}`;
-          }
-
-          renderBook(searchInput.value);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      });
 
       const filteredSections = selectedTopicId !== null
         ? sectionsData.filter(sec => sec.id === selectedTopicId)
@@ -1541,25 +1435,10 @@
       updateMatchCounter();
     }
 
-    // Pop-Up Toggle
-    topicPopupBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = topicPopupMenu.classList.toggle('show');
-      topicPopupBtn.classList.toggle('open', isOpen);
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!document.getElementById('topicPopupWrapper').contains(e.target)) {
-        topicPopupMenu.classList.remove('show');
-        topicPopupBtn.classList.remove('open');
-      }
-      if (e.target && (e.target.id === 'showAllTopicsBtn' || e.target.closest('#showAllTopicsBtn'))) {
-        selectedTopicId = null;
-        popupBtnLabel.textContent = 'مضامین';
-        topicPopupMenu.classList.remove('show');
-        topicPopupBtn.classList.remove('open');
-        renderBook(searchInput.value);
-      }
+    // Native selector change: show the chosen heading, or all headings when reset.
+    topicSelect.addEventListener('change', () => {
+      renderBook(searchInput.value);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     // Search Handling
