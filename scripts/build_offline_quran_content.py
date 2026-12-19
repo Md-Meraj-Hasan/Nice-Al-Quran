@@ -463,12 +463,11 @@ def main():
         counts = db.execute("SELECT language, COUNT(*) FROM ayah_content GROUP BY language ORDER BY language").fetchall()
         expected_counts = [
             ("en", 6236), ("en_hilali", 6236), ("en_sahih", 6236),
-            ("hi", 6236), ("hi_alratv", 89), ("ur", 6236),
-            ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236),
+            ("hi", 6236), ("hi_alratv", 89), ("tafsir_jalalayn", 6236),
+            ("ur", 6236), ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236),
             ("ur_jalandhry", 6236), ("ur_jawadi", 6236),
             ("ur_karamsh", 6236), ("ur_maududi", 6236),
-            ("ur_najafi", 6236), ("ur_qadri", 6236),
-            ("tafsir_jalalayn", 6236)
+            ("ur_najafi", 6236), ("ur_qadri", 6236)
         ]
         if counts != expected_counts:
             raise RuntimeError(f"Final language row counts incorrect: {counts}")
