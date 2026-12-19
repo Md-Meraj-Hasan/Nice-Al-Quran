@@ -31,7 +31,7 @@ internal data class QuranDescription(
 internal class QuranContentRepository(context: Context) {
     private val appContext = context.applicationContext
     private val databaseFile: File = File(context.filesDir, "quran-content.sqlite").also { target ->
-        val expectedVersion = 3
+        val expectedVersion = 4
         val installedVersion = if (target.isFile && target.length() > 0L) {
             try {
                 val existing = SQLiteDatabase.openDatabase(
