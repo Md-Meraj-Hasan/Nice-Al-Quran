@@ -498,7 +498,7 @@ internal fun QuranReaderDialog(
             onDismissRequest = { showAllDescriptions = false },
             title = {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("All descriptions", fontWeight = FontWeight.Bold)
+                    Text("Tafsir & Ayah descriptions", fontWeight = FontWeight.Bold)
                     if (target != null) {
                         Text(
                             "Surah ${target.surah} • Ayah ${target.ayah}",
@@ -527,7 +527,7 @@ internal fun QuranReaderDialog(
                             )
                         }
                         Text(
-                            "${allDescriptions.size} available descriptions",
+                            "${allDescriptions.size} available tafsir / descriptions",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
