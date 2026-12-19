@@ -411,6 +411,46 @@ def main():
             "SQLite database and SQL dump match exactly"
         )
 
+        # Import user-provided Arabic Tafsir al-Jalalayn as tafsir, not translation.
+        jalalayn_path = ROOT / "sources" / "jalalayn" / "Jalalayn_Full_Quran.json"
+        if not jalalayn_path.is_file():
+            raise RuntimeError("Jalalayn JSON missing under sources/jalalayn/")
+        jalalayn_payload = json.loads(jalalayn_path.read_text(encoding="utf-8"))
+        jalalayn_surahs = (jalalayn_payload.get("data") or {}).get("surahs")
+        if not isinstance(jalalayn_surahs, list) or len(jalalayn_surahs) != 114:
+            raise RuntimeError("Jalalayn must contain exactly 114 Surahs")
+        jalalayn_seen = set()
+        for surah_data in jalalayn_surahs:
+            sura = int(surah_data.get("number", 0))
+            rows = surah_data.get("ayahs")
+            if sura < 1 or sura > 114 or not isinstance(rows, list):
+                raise RuntimeError(f"Jalalayn has invalid Surah record: {sura}")
+            if len(rows) != AYAH_COUNTS[sura - 1]:
+                raise RuntimeError(f"Jalalayn Surah {sura}: wrong Ayah count {len(rows)}")
+            for row in rows:
+                aya = int(row.get("numberInSurah", 0))
+                tafsir = row.get("text")
+                key = (sura, aya)
+                if key in jalalayn_seen or key not in expected_arabic or not isinstance(tafsir, str) or not tafsir.strip():
+                    raise RuntimeError(f"Jalalayn invalid/duplicate/empty tafsir at {sura}:{aya}")
+                jalalayn_seen.add(key)
+                db.execute(
+                    "INSERT INTO ayah_content VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (sura, aya, expected_arabic[key], "tafsir_jalalayn",
+                     "tafsir_al_jalalayn", "repository-supplied full-Quran JSON", "", tafsir.strip())
+                )
+        if len(jalalayn_seen) != 6236:
+            raise RuntimeError(f"Jalalayn coverage incomplete: {len(jalalayn_seen)}/6236")
+        db.execute(
+            "INSERT INTO source_metadata VALUES (?, ?, ?, ?, ?, ?, ?)",
+            ("tafsir_jalalayn", "Repository-supplied Arabic Tafsir al-Jalalayn",
+             "tafsir_al_jalalayn", "repository-supplied full-Quran JSON",
+             datetime.now(timezone.utc).isoformat(), "Tafsir al-Jalalayn (Arabic)",
+             "https://github.com/Md-Meraj-Hasan/Nice-Al-Quran/tree/main/sources/jalalayn")
+        )
+        inserted += 6236
+        print("Validated Tafsir al-Jalalayn: 114 Surahs, 6236 Ayat; tafsir/details only")
+
         if len(expected_arabic) != 6236:
             raise RuntimeError(f"Arabic Uthmani set incomplete: {len(expected_arabic)}")
         db.execute("CREATE INDEX idx_ayah_sura ON ayah_content(sura, aya)")
@@ -427,7 +467,8 @@ def main():
             ("ur_ahmedali", 6236), ("ur_ahmedraza", 6236),
             ("ur_jalandhry", 6236), ("ur_jawadi", 6236),
             ("ur_karamsh", 6236), ("ur_maududi", 6236),
-            ("ur_najafi", 6236), ("ur_qadri", 6236)
+            ("ur_najafi", 6236), ("ur_qadri", 6236),
+            ("tafsir_jalalayn", 6236)
         ]
         if counts != expected_counts:
             raise RuntimeError(f"Final language row counts incorrect: {counts}")
