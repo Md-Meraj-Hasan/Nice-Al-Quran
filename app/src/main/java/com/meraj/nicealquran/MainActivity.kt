@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,6 +36,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,11 +45,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -76,7 +80,30 @@ class MainActivity : ComponentActivity() {
                     onSurface = androidx.compose.ui.graphics.Color(0xFF1E2A22)
                 )
             ) {
-                Surface(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) { QuranHome(isDark, setDarkMode) }
+                val systemBarColor = MaterialTheme.colorScheme.surface
+                SideEffect {
+                    window.statusBarColor = systemBarColor.toArgb()
+                    window.navigationBarColor = systemBarColor.toArgb()
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = !isDark
+                        isAppearanceLightNavigationBars = !isDark
+                    }
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                        window.isNavigationBarContrastEnforced = false
+                    }
+                }
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = systemBarColor
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .windowInsetsPadding(WindowInsets.safeDrawing)
+                    ) {
+                        QuranHome(isDark, setDarkMode)
+                    }
+                }
             }
         }
     }
@@ -117,8 +144,7 @@ private val surahs = listOf(
     Surah(21,"الأنبياء","Al-Anbiya","The Prophets"), Surah(22,"الحج","Al-Hajj","The Pilgrimage"),
     Surah(23,"المؤمنون","Al-Mu'minun","The Believers"), Surah(24,"النور","An-Nur","The Light"),
     Surah(25,"الفرقان","Al-Furqan","The Criterion"), Surah(26,"الشعراء","Ash-Shu'ara","The Poets"),
-    Surah(27,"النمل","An-Naml","The Ant"), Surah(28,"القصص","Al-Qasas","The Stories"),
-    Surah(29,"العنكبوت","Al-Ankabut","The Spider"), Surah(30,"الروم","Ar-Rum","The Romans"),
+    Surah(27,"النمل","An-Naml","The Ant"), Surah(28,"القصص","Al-Qasas","The Stories"),    Surah(29,"العنكبوت","Al-Ankabut","The Spider"), Surah(30,"الروم","Ar-Rum","The Romans"),
     Surah(31,"لقمان","Luqman","Luqman"), Surah(32,"السجدة","As-Sajdah","The Prostration"),
     Surah(33,"الأحزاب","Al-Ahzab","The Confederates"), Surah(34,"سبأ","Saba","Sheba"),
     Surah(35,"فاطر","Fatir","The Originator"), Surah(36,"يس","Ya-Sin","Ya-Sin"),
@@ -238,7 +264,6 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Text("THE HOLY QURAN • READ & REFLECT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-
         when (activeSection) {
             "Home" -> {
                 Column(
@@ -357,8 +382,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 ) {
                     items(surahs, key = { it.number }) { surah ->
                         Card(Modifier.fillMaxWidth().clickable {
-                            selectedSurah = surah
-                            selectedPara = null
+                            selectedSurah = surah                            selectedPara = null
                             selectedAyah = null
                             showReader = true
                         }) {
@@ -518,175 +542,3 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { QuranAudioDownloads.stop(context) }) { Text("Stop playback") }
                     OutlinedButton(onClick = { activeSection = "Downloads"; audioRefresh++ }) { Text("My downloads") }
-                }
-                surahs.forEach { surah ->
-                    val localAudio = remember(surah.number, audioRefresh) { QuranAudioDownloads.completedUri(context, surah.number) }
-                    Card(Modifier.fillMaxWidth()) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                Text(surah.number.toString() + ". " + surah.name, fontWeight = FontWeight.SemiBold)
-                                Text(surah.arabic, color = MaterialTheme.colorScheme.primary)
-                                Text(if (localAudio != null) "Downloaded • available offline" else if (QuranAudioDownloads.isQueued(context, surah.number)) "Download requested • check notification" else "Not downloaded", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            if (localAudio != null) {
-                                Button(onClick = { QuranAudioDownloads.play(context, localAudio) }) { Text("Play") }
-                            } else {
-                                OutlinedButton(onClick = { QuranAudioDownloads.enqueue(context, surah.number); audioRefresh++ }) { Text("Download") }
-                            }
-                        }
-                    }
-                }
-            }
-            "Settings" -> {
-                Text("PERSONALIZE YOUR READING", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text("Settings", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(Modifier.weight(1f)) {
-                                Text(if (isDark) "Night mode" else "Day mode", fontWeight = FontWeight.SemiBold)
-                                Text("Warm cream / deep green", style = MaterialTheme.typography.bodySmall)
-                            }
-                            Switch(checked = isDark, onCheckedChange = onDarkModeChange)
-                        }
-                        Text("Arabic script: Uthmani")
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Show translation", fontWeight = FontWeight.SemiBold)
-                                Text("Read Arabic only when disabled", style = MaterialTheme.typography.bodySmall)
-                            }
-                            Switch(checked = translationVisible, onCheckedChange = { translationVisible = it })
-                        }
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(Modifier.weight(1f)) {
-                                Text("Show description icon", fontWeight = FontWeight.SemiBold)
-                                Text("Descriptions open separately from each Ayah", style = MaterialTheme.typography.bodySmall)
-                            }
-                            Switch(checked = descriptionVisible, onCheckedChange = { descriptionVisible = it })
-                        }
-                        if (translationVisible) {
-                            Text("Translation language", fontWeight = FontWeight.SemiBold)
-                            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                TranslationLanguage.entries.sortedBy { if (it == TranslationLanguage.HINDI_ALRATV) 0 else 1 }.forEach { item ->
-                                    if (language == item) {
-                                        Button(onClick = { language = item }, modifier = Modifier.fillMaxWidth()) { Text(item.label) }
-                                    } else {
-                                        OutlinedButton(onClick = { language = item }, modifier = Modifier.fillMaxWidth()) { Text(item.label) }
-                                    }
-                                }
-                            }
-                            Text(
-                                "Hindi editions: Azizul Haq Al-Omari and AlraTV (Quran-e-Maknoon; selected Surahs/Ayat). Urdu editions include Muhammad Junagarhi and other bundled editions. See source credits for details.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("Offline content", fontWeight = FontWeight.Bold)
-                        Text("Quran text and included translations are stored inside the app. No login, subscription or content sync is required.")
-                    }
-                }
-            }
-        }
-      }
-      NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0)) {
-        listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
-          NavigationBarItem(
-            selected = activeSection == section || (section == "More" && activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads")),
-            onClick = { activeSection = section },
-            icon = { Text(when(section) { "Home" -> "⌂"; "Surah" -> "۞"; "Para" -> "▤"; "Favourites" -> "♡"; else -> "☰" }) },
-            label = { Text(section, fontSize = 10.sp, maxLines = 1, softWrap = false, letterSpacing = (-0.2).sp) }
-          )
-        }
-      }
-    }
-
-    if (showReader) {
-        val selectedLanguageCode = language.databaseKey
-        QuranReaderDialog(
-            title = selectedSurah?.name ?: selectedPara?.let { "Para ${it.number}" } ?: "Quran Reader",
-            surahNumber = selectedSurah?.number,
-            paraNumber = selectedPara?.number,
-            selectedAyah = selectedAyah,
-            language = selectedLanguageCode,
-            translationVisible = translationVisible,
-            descriptionVisible = descriptionVisible,
-            isDark = isDark,
-            onDarkModeChange = onDarkModeChange,
-            onDismiss = { showReader = false; favouriteRefresh++ }
-        )
-    }
-
-    if (showPicker) {
-        val isPara = mode == ReadingMode.PARA
-        AlertDialog(
-            onDismissRequest = { showPicker = false },
-            title = { Text(if (isPara) "Select Para (Juz)" else "Select Surah") },
-            text = {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                    if (isPara) {
-                        paras.forEach { para ->
-                            Column(Modifier.fillMaxWidth().clickable {
-                                selectedPara = para
-                                selectedSurah = null
-                                showPicker = false
-                            }.padding(vertical = 10.dp, horizontal = 4.dp)) {
-                                Text("Para ${para.number}", fontWeight = FontWeight.SemiBold)
-                                Text("Starts at ${para.start}", style = MaterialTheme.typography.bodySmall)
-                            }
-                        }
-                    } else {
-                        surahs.forEach { surah ->
-                            Row(
-                                Modifier.fillMaxWidth().clickable {
-                                    selectedSurah = surah
-                                    selectedPara = null
-                                    selectedAyah = null
-                                    showPicker = false
-                                    if (mode == ReadingMode.AYAH) showAyahPicker = true
-                                }.padding(vertical = 9.dp, horizontal = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text("${surah.number}. ${surah.name}", fontWeight = FontWeight.SemiBold)
-                                    Text(surah.meaning, style = MaterialTheme.typography.bodySmall)
-                                }
-                                Text(surah.arabic, style = MaterialTheme.typography.titleLarge)
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { showPicker = false }) { Text("Close") } }
-        )
-    }
-
-    if (showAyahPicker && selectedSurah != null) {
-        val surah = selectedSurah!!
-        val count = ayahCounts[surah.number - 1]
-        AlertDialog(
-            onDismissRequest = { showAyahPicker = false },
-            title = { Text("Select Ayah • ${surah.name}") },
-            text = {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                    (1..count).forEach { ayahNumber ->
-                        Text(
-                            "Ayah $ayahNumber",
-                            modifier = Modifier.fillMaxWidth().clickable {
-                                selectedAyah = ayahNumber
-                                showAyahPicker = false
-                                showReader = true
-                            }.padding(vertical = 12.dp, horizontal = 8.dp),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = { showAyahPicker = false }) { Text("Close") } }
-        )
-    }
-}
