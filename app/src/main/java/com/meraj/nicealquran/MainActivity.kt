@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -73,7 +76,7 @@ class MainActivity : ComponentActivity() {
                     onSurface = androidx.compose.ui.graphics.Color(0xFF1E2A22)
                 )
             ) {
-                Surface(modifier = Modifier.fillMaxSize()) { QuranHome(isDark, setDarkMode) }
+                Surface(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) { QuranHome(isDark, setDarkMode) }
             }
         }
     }
@@ -589,7 +592,7 @@ private fun QuranHome(isDark: Boolean, onDarkModeChange: (Boolean) -> Unit) {
             }
         }
       }
-      NavigationBar {
+      NavigationBar(windowInsets = WindowInsets(0, 0, 0, 0)) {
         listOf("Home", "Surah", "Para", "Favourites", "More").forEach { section ->
           NavigationBarItem(
             selected = activeSection == section || (section == "More" && activeSection in listOf("AlraTV", "Settings", "Audio", "Tools", "Downloads")),
